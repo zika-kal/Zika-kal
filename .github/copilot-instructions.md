@@ -1,0 +1,6 @@
+- Next.js App Router, TypeScript, Tailwind v4, shadcn/ui (src/components/ui) ተጠቀም።
+- Animation: GSAP። 3D: three + @react-three/fiber።
+- Figma design ሲሰጥ የ shadcn components መጀመሪያ ተጠቀም፤ ከዚያ በፊት context7 ተጠቀም።
+- ከለውጥ በኋላ `npm run lint` አስኪድ።
+- ምስሎች በ public/ ውስጥ ይቀመጣሉ። .env አትንካ።
+- በአማርኛ መልስ።
