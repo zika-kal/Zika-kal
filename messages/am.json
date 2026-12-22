@@ -2,5 +2,45 @@
   "Home": {
     "title": "እንኳን ደህና መጡ",
     "description": "ይህ የዚካ ድረ-ገጽ ነው።"
+  },
+  "Theme": {
+    "label": "የገጽታ ሁኔታ",
+    "light": "ብርሃን",
+    "dark": "ጨለማ",
+    "system": "የመሣሪያ ቅንብር"
+  },
+  "UIStates": {
+    "loading": {
+      "title": "በመጫን ላይ",
+      "description": "ይህ ይዘት እስኪጫን ድረስ እባክዎ ይጠብቁ።"
+    },
+    "empty": {
+      "title": "እስካሁን ምንም የለም",
+      "description": "ለማሳየት ይዘት የለም።"
+    },
+    "error": {
+      "title": "ችግር ተፈጥሯል",
+      "description": "እባክዎ ቆይተው እንደገና ይሞክሩ።"
+    },
+    "success": {
+      "title": "ተጠናቋል",
+      "description": "እርምጃው በተሳካ ሁኔታ ተጠናቋል።"
+    },
+    "disabled": {
+      "title": "አይገኝም",
+      "description": "እነዚህ መቆጣጠሪያዎች በአሁኑ ጊዜ አይገኙም።"
+    },
+    "permissionDenied": {
+      "title": "መዳረሻ አይገኝም",
+      "description": "ይህ ይዘት በአሁኑ ሁኔታ ሊገኝ አይችልም።"
+    },
+    "comingSoon": {
+      "title": "በቅርቡ ይመጣል",
+      "description": "ይህ ባህሪ ገና አይገኝም።"
+    },
+    "blocked": {
+      "title": "ታግዷል",
+      "description": "አስፈላጊ ጥገኝነት እስኪገኝ ድረስ ይህ ባህሪ መቀጠል አይችልም።"
+    }
   }
 }
