@@ -1,0 +1,29 @@
+.selector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  color: var(--foreground);
+  font-size: var(--text-caption);
+}
+
+.select {
+  min-height: var(--spacing-control-height);
+  min-width: 7.5rem;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.select option {
+  background-color: var(--surface-elevated);
+  color: var(--foreground);
+}

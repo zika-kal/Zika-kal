@@ -2,5 +2,45 @@
   "Home": {
     "title": "Welcome",
     "description": "This is the Zika website."
+  },
+  "Theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "UIStates": {
+    "loading": {
+      "title": "Loading",
+      "description": "Please wait while this content loads."
+    },
+    "empty": {
+      "title": "Nothing here yet",
+      "description": "There is no content to show."
+    },
+    "error": {
+      "title": "Something went wrong",
+      "description": "Please try again later."
+    },
+    "success": {
+      "title": "Completed",
+      "description": "The action completed successfully."
+    },
+    "disabled": {
+      "title": "Unavailable",
+      "description": "These controls are currently unavailable."
+    },
+    "permissionDenied": {
+      "title": "Access unavailable",
+      "description": "This content is not available in the current context."
+    },
+    "comingSoon": {
+      "title": "Coming soon",
+      "description": "This feature is not available yet."
+    },
+    "blocked": {
+      "title": "Blocked",
+      "description": "This feature cannot continue until a required dependency is available."
+    }
   }
 }

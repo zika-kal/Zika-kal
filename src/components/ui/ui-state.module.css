@@ -1,0 +1,114 @@
+.state {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 3);
+  width: 100%;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-inline-start-width: 0.25rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  color: var(--foreground);
+}
+
+.loading {
+  border-inline-start-color: var(--info);
+  background-color: var(--info-surface);
+}
+
+.empty {
+  border-inline-start-color: var(--border);
+  background-color: var(--surface-muted);
+}
+
+.error {
+  border-inline-start-color: var(--destructive);
+  background-color: var(--destructive-surface);
+}
+
+.success {
+  border-inline-start-color: var(--success);
+  background-color: var(--success-surface);
+}
+
+.permissionDenied,
+.comingSoon,
+.blocked {
+  border-inline-start-color: var(--warning);
+  background-color: var(--warning-surface);
+}
+
+.spinner {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-block-start: 0.125rem;
+  border: 2px solid var(--border);
+  border-inline-start-color: var(--ring);
+  border-radius: 50%;
+  animation: ui-state-spin 800ms linear infinite;
+}
+
+.content {
+  min-width: 0;
+}
+
+.title,
+.disabledTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.description {
+  margin: calc(var(--spacing) * 1) 0 0;
+  color: var(--foreground-secondary);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  overflow-wrap: anywhere;
+}
+
+.disabled {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  margin: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.disabledTitle {
+  padding-inline: calc(var(--spacing) * 1);
+}
+
+.disabled :disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.disabled .description {
+  margin: 0;
+}
+
+.state :focus-visible,
+.disabled :focus-visible {
+  outline: var(--focus-ring-width) solid var(--ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@keyframes ui-state-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
