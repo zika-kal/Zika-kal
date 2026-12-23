@@ -1,4 +1,9 @@
-import type { ComponentProps } from "react"
+import {
+  cloneElement,
+  isValidElement,
+  type ComponentProps,
+  type ReactElement,
+} from "react"
 import { Slot } from "radix-ui"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -40,10 +45,21 @@ const buttonVariants = cva(
   }
 )
 
+type ButtonLoadingProps =
+  | {
+      isLoading?: false
+      loadingLabel?: never
+    }
+  | {
+      isLoading: true
+      loadingLabel: string
+    }
+
 type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
-  }
+  } &
+  ButtonLoadingProps
 
 function Button({
   asChild = false,
@@ -51,28 +67,59 @@ function Button({
   variant = "default",
   size = "default",
   type,
+  isLoading = false,
+  loadingLabel,
+  disabled,
+  children,
+  tabIndex,
   ...props
 }: ButtonProps) {
   const resolvedClassName = cn(buttonVariants({ variant, size, className }))
+  const loadingContent = (
+    <>
+      <span
+        aria-hidden="true"
+        className="size-4 animate-spin rounded-full border-2 border-current border-e-transparent motion-reduce:animate-none"
+      />
+      <span className="sr-only">{loadingLabel}</span>
+    </>
+  )
 
   if (asChild) {
     const slotProps = {
       "data-slot": "button",
       type: type ?? "button",
+      "aria-busy": isLoading || undefined,
+      "aria-disabled": isLoading || undefined,
+      disabled: disabled || isLoading || undefined,
+      tabIndex: isLoading ? -1 : tabIndex,
       className: resolvedClassName,
       ...props,
     }
 
-    return <Slot.Root {...slotProps} />
+    const slotContent =
+      isLoading && isValidElement(children)
+        ? cloneElement(
+            children as ReactElement,
+            undefined,
+            loadingContent,
+          )
+        : children
+
+    return <Slot.Root {...slotProps}>{slotContent}</Slot.Root>
   }
 
   return (
     <button
       data-slot="button"
       type={type ?? "button"}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
       className={resolvedClassName}
       {...props}
-    />
+    >
+      {isLoading ? loadingContent : children}
+    </button>
   )
 }
 
