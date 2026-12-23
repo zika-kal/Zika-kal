@@ -8,6 +8,7 @@ import {
   THEME_PREFERENCE_KEY,
   type ThemePreference,
 } from "@/lib/theme";
+import { Select } from "@/components/ui/form";
 
 function readThemePreference(): ThemePreference {
   try {
@@ -72,7 +73,7 @@ export function ThemeSelector() {
   return (
     <div className={styles.selector}>
       <label htmlFor="theme-preference">{t("label")}</label>
-      <select
+      <Select
         ref={selectRef}
         id="theme-preference"
         defaultValue="system"
@@ -82,7 +83,7 @@ export function ThemeSelector() {
         <option value="light">{t("light")}</option>
         <option value="dark">{t("dark")}</option>
         <option value="system">{t("system")}</option>
-      </select>
+      </Select>
     </div>
   );
 }

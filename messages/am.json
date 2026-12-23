@@ -9,6 +9,40 @@
     "dark": "ጨለማ",
     "system": "የመሣሪያ ቅንብር"
   },
+  "Language": {
+    "label": "ቋንቋ",
+    "am": "አማርኛ",
+    "en": "እንግሊዝኛ"
+  },
+  "Shell": {
+    "brand": "ZIKA",
+    "brandHome": "የZIKA መነሻ",
+    "menu": "ምናሌ",
+    "skipToContent": "ወደ ዋና ይዘት ዝለል",
+    "publicNavigation": "የህዝብ አሰሳ",
+    "dashboardNavigation": "የስራ ቦታ አሰሳ",
+    "adminNavigation": "የአስተዳደር አሰሳ",
+    "home": "መነሻ",
+    "dashboard": "ስራ ቦታ",
+    "admin": "አስተዳደር",
+    "currentDate": "የአሁኑ ቀን",
+    "footerCopyright": "ZIKA · {year}",
+    "footerNote": "DREAM • TRADE • GROW"
+  },
+  "Lifecycle": {
+    "active": "ንቁ",
+    "demoActive": "የሙከራ ንቁ",
+    "comingSoon": "በቅርቡ",
+    "disabled": "ተሰናክሏል",
+    "blocked": "ታግዷል",
+    "deferred": "ተራዘሟል"
+  },
+  "Dashboard": {
+    "title": "የስራ ቦታ"
+  },
+  "Admin": {
+    "title": "አስተዳደር"
+  },
   "UIStates": {
     "loading": {
       "title": "በመጫን ላይ",
@@ -41,6 +75,23 @@
     "blocked": {
       "title": "ታግዷል",
       "description": "አስፈላጊ ጥገኝነት እስኪገኝ ድረስ ይህ ባህሪ መቀጠል አይችልም።"
+    },
+    "notFound": {
+      "title": "ገጹ አልተገኘም",
+      "description": "የተጠየቀው ገጽ አልተገኘም።"
+    },
+    "error": {
+      "retry": "እንደገና ይሞክሩ"
+    }
+  },
+  "UI": {
+    "pagination": {
+      "label": "ገጽ አሰሳ",
+      "previous": "ቀዳሚ ገጽ",
+      "next": "ቀጣይ ገጽ"
+    },
+    "breadcrumb": {
+      "label": "የገጽ መንገድ"
     }
   }
 }

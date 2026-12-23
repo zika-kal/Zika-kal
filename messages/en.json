@@ -9,6 +9,40 @@
     "dark": "Dark",
     "system": "System"
   },
+  "Language": {
+    "label": "Language",
+    "am": "Amharic",
+    "en": "English"
+  },
+  "Shell": {
+    "brand": "ZIKA",
+    "brandHome": "ZIKA home",
+    "menu": "Menu",
+    "skipToContent": "Skip to main content",
+    "publicNavigation": "Public navigation",
+    "dashboardNavigation": "Dashboard navigation",
+    "adminNavigation": "Admin navigation",
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "admin": "Admin",
+    "currentDate": "Current date",
+    "footerCopyright": "ZIKA · {year}",
+    "footerNote": "DREAM • TRADE • GROW"
+  },
+  "Lifecycle": {
+    "active": "ACTIVE",
+    "demoActive": "DEMO ACTIVE",
+    "comingSoon": "COMING SOON",
+    "disabled": "DISABLED",
+    "blocked": "BLOCKED",
+    "deferred": "DEFERRED"
+  },
+  "Dashboard": {
+    "title": "Dashboard"
+  },
+  "Admin": {
+    "title": "Admin"
+  },
   "UIStates": {
     "loading": {
       "title": "Loading",
@@ -41,6 +75,23 @@
     "blocked": {
       "title": "Blocked",
       "description": "This feature cannot continue until a required dependency is available."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The requested page could not be found."
+    },
+    "error": {
+      "retry": "Try again"
+    }
+  },
+  "UI": {
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
+    "breadcrumb": {
+      "label": "Breadcrumb"
     }
   }
 }

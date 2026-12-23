@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Inter, Noto_Sans_Ethiopic, Syne } from "next/font/google";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
-import { themeBootstrapScript } from "@/lib/theme";
+import { ThemeBootstrapScript } from "@/components/theme-bootstrap-script";
 import { routing } from "@/i18n/routing";
+import { isLocale } from "@/i18n/locales";
 import "../globals.css";
 
 const syne = Syne({
@@ -25,26 +26,29 @@ const notoSansEthiopic = Noto_Sans_Ethiopic({
   variable: "--font-noto-sans-ethiopic",
 });
 
+export function generateStaticParams() {
+  return routing.locales.map((lang) => ({ lang }));
+}
+
 export default async function LocaleLayout({
   children,
   params,
 }: {
   children: ReactNode;
-  params: Promise<{ locale: string }>;
+  params: Promise<{ lang: string }>;
 }) {
-  const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
 
   return (
     <html
-      lang={locale}
+      lang={lang}
       className={`${syne.variable} ${inter.variable} ${notoSansEthiopic.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
-      </head>
+      <head />
       <body>
+        <ThemeBootstrapScript />
         <NextIntlClientProvider>
           {children}
         </NextIntlClientProvider>
