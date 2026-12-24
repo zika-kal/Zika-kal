@@ -1,7 +1,75 @@
 {
   "Home": {
-    "title": "Welcome",
-    "description": "This is the Zika website."
+    "title": "ZIKA — Dream, Trade, Grow",
+    "description": "Discover ZIKA's public areas and their current availability.",
+    "hero": {
+      "kicker": "ZIKA",
+      "title": "Dream. Trade. Grow.",
+      "description": "A home for discovering products, services, learning, tools, and business opportunities as each area becomes available.",
+      "primaryAction": "View marketplace status",
+      "secondaryAction": "About ZIKA",
+      "availability": "Marketplace listings and other feature content are not published yet.",
+      "identityLabel": "Our direction",
+      "identity": "DREAM • TRADE • GROW",
+      "identityDescription": "ZIKA is being organized to help people discover opportunities and build connections across commerce, creativity, and learning."
+    },
+    "explore": {
+      "title": "Explore ZIKA",
+      "description": "Each area has its own page. Availability is stated clearly; there are no sample listings, reviews, or business claims here.",
+      "viewAvailability": "View availability"
+    },
+    "areas": {
+      "marketplace": {
+        "title": "Marketplace",
+        "description": "Marketplace discovery is planned; listings are not available yet."
+      },
+      "products": {
+        "title": "Products",
+        "description": "Product and digital-product listings are not available yet."
+      },
+      "services": {
+        "title": "Services",
+        "description": "Service listings are not available yet."
+      },
+      "freelancers": {
+        "title": "Freelancers",
+        "description": "Freelancer profiles and opportunities are not available yet."
+      },
+      "courses": {
+        "title": "Courses",
+        "description": "Course content is not available yet."
+      },
+      "aiTools": {
+        "title": "AI Tools",
+        "description": "The AI tools directory is not available yet."
+      },
+      "businesses": {
+        "title": "Business Directory",
+        "description": "Business listings are not available yet."
+      },
+      "memberships": {
+        "title": "Memberships",
+        "description": "Membership plans and benefits are not available yet."
+      },
+      "developers": {
+        "title": "Developer Portal",
+        "description": "Developer resources and integrations are not available yet."
+      }
+    },
+    "creatorPaths": {
+      "title": "For creators and builders",
+      "description": "Dedicated destinations are planned for independent professionals, membership communities, and developers."
+    },
+    "availability": {
+      "title": "Clear availability, no invented content",
+      "description": "The public pages show what is planned without presenting fictional products, ratings, statistics, or businesses as real.",
+      "transparency": "Feature pages are marked Coming Soon until verified content and workflows are ready."
+    },
+    "finalCta": {
+      "title": "Learn what ZIKA is building",
+      "description": "Read about the platform's direction and check back as public areas become available.",
+      "action": "About ZIKA"
+    }
   },
   "Theme": {
     "label": "Theme",
@@ -23,11 +91,138 @@
     "dashboardNavigation": "Dashboard navigation",
     "adminNavigation": "Admin navigation",
     "home": "Home",
+    "about": "About",
+    "marketplace": "Marketplace",
+    "products": "Products",
+    "services": "Services",
+    "freelancers": "Freelancers",
+    "courses": "Courses",
+    "aiTools": "AI Tools",
+    "businesses": "Business Directory",
+    "memberships": "Memberships",
+    "developers": "Developer Portal",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "acceptableUse": "Acceptable Use",
+    "refunds": "Refunds",
     "dashboard": "Dashboard",
     "admin": "Admin",
     "currentDate": "Current date",
     "footerCopyright": "ZIKA · {year}",
-    "footerNote": "DREAM • TRADE • GROW"
+    "footerNote": "DREAM • TRADE • GROW",
+    "footerExplore": "Explore",
+    "footerCompany": "Company and support",
+    "footerLegal": "Legal"
+  },
+  "PageRenderer": {
+    "emptyTitle": "No page sections",
+    "emptyDescription": "This page does not have any configured content sections.",
+    "disabledDescription": "This section is currently unavailable.",
+    "disabledContent": "The configured page section is disabled.",
+    "componentUnavailableTitle": "Page section unavailable",
+    "componentUnavailableDescription": "The configured component \"{componentId}\" is not registered."
+  },
+  "PublicPages": {
+    "comingSoonTitle": "Coming Soon",
+    "unavailable": "This public page is not configured.",
+    "about": {
+      "title": "About ZIKA",
+      "description": "ZIKA — DREAM • TRADE • GROW.",
+      "body": "ZIKA is being organized around public areas for discovering products, services, learning, tools, and businesses. Each area has a separate destination so its availability can be communicated honestly. Features remain marked as coming soon until their content and workflows are ready.",
+      "status": "The About page is available; individual feature areas may still be coming soon."
+    },
+    "marketplace": {
+      "title": "Marketplace",
+      "description": "A future destination for discovering offerings across ZIKA.",
+      "body": "",
+      "status": "Marketplace browsing and listings are not available yet."
+    },
+    "products": {
+      "title": "Products",
+      "description": "A planned home for physical and digital products.",
+      "body": "",
+      "status": "Product listings and purchasing are not available yet."
+    },
+    "services": {
+      "title": "Services",
+      "description": "A planned destination for finding and offering services.",
+      "body": "",
+      "status": "Service discovery and booking are not available yet."
+    },
+    "freelancers": {
+      "title": "Freelancers",
+      "description": "A planned space for independent professionals.",
+      "body": "",
+      "status": "Freelancer profiles and hiring workflows are not available yet."
+    },
+    "courses": {
+      "title": "Courses",
+      "description": "A planned destination for learning and teaching.",
+      "body": "",
+      "status": "Courses and learning materials are not available yet."
+    },
+    "aiTools": {
+      "title": "AI Tools",
+      "description": "A planned directory for AI tools and related resources.",
+      "body": "",
+      "status": "The AI tools directory is not available yet."
+    },
+    "businesses": {
+      "title": "Business Directory",
+      "description": "A planned directory for businesses and organizations.",
+      "body": "",
+      "status": "Business listings and directory search are not available yet."
+    },
+    "memberships": {
+      "title": "Memberships",
+      "description": "A planned destination for membership communities and benefits.",
+      "body": "",
+      "status": "Membership plans and enrollment are not available yet."
+    },
+    "developers": {
+      "title": "Developer Portal",
+      "description": "A planned place for developer resources and integrations.",
+      "body": "",
+      "status": "Developer documentation and integrations are not available yet."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Contact information and support options for ZIKA.",
+      "body": "",
+      "status": "A verified contact form or support address is not available yet."
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "description": "Answers and guidance will be published as public workflows become available.",
+      "body": "",
+      "status": "The FAQ is being prepared; no published answers are available yet."
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "description": "Terms governing use of the ZIKA platform.",
+      "body": "",
+      "status": "Terms have not been published. Legal review is required before publication."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "Information about privacy and data handling on ZIKA.",
+      "body": "",
+      "status": "The privacy policy has not been published. Legal and privacy review is required."
+    },
+    "acceptableUse": {
+      "title": "Acceptable Use",
+      "description": "Guidance for acceptable use of ZIKA services.",
+      "body": "",
+      "status": "Acceptable-use guidance has not been published. Review is required before publication."
+    },
+    "refunds": {
+      "title": "Refund Policy",
+      "description": "Information about cancellations, refunds, and related policies.",
+      "body": "",
+      "status": "A refund policy has not been published. Legal review is required before publication."
+    }
   },
   "Lifecycle": {
     "active": "ACTIVE",
@@ -79,7 +274,8 @@
     },
     "error": {
       "title": "Something went wrong",
-      "description": "Please try again later."
+      "description": "Please try again later.",
+      "retry": "Try again"
     },
     "success": {
       "title": "Completed",
@@ -104,9 +300,6 @@
     "notFound": {
       "title": "Page not found",
       "description": "The requested page could not be found."
-    },
-    "error": {
-      "retry": "Try again"
     }
   },
   "UI": {

@@ -8,6 +8,7 @@ import {
   createPageRegistry,
   pageRegistry,
 } from "./page-registry";
+import { publicPageDefinitions } from "./public-page-definitions";
 import {
   parsePageConfig,
   safeParsePageConfig,
@@ -349,6 +350,7 @@ describe("page configuration", () => {
       "public.home",
       "workspace.dashboard",
       "admin.workspace",
+      ...publicPageDefinitions.map((definition) => definition.id),
     ]);
   });
 });

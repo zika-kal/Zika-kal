@@ -2,9 +2,23 @@ import { describe, expect, it } from "vitest";
 import en from "../../messages/en.json";
 import am from "../../messages/am.json";
 
+function getMessagePaths(value: unknown, prefix = ""): string[] {
+  if (typeof value !== "object" || value === null) {
+    return [prefix];
+  }
+
+  return Object.entries(value).flatMap(([key, child]) =>
+    getMessagePaths(child, prefix ? `${prefix}.${key}` : key),
+  );
+}
+
 describe("EN/AM message parity", () => {
   it("has matching top-level namespaces", () => {
     expect(Object.keys(am).sort()).toEqual(Object.keys(en).sort());
+  });
+
+  it("has matching nested translation keys", () => {
+    expect(getMessagePaths(am).sort()).toEqual(getMessagePaths(en).sort());
   });
 
   it("has matching UI primitive labels", () => {
@@ -14,5 +28,18 @@ describe("EN/AM message parity", () => {
     expect(Object.keys(am.UI.breadcrumb).sort()).toEqual(
       Object.keys(en.UI.breadcrumb).sort(),
     );
+  });
+
+  it("provides complete error feedback messages in both locales", () => {
+    expect(en.UIStates.error).toMatchObject({
+      title: expect.any(String),
+      description: expect.any(String),
+      retry: expect.any(String),
+    });
+    expect(am.UIStates.error).toMatchObject({
+      title: expect.any(String),
+      description: expect.any(String),
+      retry: expect.any(String),
+    });
   });
 });

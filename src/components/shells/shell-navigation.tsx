@@ -12,19 +12,20 @@ import {
   type LifecycleKind,
 } from "@/components/lifecycle-badge";
 import type { WorkspaceId, WorkspaceRoute } from "@/modules/identity/authorization";
+import { getPublicNavigationItems } from "@/modules/page-management/page-registry";
 
 export type ShellVariant = "public" | "dashboard" | "admin";
 
-type NavigationItem = {
-  href: "/" | "/dashboard" | "/admin";
-  label: "home" | "dashboard" | "admin";
+type ShellNavigationItem = {
+  href: string;
+  label: string;
   lifecycle?: LifecycleKind;
 };
 
-const navigationItems: Record<ShellVariant, NavigationItem[]> = {
-  public: [
-    { href: "/", label: "home" },
-  ],
+const workspaceNavigationItems: Record<
+  Exclude<ShellVariant, "public">,
+  ShellNavigationItem[]
+> = {
   dashboard: [
     { href: "/", label: "home" },
     { href: "/dashboard", label: "dashboard", lifecycle: "blocked" },
@@ -58,9 +59,24 @@ export function ShellNavigation({
 }) {
   const t = useTranslations("Shell");
   const authorizedHrefs = new Set(workspaceRoutes.map((workspace) => workspace.href));
-  const items = navigationItems[variant].filter((item) =>
-    item.href === "/" || authorizedHrefs.has(item.href),
-  );
+  const items: readonly ShellNavigationItem[] =
+    variant === "public"
+      ? getPublicNavigationItems().map((item) => ({
+          href: item.href,
+          label: item.labelKey,
+          lifecycle: item.lifecycle,
+        }))
+      : workspaceNavigationItems[variant].filter(
+          (item) => item.href === "/" || authorizedHrefs.has(item.href),
+        );
+  const activeHref =
+    variant === "public"
+      ? undefined
+      : activeWorkspace === "customer"
+        ? "/dashboard"
+        : activeWorkspace === "admin"
+          ? "/admin"
+          : undefined;
 
   return (
     <Navigation
@@ -77,21 +93,15 @@ export function ShellNavigation({
             <NavigationLink asChild>
               <LocaleLink
                 href={item.href}
-                aria-current={
-                  item.href === (activeWorkspace === "customer"
-                    ? "/dashboard"
-                    : activeWorkspace === "admin"
-                      ? "/admin"
-                      : null)
-                    ? "page"
-                    : undefined
-                }
+                aria-current={item.href === activeHref ? "page" : undefined}
                 className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
               >
                 <span>{t(item.label)}</span>
-                {item.lifecycle && (
-                  <LifecycleBadge kind={item.lifecycle} />
-                )}
+                {(variant !== "public" || orientation === "vertical") &&
+                  item.lifecycle &&
+                  item.lifecycle !== "active" && (
+                    <LifecycleBadge kind={item.lifecycle} />
+                  )}
               </LocaleLink>
             </NavigationLink>
           </NavigationItem>
