@@ -239,10 +239,18 @@
     "title": "Admin"
   },
   "Auth": {
+    "authKicker": "Your ZIKA account",
     "loginTitle": "Sign in",
+    "loginDescription": "Sign in to continue to your ZIKA workspace.",
     "registerTitle": "Create account",
+    "registerDescription": "Create an account to get started with ZIKA.",
     "email": "Email",
     "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordHint": "Use 8–72 characters.",
+    "passwordMismatch": "Passwords do not match. Check both entries and try again.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "submitLogin": "Sign in",
     "submitRegister": "Create account",
     "forgotPassword": "Forgot password?",

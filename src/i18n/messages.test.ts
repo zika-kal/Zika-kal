@@ -42,4 +42,16 @@ describe("EN/AM message parity", () => {
       retry: expect.any(String),
     });
   });
+
+  it("provides localized labels and password validation feedback for auth forms", () => {
+    for (const messages of [en, am]) {
+      expect(messages.Auth.authKicker).toBeTruthy();
+      expect(messages.Auth.loginDescription).toBeTruthy();
+      expect(messages.Auth.registerDescription).toBeTruthy();
+      expect(messages.Auth.confirmPassword).toBeTruthy();
+      expect(messages.Auth.passwordMismatch).toBeTruthy();
+      expect(messages.Auth.showPassword).toBeTruthy();
+      expect(messages.Auth.hidePassword).toBeTruthy();
+    }
+  });
 });
