@@ -43,6 +43,31 @@
   "Admin": {
     "title": "አስተዳደር"
   },
+  "Auth": {
+    "loginTitle": "ግባ",
+    "registerTitle": "መለያ ፍጠር",
+    "email": "ኢሜይል",
+    "password": "የይለፍ ቃል",
+    "submitLogin": "ግባ",
+    "submitRegister": "መለያ ፍጠር",
+    "forgotPassword": "የይለፍ ቃል ረሱ?",
+    "registerPrompt": "ZIKA ውስጥ አዲስ ነዎት?",
+    "loginPrompt": "መለያ አስቀድሞ አለዎት?",
+    "recoveryTitle": "የይለፍ ቃል ዳግም አዘጋጅ",
+    "submitRecovery": "የዳግም አዘጋጅ አገናኝ ላክ",
+    "newPasswordTitle": "አዲስ የይለፍ ቃል ምረጥ",
+    "submitPassword": "የይለፍ ቃል አዘምን",
+    "invalid": "ትክክለኛ ኢሜይል እና ቢያንስ 8 ፊደል የይለፍ ቃል ያስገቡ።",
+    "authFailed": "ማረጋገጥ ሊጠናቀቅ አልቻለም።",
+    "checkEmail": "ለቀጣይ እርምጃ ኢሜይልዎን ይፈትሹ።",
+    "backendUnavailable": "ማረጋገጥ ለጊዜው አይገኝም።",
+    "passwordReset": "የይለፍ ቃል ዳግም ማዘጋጀት ተጠይቋል።",
+    "securityTitle": "የመለያ ደህንነት",
+    "signedIn": "የተረጋገጠ ክፍለ-ጊዜ",
+    "passwordEntry": "የይለፍ ቃል አዘምን",
+    "signOut": "ውጣ",
+    "home": "ወደ ZIKA ተመለስ"
+  },
   "UIStates": {
     "loading": {
       "title": "በመጫን ላይ",

@@ -1,0 +1,27 @@
+import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { isLocale } from "@/i18n/locales";
+import { supabaseIdentityProvider } from "@/modules/identity/identity.server";
+import { RecoveryForm } from "../auth/recovery-form";
+
+export default async function ResetPasswordPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  if (!isLocale(lang)) redirect("/am/forgot-password");
+  const identity = await supabaseIdentityProvider.resolve();
+  if (!identity?.accountActive) redirect(`/${lang}/forgot-password`);
+  const t = await getTranslations("Auth");
+  return (
+    <main className="mx-auto grid min-h-screen w-full min-w-0 max-w-md place-items-center px-page-gutter py-section">
+      <section className="min-w-0 w-full rounded-xl border border-border bg-surface p-6">
+        <h1 className="text-title font-bold">{t("newPasswordTitle")}</h1>
+        <div className="mt-6">
+          <RecoveryForm locale={lang} reset />
+        </div>
+      </section>
+    </main>
+  );
+}
