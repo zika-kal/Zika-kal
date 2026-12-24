@@ -9,6 +9,12 @@ import {
   getComponentVariantPresentation,
   getPagePresentation,
 } from "@/modules/page-management/page-ui";
+import {
+  requireLivePermissions,
+  resolveWorkspaceAccess,
+} from "@/modules/identity/authorization.server";
+import { PermissionDeniedState } from "@/components/ui/ui-state";
+import { supabaseIdentityProvider } from "@/modules/identity/identity.server";
 
 export default async function AdminPage({
   params,
@@ -17,6 +23,19 @@ export default async function AdminPage({
 }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  const workspaceAccess = await resolveWorkspaceAccess(
+    "admin",
+    supabaseIdentityProvider,
+  );
+  if (!workspaceAccess.allowed) {
+    return <PermissionDeniedState />;
+  }
+  const permissionAccess = await requireLivePermissions(
+    ["admin.analytics.read"],
+    supabaseIdentityProvider,
+  );
+  if (!permissionAccess.allowed) return <PermissionDeniedState />;
+
   const resolvedPage = resolvePageConfig("admin.workspace");
   if (
     resolvedPage.config.design.shell !== "admin" ||
@@ -43,7 +62,7 @@ export default async function AdminPage({
   const t = await getTranslations("Admin");
 
   return (
-    <AdminShell lang={lang}>
+    <AdminShell lang={lang} context={workspaceAccess.context}>
       <section
         {...pagePresentation.dataAttributes}
         {...sectionPresentation.dataAttributes}

@@ -7,8 +7,17 @@ import {
   ShellNavigation,
   type ShellVariant,
 } from "@/components/shells/shell-navigation";
+import type { WorkspaceRoute, WorkspaceId } from "@/modules/identity/authorization";
 
-export function ShellHeader({ variant }: { variant: ShellVariant }) {
+export function ShellHeader({
+  variant,
+  workspaceRoutes,
+  activeWorkspace,
+}: {
+  variant: ShellVariant;
+  workspaceRoutes?: readonly WorkspaceRoute[];
+  activeWorkspace?: WorkspaceId;
+}) {
   const t = useTranslations("Shell");
 
   return (
@@ -25,7 +34,11 @@ export function ShellHeader({ variant }: { variant: ShellVariant }) {
         </Link>
 
         <div className="hidden md:block">
-          <ShellNavigation variant={variant} />
+          <ShellNavigation
+            variant={variant}
+            workspaceRoutes={workspaceRoutes}
+            activeWorkspace={activeWorkspace}
+          />
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-3">
@@ -38,7 +51,12 @@ export function ShellHeader({ variant }: { variant: ShellVariant }) {
             {t("menu")}
           </summary>
           <div className="border-t border-border pt-2">
-            <ShellNavigation variant={variant} orientation="vertical" />
+            <ShellNavigation
+              variant={variant}
+              orientation="vertical"
+              workspaceRoutes={workspaceRoutes}
+              activeWorkspace={activeWorkspace}
+            />
           </div>
         </details>
       </div>

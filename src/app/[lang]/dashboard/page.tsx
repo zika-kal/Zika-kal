@@ -9,6 +9,12 @@ import {
   getComponentVariantPresentation,
   getPagePresentation,
 } from "@/modules/page-management/page-ui";
+import {
+  requireLivePermissions,
+  resolveWorkspaceAccess,
+} from "@/modules/identity/authorization.server";
+import { PermissionDeniedState } from "@/components/ui/ui-state";
+import { supabaseIdentityProvider } from "@/modules/identity/identity.server";
 
 export default async function DashboardPage({
   params,
@@ -17,6 +23,19 @@ export default async function DashboardPage({
 }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  const workspaceAccess = await resolveWorkspaceAccess(
+    "customer",
+    supabaseIdentityProvider,
+  );
+  if (!workspaceAccess.allowed) {
+    return <PermissionDeniedState />;
+  }
+  const permissionAccess = await requireLivePermissions(
+    ["profiles.read_self"],
+    supabaseIdentityProvider,
+  );
+  if (!permissionAccess.allowed) return <PermissionDeniedState />;
+
   const resolvedPage = resolvePageConfig("workspace.dashboard");
   if (
     resolvedPage.config.design.shell !== "dashboard" ||
@@ -43,7 +62,7 @@ export default async function DashboardPage({
   const t = await getTranslations("Dashboard");
 
   return (
-    <DashboardShell lang={lang}>
+    <DashboardShell lang={lang} context={workspaceAccess.context}>
       <section
         {...pagePresentation.dataAttributes}
         {...sectionPresentation.dataAttributes}

@@ -43,6 +43,31 @@
   "Admin": {
     "title": "Admin"
   },
+  "Auth": {
+    "loginTitle": "Sign in",
+    "registerTitle": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "submitLogin": "Sign in",
+    "submitRegister": "Create account",
+    "forgotPassword": "Forgot password?",
+    "registerPrompt": "New to ZIKA?",
+    "loginPrompt": "Already have an account?",
+    "recoveryTitle": "Reset password",
+    "submitRecovery": "Send reset link",
+    "newPasswordTitle": "Choose a new password",
+    "submitPassword": "Update password",
+    "invalid": "Enter a valid email and a password of at least 8 characters.",
+    "authFailed": "Authentication could not be completed.",
+    "checkEmail": "Check your email for the next step.",
+    "backendUnavailable": "Authentication is temporarily unavailable.",
+    "passwordReset": "Password reset requested.",
+    "securityTitle": "Account security",
+    "signedIn": "Authenticated session",
+    "passwordEntry": "Update password",
+    "signOut": "Sign out",
+    "home": "Back to ZIKA"
+  },
   "UIStates": {
     "loading": {
       "title": "Loading",
