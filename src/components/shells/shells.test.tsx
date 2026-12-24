@@ -41,7 +41,9 @@ vi.mock("@/components/ui/navigation", () => ({
 }));
 
 vi.mock("@/components/lifecycle-badge", () => ({
-  LifecycleBadge: () => null,
+  LifecycleBadge: ({ kind }: { kind: string }) => (
+    <span data-lifecycle={kind}>{kind}</span>
+  ),
 }));
 
 const customerContext: AuthorizationContext = {
@@ -95,9 +97,27 @@ describe("shell accessibility structure", () => {
     );
 
     expect(customerMarkup).toContain('href="/dashboard"');
+    expect(customerMarkup).toContain('data-lifecycle="blocked"');
     expect(customerMarkup).not.toContain('href="/admin"');
     expect(multiRoleMarkup).toContain('href="/dashboard"');
     expect(multiRoleMarkup).toContain('href="/admin"');
     expect(multiRoleMarkup).toContain('aria-current="page"');
+  });
+
+  it("renders registered public destinations without workspace routes", () => {
+    const desktopMarkup = renderToStaticMarkup(
+      <ShellNavigation variant="public" />,
+    );
+    const mobileMarkup = renderToStaticMarkup(
+      <ShellNavigation variant="public" orientation="vertical" />,
+    );
+
+    expect(desktopMarkup).toContain('href="/marketplace"');
+    expect(desktopMarkup).toContain('href="/products"');
+    expect(desktopMarkup).toContain('href="/freelancers"');
+    expect(desktopMarkup).not.toContain("comingSoon");
+    expect(desktopMarkup).not.toContain('href="/dashboard"');
+    expect(desktopMarkup).not.toContain('href="/admin"');
+    expect(mobileMarkup).toContain("comingSoon");
   });
 });

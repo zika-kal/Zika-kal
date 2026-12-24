@@ -1,4 +1,19 @@
 {
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "sb-token",
+      "description": "Supabase access token",
+      "password": true
+    }
+  ],
   "servers": {
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=cvjzxkfdeyseqatdsept&read_only=true&features=database,docs",
+      "headers": {
+        "Authorization": "Bearer ${input:sb-token}"
+      }
+    }
   }
 }

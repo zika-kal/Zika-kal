@@ -6,6 +6,10 @@ import DashboardPage, {
 import HomePage, {
   generateMetadata as homeMetadata,
 } from "./page";
+import PublicPage, {
+  generateMetadata as publicPageMetadata,
+  generateStaticParams as publicPageStaticParams,
+} from "./[...slug]/page";
 import {
   generateMetadata as adminMetadata,
 } from "./admin/page";
@@ -27,6 +31,10 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/components/shells/public-shell", () => ({
   PublicShell: "public-shell",
+}));
+
+vi.mock("@/components/public/public-page-renderer", () => ({
+  PublicPageRenderer: "public-page-renderer",
 }));
 
 vi.mock("@/components/shells/workspace-shell", () => ({
@@ -78,18 +86,24 @@ function getSection(element: RouteElement) {
 }
 
 describe("STEP D route integration", () => {
-  it("renders public route from the registered resolved config", async () => {
+  it("renders all homepage sections through the registered renderer", async () => {
     const element = (await HomePage({
       params: Promise.resolve({ lang: "am" }),
     })) as unknown as RouteElement;
-    const section = getSection(element);
 
-    expect(element.type).toBe("public-shell");
-    expect(section.props["data-page-layout"]).toBe("single");
-    expect(section.props["data-page-surface"]).toBe("surface");
-    expect(section.props["data-section-layout"]).toBe("single");
-    expect(section.props["data-component-variant"]).toBe("default");
-    expect(section.props.className).toContain("max-w-3xl");
+    expect(element.type).toBe("public-page-renderer");
+    expect(element.props.lang).toBe("am");
+    expect(
+      (element.props.resolvedPage as { sections: { id: string }[] }).sections.map(
+        (section) => section.id,
+      ),
+    ).toEqual([
+      "home-hero",
+      "home-explore",
+      "home-creator-paths",
+      "home-availability",
+      "home-final-cta",
+    ]);
   });
 
   it("uses public page metadata from the registered config", async () => {
@@ -102,6 +116,42 @@ describe("STEP D route integration", () => {
     expect(metadata.robots).toEqual({
       index: true,
       follow: true,
+    });
+  });
+
+  it("resolves localized public routes from the explicit page catalog", async () => {
+    const element = (await PublicPage({
+      params: Promise.resolve({ lang: "en", slug: ["products"] }),
+    })) as unknown as RouteElement;
+
+    expect(element.type).toBe("public-page-renderer");
+    expect(element.props.lang).toBe("en");
+    expect(
+      (element.props.resolvedPage as { config: { id: string } }).config.id,
+    ).toBe("public.products");
+  });
+
+  it("returns not found for unregistered public routes", async () => {
+    await expect(
+      PublicPage({
+        params: Promise.resolve({ lang: "am", slug: ["not-a-page"] }),
+      }),
+    ).rejects.toThrow("notFound");
+  });
+
+  it("generates localized public page metadata and static slugs", async () => {
+    const metadata = await publicPageMetadata({
+      params: Promise.resolve({ lang: "en", slug: ["marketplace"] }),
+    });
+
+    expect(metadata.title).toBe("marketplace.title");
+    expect(metadata.description).toBe("marketplace.description");
+    expect(metadata.robots).toEqual({
+      index: false,
+      follow: false,
+    });
+    expect(publicPageStaticParams()).toContainEqual({
+      slug: ["legal", "terms"],
     });
   });
 

@@ -1,7 +1,75 @@
 {
   "Home": {
-    "title": "እንኳን ደህና መጡ",
-    "description": "ይህ የዚካ ድረ-ገጽ ነው።"
+    "title": "ZIKA — ሕልም፣ ንግድ፣ እድገት",
+    "description": "የZIKA ይፋዊ ክፍሎችን እና የአሁኑን የመገኘት ሁኔታ ይመልከቱ።",
+    "hero": {
+      "kicker": "ZIKA",
+      "title": "ሕልም። ንግድ። እድገት።",
+      "description": "ምርቶችን፣ አገልግሎቶችን፣ ትምህርትን፣ መሳሪያዎችን እና የንግድ እድሎችን እያንዳንዱ ክፍል ሲገኝ ለማግኘት የተዘጋጀ ቦታ።",
+      "primaryAction": "የገበያ ቦታ ሁኔታ",
+      "secondaryAction": "ስለ ZIKA",
+      "availability": "የገበያ ዝርዝሮችና የሌሎች ባህሪያት ይዘት ገና አልታተመም።",
+      "identityLabel": "የወደፊት አቅጣጫችን",
+      "identity": "DREAM • TRADE • GROW",
+      "identityDescription": "ZIKA በንግድ፣ በፈጠራ እና በትምህርት ዙሪያ እድሎችን ለማግኘትና ግንኙነቶችን ለመገንባት እየተዘጋጀ ነው።"
+    },
+    "explore": {
+      "title": "ZIKAን ይመልከቱ",
+      "description": "እያንዳንዱ ክፍል የራሱ ገጽ አለው። የመገኘት ሁኔታው በግልጽ ተገልጿል፤ እዚህ የናሙና ዝርዝሮች፣ ግምገማዎች ወይም የንግድ አቤቱታዎች የሉም።",
+      "viewAvailability": "የመገኘት ሁኔታን ይመልከቱ"
+    },
+    "areas": {
+      "marketplace": {
+        "title": "የገበያ ቦታ",
+        "description": "የገበያ ፍለጋ ታቅዷል፤ ዝርዝሮች ገና አይገኙም።"
+      },
+      "products": {
+        "title": "ምርቶች",
+        "description": "የምርትና የዲጂታል ምርት ዝርዝሮች ገና አይገኙም።"
+      },
+      "services": {
+        "title": "አገልግሎቶች",
+        "description": "የአገልግሎት ዝርዝሮች ገና አይገኙም።"
+      },
+      "freelancers": {
+        "title": "ፍሪላንሰሮች",
+        "description": "የፍሪላንሰር መገለጫዎችና እድሎች ገና አይገኙም።"
+      },
+      "courses": {
+        "title": "ኮርሶች",
+        "description": "የኮርስ ይዘት ገና አይገኝም።"
+      },
+      "aiTools": {
+        "title": "AI መሳሪያዎች",
+        "description": "የAI መሳሪያዎች ዝርዝር ገና አይገኝም።"
+      },
+      "businesses": {
+        "title": "የንግድ ዝርዝር",
+        "description": "የንግድ ዝርዝሮች ገና አይገኙም።"
+      },
+      "memberships": {
+        "title": "አባልነቶች",
+        "description": "የአባልነት ዕቅዶችና ጥቅሞች ገና አይገኙም።"
+      },
+      "developers": {
+        "title": "የገንቢዎች መግቢያ",
+        "description": "የገንቢ ሀብቶችና ውህደቶች ገና አይገኙም።"
+      }
+    },
+    "creatorPaths": {
+      "title": "ለፈጣሪዎችና ለገንቢዎች",
+      "description": "ለገለልተኛ ባለሙያዎች፣ ለአባልነት ማህበረሰቦች እና ለገንቢዎች የተለዩ ገጾች ታቅደዋል።"
+    },
+    "availability": {
+      "title": "ግልጽ የመገኘት ሁኔታ፣ የተፈጠረ ይዘት የለም",
+      "description": "ይፋዊ ገጾች የታቀደውን ያሳያሉ፤ ልብ ወለድ ምርቶች፣ ደረጃዎች፣ ስታቲስቲክስ ወይም ንግዶችን እንደ እውነት አያቀርቡም።",
+      "transparency": "የባህሪያት ገጾች ይዘትና የስራ ሂደቶች እስኪዘጋጁ ድረስ በቅርቡ ተብለው ይገለጻሉ።"
+    },
+    "finalCta": {
+      "title": "ZIKA ምን እየገነባ እንደሆነ ይወቁ",
+      "description": "ስለ መድረኩ አቅጣጫ ያንብቡ፤ ይፋዊ ክፍሎች ሲገኙም ይመለሱ።",
+      "action": "ስለ ZIKA"
+    }
   },
   "Theme": {
     "label": "የገጽታ ሁኔታ",
@@ -23,11 +91,138 @@
     "dashboardNavigation": "የስራ ቦታ አሰሳ",
     "adminNavigation": "የአስተዳደር አሰሳ",
     "home": "መነሻ",
+    "about": "ስለ",
+    "marketplace": "የገበያ ቦታ",
+    "products": "ምርቶች",
+    "services": "አገልግሎቶች",
+    "freelancers": "ፍሪላንሰሮች",
+    "courses": "ኮርሶች",
+    "aiTools": "AI መሳሪያዎች",
+    "businesses": "የንግድ ዝርዝር",
+    "memberships": "አባልነቶች",
+    "developers": "የገንቢዎች መግቢያ",
+    "contact": "ያግኙን",
+    "faq": "ተደጋጋሚ ጥያቄዎች",
+    "terms": "የአገልግሎት ውሎች",
+    "privacy": "ግላዊነት",
+    "acceptableUse": "ተቀባይነት ያለው አጠቃቀም",
+    "refunds": "ተመላሽ ክፍያዎች",
     "dashboard": "ስራ ቦታ",
     "admin": "አስተዳደር",
     "currentDate": "የአሁኑ ቀን",
     "footerCopyright": "ZIKA · {year}",
-    "footerNote": "DREAM • TRADE • GROW"
+    "footerNote": "DREAM • TRADE • GROW",
+    "footerExplore": "ይመልከቱ",
+    "footerCompany": "ስለ እኛና ድጋፍ",
+    "footerLegal": "ህጋዊ"
+  },
+  "PageRenderer": {
+    "emptyTitle": "የገጽ ክፍሎች የሉም",
+    "emptyDescription": "ይህ ገጽ የተዋቀረ ይዘት ክፍል የለውም።",
+    "disabledDescription": "ይህ ክፍል በአሁኑ ጊዜ አይገኝም።",
+    "disabledContent": "የተዋቀረው የገጽ ክፍል ተሰናክሏል።",
+    "componentUnavailableTitle": "የገጽ ክፍሉ አይገኝም",
+    "componentUnavailableDescription": "የተዋቀረው \"{componentId}\" ክፍል በመዝገቡ ውስጥ አልተመዘገበም።"
+  },
+  "PublicPages": {
+    "comingSoonTitle": "በቅርቡ ይመጣል",
+    "unavailable": "ይህ ይፋዊ ገጽ አልተዋቀረም።",
+    "about": {
+      "title": "ስለ ZIKA",
+      "description": "ZIKA — DREAM • TRADE • GROW.",
+      "body": "ZIKA ምርቶችን፣ አገልግሎቶችን፣ ትምህርትን፣ መሳሪያዎችን እና ንግዶችን ለማግኘት በተዘጋጁ ይፋዊ ክፍሎች ዙሪያ እየተደራጀ ነው። እያንዳንዱ ክፍል የመገኘቱን ሁኔታ በግልጽ ለመግለጽ የተለየ ገጽ አለው። ይዘትና የስራ ሂደቶች እስኪዘጋጁ ድረስ ባህሪያት በቅርቡ ተብለው ይታያሉ።",
+      "status": "ስለ ZIKA ገጹ ይገኛል፤ እያንዳንዱ የባህሪ ክፍል ግን በቅርቡ ሊመጣ ይችላል።"
+    },
+    "marketplace": {
+      "title": "የገበያ ቦታ",
+      "description": "በZIKA ውስጥ ያሉ አቅርቦቶችን ለማግኘት የወደፊት መዳረሻ።",
+      "body": "",
+      "status": "የገበያ አሰሳና ዝርዝሮች ገና አይገኙም።"
+    },
+    "products": {
+      "title": "ምርቶች",
+      "description": "ለአካላዊና ዲጂታል ምርቶች የታቀደ ቦታ።",
+      "body": "",
+      "status": "የምርት ዝርዝሮችና ግዢ ገና አይገኙም።"
+    },
+    "services": {
+      "title": "አገልግሎቶች",
+      "description": "አገልግሎቶችን ለማግኘትና ለማቅረብ የታቀደ መዳረሻ።",
+      "body": "",
+      "status": "የአገልግሎት ፍለጋና ቀጠሮ ገና አይገኙም።"
+    },
+    "freelancers": {
+      "title": "ፍሪላንሰሮች",
+      "description": "ለገለልተኛ ባለሙያዎች የታቀደ ቦታ።",
+      "body": "",
+      "status": "የፍሪላንሰር መገለጫዎችና የቅጥር ሂደቶች ገና አይገኙም።"
+    },
+    "courses": {
+      "title": "ኮርሶች",
+      "description": "ለመማርና ለማስተማር የታቀደ መዳረሻ።",
+      "body": "",
+      "status": "ኮርሶችና የትምህርት ይዘቶች ገና አይገኙም።"
+    },
+    "aiTools": {
+      "title": "AI መሳሪያዎች",
+      "description": "ለAI መሳሪያዎችና ተዛማጅ ሀብቶች የታቀደ ዝርዝር።",
+      "body": "",
+      "status": "የAI መሳሪያዎች ዝርዝር ገና አይገኝም።"
+    },
+    "businesses": {
+      "title": "የንግድ ዝርዝር",
+      "description": "ለንግዶችና ድርጅቶች የታቀደ ዝርዝር።",
+      "body": "",
+      "status": "የንግድ ዝርዝሮችና ፍለጋ ገና አይገኙም።"
+    },
+    "memberships": {
+      "title": "አባልነቶች",
+      "description": "ለአባልነት ማህበረሰቦችና ጥቅሞች የታቀደ መዳረሻ።",
+      "body": "",
+      "status": "የአባልነት ዕቅዶችና ምዝገባ ገና አይገኙም።"
+    },
+    "developers": {
+      "title": "የገንቢዎች መግቢያ",
+      "description": "ለገንቢ ሀብቶችና ውህደቶች የታቀደ ቦታ።",
+      "body": "",
+      "status": "የገንቢ ሰነዶችና ውህደቶች ገና አይገኙም።"
+    },
+    "contact": {
+      "title": "ያግኙን",
+      "description": "ለZIKA የመገናኛ መረጃና የድጋፍ አማራጮች።",
+      "body": "",
+      "status": "የተረጋገጠ የመገናኛ ቅጽ ወይም የድጋፍ አድራሻ ገና አይገኝም።"
+    },
+    "faq": {
+      "title": "ተደጋጋሚ ጥያቄዎች",
+      "description": "ይፋዊ የስራ ሂደቶች ሲገኙ መልሶችና መመሪያዎች ይታተማሉ።",
+      "body": "",
+      "status": "የጥያቄና መልስ ገጹ እየተዘጋጀ ነው፤ ገና የታተሙ መልሶች የሉም።"
+    },
+    "terms": {
+      "title": "የአገልግሎት ውሎች",
+      "description": "የZIKA መድረክን አጠቃቀም የሚመሩ ውሎች።",
+      "body": "",
+      "status": "ውሎቹ ገና አልታተሙም። ከመታተማቸው በፊት የህግ ግምገማ ያስፈልጋል።"
+    },
+    "privacy": {
+      "title": "የግላዊነት መመሪያ",
+      "description": "በZIKA ላይ ስለ ግላዊነትና የውሂብ አያያዝ መረጃ።",
+      "body": "",
+      "status": "የግላዊነት መመሪያው ገና አልታተመም። የህግና የግላዊነት ግምገማ ያስፈልጋል።"
+    },
+    "acceptableUse": {
+      "title": "ተቀባይነት ያለው አጠቃቀም",
+      "description": "የZIKA አገልግሎቶችን ተቀባይነት ባለው መንገድ ስለመጠቀም መመሪያ።",
+      "body": "",
+      "status": "የአጠቃቀም መመሪያ ገና አልታተመም። ከመታተሙ በፊት ግምገማ ያስፈልጋል።"
+    },
+    "refunds": {
+      "title": "የተመላሽ ክፍያ መመሪያ",
+      "description": "ስለ ስረዛ፣ ተመላሽ ክፍያና ተዛማጅ መመሪያዎች መረጃ።",
+      "body": "",
+      "status": "የተመላሽ ክፍያ መመሪያ ገና አልታተመም። የህግ ግምገማ ያስፈልጋል።"
+    }
   },
   "Lifecycle": {
     "active": "ንቁ",
@@ -79,7 +274,8 @@
     },
     "error": {
       "title": "ችግር ተፈጥሯል",
-      "description": "እባክዎ ቆይተው እንደገና ይሞክሩ።"
+      "description": "እባክዎ ቆይተው እንደገና ይሞክሩ።",
+      "retry": "እንደገና ይሞክሩ"
     },
     "success": {
       "title": "ተጠናቋል",
@@ -104,9 +300,6 @@
     "notFound": {
       "title": "ገጹ አልተገኘም",
       "description": "የተጠየቀው ገጽ አልተገኘም።"
-    },
-    "error": {
-      "retry": "እንደገና ይሞክሩ"
     }
   },
   "UI": {

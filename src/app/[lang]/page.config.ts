@@ -25,7 +25,7 @@ export const pageConfig = parsePageConfig({
       componentOverrides: true,
     },
     overrides: {
-      layout: "single",
+      layout: "workspace",
       surface: "surface",
       density: "comfortable",
     },
@@ -36,15 +36,59 @@ export const pageConfig = parsePageConfig({
     },
     sections: [
       {
-        id: "home-content",
-        componentId: "home-content",
+        id: "home-hero",
+        componentId: "home.hero",
+        overrides: {},
+      },
+      {
+        id: "home-explore",
+        componentId: "home.explore",
+        overrides: {},
+      },
+      {
+        id: "home-creator-paths",
+        componentId: "home.creator-paths",
+        overrides: {},
+      },
+      {
+        id: "home-availability",
+        componentId: "home.availability",
+        overrides: {},
+      },
+      {
+        id: "home-final-cta",
+        componentId: "home.final-cta",
         overrides: {},
       },
     ],
     components: [
       {
-        id: "home-content",
-        component: "home-content",
+        id: "home.hero",
+        component: "home.hero",
+        variant: "default",
+        overrides: {},
+      },
+      {
+        id: "home.explore",
+        component: "home.explore",
+        variant: "default",
+        overrides: {},
+      },
+      {
+        id: "home.creator-paths",
+        component: "home.creator-paths",
+        variant: "default",
+        overrides: {},
+      },
+      {
+        id: "home.availability",
+        component: "home.availability",
+        variant: "default",
+        overrides: {},
+      },
+      {
+        id: "home.final-cta",
+        component: "home.final-cta",
         variant: "default",
         overrides: {},
       },

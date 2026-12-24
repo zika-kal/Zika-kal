@@ -3,6 +3,7 @@ import type { ThemePreference } from "../../lib/theme";
 export const PAGE_CONFIG_LOCALES = ["am", "en", "all"] as const;
 export const PAGE_TYPES = [
   "public-home",
+  "public-page",
   "dashboard",
   "admin",
 ] as const;
@@ -33,7 +34,12 @@ export const SURFACES = [
   "surface-elevated",
 ] as const;
 export const DENSITIES = ["comfortable", "compact"] as const;
-export const COMPONENT_VARIANTS = ["default", "compact", "blocked"] as const;
+export const COMPONENT_VARIANTS = [
+  "default",
+  "compact",
+  "blocked",
+  "disabled",
+] as const;
 export const DESIGN_VALUE_KEYS = [
   "theme",
   "typography",

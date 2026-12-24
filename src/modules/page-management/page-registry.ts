@@ -4,6 +4,18 @@ import { pageConfig as dashboardPageConfig } from "../../app/[lang]/dashboard/pa
 import { PageConfigError, formatPageConfigError } from "./page-config.errors";
 import { parsePageConfig } from "./page-config.schema";
 import type { PageConfig, PageRegistry } from "./page-config.types";
+import {
+  PUBLIC_PAGE_LABEL_KEYS,
+  publicPageConfigs,
+  type PublicPageLabelKey,
+} from "./public-page-definitions";
+
+export type PublicPageLink = {
+  href: string;
+  labelKey: PublicPageLabelKey;
+  lifecycle: PageConfig["lifecycle"];
+  hidden: boolean;
+};
 
 export function createPageRegistry(
   configs: readonly PageConfig[],
@@ -76,4 +88,75 @@ export const pageRegistry = createPageRegistry([
   publicHomePageConfig,
   dashboardPageConfig,
   adminPageConfig,
+  ...publicPageConfigs,
 ]);
+
+const publicPageLabelKeys = new Set<string>(PUBLIC_PAGE_LABEL_KEYS);
+
+function isPublicPageLabelKey(value: string): value is PublicPageLabelKey {
+  return publicPageLabelKeys.has(value);
+}
+
+export function getPublicPageLinks(
+  registry: PageRegistry = pageRegistry,
+): readonly PublicPageLink[] {
+  return Object.values(registry).flatMap((config) => {
+    if (
+      config.visibility !== "public" ||
+      config.design.shell !== "public" ||
+      !config.navigation
+    ) {
+      return [];
+    }
+
+    if (!isPublicPageLabelKey(config.navigation.labelKey)) {
+      throw new PageConfigError(
+        "INVALID_CONFIG",
+        `Public page "${config.id}" has an unsupported navigation label "${config.navigation.labelKey}".`,
+      );
+    }
+
+    const localePrefix = "/[lang]";
+    if (
+      config.route !== localePrefix &&
+      !config.route.startsWith(`${localePrefix}/`)
+    ) {
+      throw new PageConfigError(
+        "INVALID_CONFIG",
+        `Public page "${config.id}" route "${config.route}" is missing the locale segment.`,
+      );
+    }
+
+    const href =
+      config.route === localePrefix
+        ? "/"
+        : config.route.slice(localePrefix.length);
+    if (href.includes("[")) {
+      throw new PageConfigError(
+        "INVALID_CONFIG",
+        `Public navigation route "${config.route}" contains an unresolved dynamic segment.`,
+      );
+    }
+
+    return [
+      {
+        href,
+        labelKey: config.navigation.labelKey,
+        lifecycle: config.lifecycle,
+        hidden: config.navigation.hidden,
+      },
+    ];
+  });
+}
+
+export function getPublicNavigationItems(
+  registry: PageRegistry = pageRegistry,
+): readonly PublicPageLink[] {
+  return getPublicPageLinks(registry).filter((item) => !item.hidden);
+}
+
+export function getPublicFooterItems(
+  registry: PageRegistry = pageRegistry,
+): readonly PublicPageLink[] {
+  return getPublicPageLinks(registry).filter((item) => item.hidden);
+}

@@ -1,14 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PublicShell } from "@/components/shells/public-shell";
-import { BlockedState } from "@/components/ui/ui-state";
+import { PublicPageRenderer } from "@/components/public/public-page-renderer";
 import { isLocale } from "@/i18n/locales";
 import { resolvePageConfig } from "@/modules/page-management/page-config-resolver";
-import {
-  getComponentVariantPresentation,
-  getPagePresentation,
-} from "@/modules/page-management/page-ui";
 
 export default async function Home({
   params,
@@ -19,52 +14,15 @@ export default async function Home({
   if (!isLocale(lang)) notFound();
   const resolvedPage = resolvePageConfig("public.home");
   if (
+    resolvedPage.config.pageType !== "public-home" ||
+    resolvedPage.config.visibility !== "public" ||
     resolvedPage.config.design.shell !== "public" ||
     (resolvedPage.config.locale !== "all" &&
       resolvedPage.config.locale !== lang)
   ) {
     notFound();
   }
-
-  const section = resolvedPage.sections[0];
-  if (!section) notFound();
-
-  const pagePresentation = getPagePresentation(
-    resolvedPage.page.values,
-    resolvedPage.config.design.responsive,
-  );
-  const sectionPresentation = getPagePresentation(
-    section.values,
-    undefined,
-    "section",
-  );
-  const variantPresentation = getComponentVariantPresentation(
-    section.componentVariant,
-  );
-  const t = await getTranslations("Home");
-
-  return (
-    <PublicShell lang={lang}>
-      <section
-        {...pagePresentation.dataAttributes}
-        {...sectionPresentation.dataAttributes}
-        {...variantPresentation.dataAttributes}
-        className={`${pagePresentation.className} ${sectionPresentation.className} ${variantPresentation.className}`}
-      >
-        {section.componentVariant === "blocked" ||
-        resolvedPage.config.lifecycle === "blocked" ? (
-          <BlockedState />
-        ) : (
-          <>
-            <h1 className="text-display font-bold">{t("title")}</h1>
-            <p className="mt-4 text-body text-foreground-secondary">
-              {t("description")}
-            </p>
-          </>
-        )}
-      </section>
-    </PublicShell>
-  );
+  return <PublicPageRenderer lang={lang} resolvedPage={resolvedPage} />;
 }
 
 export async function generateMetadata({
@@ -90,8 +48,8 @@ export async function generateMetadata({
     title: titleTranslations(titleParts.join(".")),
     description: descriptionTranslations(descriptionParts.join(".")),
     robots: {
-      index: true,
-      follow: true,
+      index: !(resolvedPage.config.seo?.noIndex ?? false),
+      follow: !(resolvedPage.config.seo?.noIndex ?? false),
     },
   };
 }
