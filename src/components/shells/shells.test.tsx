@@ -120,4 +120,25 @@ describe("shell accessibility structure", () => {
     expect(desktopMarkup).not.toContain('href="/admin"');
     expect(mobileMarkup).toContain("comingSoon");
   });
+
+  it("adds localized auth destinations only to the public mobile menu", () => {
+    const mobileMarkup = renderToStaticMarkup(
+      <ShellNavigation variant="public" orientation="vertical" />,
+    );
+    const desktopMarkup = renderToStaticMarkup(
+      <ShellNavigation variant="public" />,
+    );
+    const workspaceMarkup = renderToStaticMarkup(
+      <ShellNavigation variant="dashboard" />,
+    );
+
+    expect(mobileMarkup).toContain('href="/login"');
+    expect(mobileMarkup).toContain('href="/register"');
+    expect(mobileMarkup).toContain("login");
+    expect(mobileMarkup).toContain("createAccount");
+    expect(desktopMarkup).not.toContain('href="/login"');
+    expect(desktopMarkup).not.toContain('href="/register"');
+    expect(workspaceMarkup).not.toContain('href="/login"');
+    expect(workspaceMarkup).not.toContain('href="/register"');
+  });
 });
