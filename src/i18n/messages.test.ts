@@ -54,4 +54,11 @@ describe("EN/AM message parity", () => {
       expect(messages.Auth.hidePassword).toBeTruthy();
     }
   });
+
+  it("provides the requested localized public auth navigation labels", () => {
+    expect(en.Shell.login).toBe("Login");
+    expect(en.Shell.createAccount).toBe("Create Account");
+    expect(am.Shell.login).toBe("ግባ");
+    expect(am.Shell.createAccount).toBe("መለያ ፍጠር");
+  });
 });

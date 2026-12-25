@@ -2,7 +2,9 @@ import { useTranslations } from "next-intl";
 import { LanguageSelector } from "@/components/language-selector";
 import { ThemeSelector } from "@/components/theme-selector";
 import { Link as LocaleLink } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
+import { MobileNavigationMenu } from "@/components/shells/mobile-navigation-menu";
 import {
   ShellNavigation,
   type ShellVariant,
@@ -42,14 +44,26 @@ export function ShellHeader({
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-3">
+          {variant === "public" && (
+            <div className="hidden items-center gap-2 md:flex">
+              <Link asChild>
+                <LocaleLink
+                  href="/login"
+                  className="min-h-11 px-3 py-2 font-medium"
+                >
+                  {t("login")}
+                </LocaleLink>
+              </Link>
+              <Button asChild size="lg" className="min-h-11 px-4">
+                <LocaleLink href="/register">{t("createAccount")}</LocaleLink>
+              </Button>
+            </div>
+          )}
           <LanguageSelector />
           <ThemeSelector />
         </div>
 
-        <details className="w-full md:hidden">
-          <summary className="flex min-h-11 cursor-pointer items-center rounded-md px-3 py-2 font-medium hover:bg-muted">
-            {t("menu")}
-          </summary>
+        <MobileNavigationMenu label={t("menu")}>
           <div className="border-t border-border pt-2">
             <ShellNavigation
               variant={variant}
@@ -58,7 +72,7 @@ export function ShellHeader({
               activeWorkspace={activeWorkspace}
             />
           </div>
-        </details>
+        </MobileNavigationMenu>
       </div>
     </header>
   );
