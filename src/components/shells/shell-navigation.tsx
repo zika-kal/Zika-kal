@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link as LocaleLink } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Navigation,
@@ -77,6 +78,8 @@ export function ShellNavigation({
         : activeWorkspace === "admin"
           ? "/admin"
           : undefined;
+  const showPublicAccountLinks =
+    variant === "public" && orientation === "vertical";
 
   return (
     <Navigation
@@ -87,7 +90,9 @@ export function ShellNavigation({
         className,
       )}
     >
-      <NavigationList>
+      <NavigationList
+        className={orientation === "vertical" ? "flex-col items-stretch" : ""}
+      >
         {items.map((item) => (
           <NavigationItem key={item.href}>
             <NavigationLink asChild>
@@ -106,6 +111,22 @@ export function ShellNavigation({
             </NavigationLink>
           </NavigationItem>
         ))}
+        {showPublicAccountLinks && (
+          <>
+            <NavigationItem>
+              <NavigationLink asChild>
+                <LocaleLink href="/login" className="w-full justify-start">
+                  {t("login")}
+                </LocaleLink>
+              </NavigationLink>
+            </NavigationItem>
+            <NavigationItem>
+              <Button asChild size="lg" className="min-h-11 w-full px-4">
+                <LocaleLink href="/register">{t("createAccount")}</LocaleLink>
+              </Button>
+            </NavigationItem>
+          </>
+        )}
       </NavigationList>
     </Navigation>
   );
