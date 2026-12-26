@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   isSafeInternalRedirect,
 } from "@/modules/identity/authorization";
-import { resolveAuthorizedWorkspaces } from "@/modules/identity/authorization.server";
+import { resolveAuthorizedWorkspaceEntry } from "@/modules/identity/authorization.server";
 import { supabaseIdentityProvider } from "@/modules/identity/identity.server";
 import { isLocale } from "@/i18n/locales";
 
@@ -15,15 +15,21 @@ export type AuthActionState = {
   code:
     | "idle"
     | "invalid"
+    | "password_mismatch"
     | "auth_failed"
     | "check_email"
     | "password_reset"
+    | "workspace_unavailable"
     | "backend_unavailable";
 };
 
 const credentialsSchema = z.object({
   email: z.email(),
   password: z.string().min(8).max(72),
+});
+
+const registrationSchema = credentialsSchema.extend({
+  confirmPassword: z.string(),
 });
 
 function appOrigin(requestHeaders: Headers): string | null {
@@ -116,21 +122,26 @@ export async function signIn(
   }
 
   const identity = await supabaseIdentityProvider.resolve();
-  const workspace = identity?.accountActive
-    ? resolveAuthorizedWorkspaces(identity)[0]
-    : undefined;
-  redirect(`/${safeLocale}${workspace?.href ?? "/dashboard"}`);
+  const workspace = identity
+    ? await resolveAuthorizedWorkspaceEntry(identity, supabaseIdentityProvider)
+    : null;
+  if (!workspace) return { code: "workspace_unavailable" };
+  redirect(`/${safeLocale}${workspace.href}`);
 }
 
 export async function signUp(
   _state: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const parsed = credentialsSchema.safeParse({
+  const parsed = registrationSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
   });
   if (!parsed.success) return { code: "invalid" };
+  if (parsed.data.password !== parsed.data.confirmPassword) {
+    return { code: "password_mismatch" };
+  }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { code: "backend_unavailable" };

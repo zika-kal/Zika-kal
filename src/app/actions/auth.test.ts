@@ -30,6 +30,11 @@ import {
   signOut as signOutAction,
   updatePassword,
 } from "./auth";
+import {
+  SYNTHETIC_ADMIN_CONTEXT,
+  SYNTHETIC_CUSTOMER_CONTEXT,
+  SYNTHETIC_USER,
+} from "@/modules/identity/__fixtures__/synthetic-user";
 
 describe("authentication actions", () => {
   beforeEach(() => {
@@ -52,6 +57,40 @@ describe("authentication actions", () => {
     return data;
   }
 
+  // Builds a Supabase client mock that supports both password sign-in and the
+  // live `has_permission` RPC used by resolveAuthorizedWorkspaceEntry.
+  function makeAuthSupabase({
+    signInError = null,
+    sub = SYNTHETIC_USER.id,
+    permissionResults = {},
+    rpcError = null,
+  }: {
+    signInError?: Error | null;
+    sub?: string;
+    permissionResults?: Record<string, boolean>;
+    rpcError?: Error | null;
+  } = {}) {
+    const signInWithPassword = vi.fn().mockResolvedValue({
+      error: signInError,
+    });
+    const rpc = vi.fn(async (_name: string, args: { _permission: string }) => {
+      if (rpcError) return { data: null, error: rpcError };
+      return { data: permissionResults[args._permission] ?? true, error: null };
+    });
+    const supabase = {
+      auth: {
+        signInWithPassword,
+        getClaims: vi.fn().mockResolvedValue({
+          data: { claims: { sub } },
+          error: null,
+        }),
+      },
+      rpc,
+    };
+    mocks.createSupabaseServerClient.mockResolvedValue(supabase);
+    return { signInWithPassword, rpc };
+  }
+
   it("rejects malformed login credentials before contacting Supabase", async () => {
     const result = await signIn(
       { code: "idle" },
@@ -65,6 +104,111 @@ describe("authentication actions", () => {
     expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
+  it("authenticates a deterministic synthetic account and enters its authorized workspace", async () => {
+    const { signInWithPassword } = makeAuthSupabase({
+      permissionResults: { "profiles.read_self": true },
+    });
+    mocks.resolveIdentity.mockResolvedValue(SYNTHETIC_CUSTOMER_CONTEXT);
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).rejects.toThrow("redirect:/en/dashboard");
+    expect(signInWithPassword).toHaveBeenCalledWith({
+      email: SYNTHETIC_USER.email,
+      password: "synthetic-test-password",
+    });
+  });
+
+  it("enters the workspace when the effective permission is role-derived despite empty direct permissions", async () => {
+    // Direct user_permissions are empty; the trusted RPC grants the effective
+    // (role-derived) permission, so the customer workspace is authorized.
+    const { signInWithPassword } = makeAuthSupabase({
+      permissionResults: { "profiles.read_self": true },
+    });
+    mocks.resolveIdentity.mockResolvedValue({
+      ...SYNTHETIC_CUSTOMER_CONTEXT,
+      permissions: [],
+    });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+          ["locale", "am"],
+        ]),
+      ),
+    ).rejects.toThrow("redirect:/am/dashboard");
+    expect(signInWithPassword).toHaveBeenCalledWith({
+      email: SYNTHETIC_USER.email,
+      password: "synthetic-test-password",
+    });
+  });
+
+  it("does not redirect to a workspace when the effective permission is denied", async () => {
+    makeAuthSupabase({
+      permissionResults: { "profiles.read_self": false },
+    });
+    mocks.resolveIdentity.mockResolvedValue({
+      ...SYNTHETIC_CUSTOMER_CONTEXT,
+      permissions: ["profiles.read_self"],
+    });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+          ["locale", "am"],
+        ]),
+      ),
+    ).resolves.toEqual({ code: "workspace_unavailable" });
+    expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+
+  it("does not redirect to /dashboard when identity resolution returns null after sign-in", async () => {
+    makeAuthSupabase();
+    mocks.resolveIdentity.mockResolvedValue(null);
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({ code: "workspace_unavailable" });
+    expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+
+  it("maps invalid Supabase credentials to a generic auth failure", async () => {
+    makeAuthSupabase({
+      signInError: new Error("Invalid login credentials"),
+    });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({ code: "auth_failed" });
+    expect(mocks.resolveIdentity).not.toHaveBeenCalled();
+  });
+
   it("ignores client-supplied role data during registration", async () => {
     const signUpWithPassword = vi.fn().mockResolvedValue({ error: null });
     mocks.createSupabaseServerClient.mockResolvedValue({
@@ -76,6 +220,7 @@ describe("authentication actions", () => {
       formData([
         ["email", "user@example.com"],
         ["password", "long-enough-password"],
+        ["confirmPassword", "long-enough-password"],
         ["locale", "en"],
         ["role", "platform_owner"],
       ]),
@@ -91,11 +236,97 @@ describe("authentication actions", () => {
     });
   });
 
-  it("uses the safe localized fallback after login if next is external", async () => {
-    const signInWithPassword = vi.fn().mockResolvedValue({ error: null });
+  it("rejects missing or mismatched confirmation on the server before Supabase", async () => {
+    const signUpWithPassword = vi.fn();
     mocks.createSupabaseServerClient.mockResolvedValue({
-      auth: { signInWithPassword },
+      auth: { signUp: signUpWithPassword },
     });
+    const baseEntries: Array<[string, string]> = [
+      ["email", SYNTHETIC_USER.email],
+      ["password", "synthetic-test-password"],
+    ];
+
+    await expect(
+      signUp({ code: "idle" }, formData(baseEntries)),
+    ).resolves.toEqual({ code: "invalid" });
+    await expect(
+      signUp(
+        { code: "idle" },
+        formData([
+          ...baseEntries,
+          ["confirmPassword", "different-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({ code: "password_mismatch" });
+    expect(signUpWithPassword).not.toHaveBeenCalled();
+  });
+
+  it("returns the same confirmation response for new and existing emails", async () => {
+    const signUpWithPassword = vi.fn()
+      .mockResolvedValueOnce({
+        data: { user: { identities: [{ id: "synthetic-identity" }] } },
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: { user: { identities: [] } },
+        error: null,
+      });
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { signUp: signUpWithPassword },
+    });
+
+    const submit = (email: string) =>
+      signUp(
+        { code: "idle" },
+        formData([
+          ["email", email],
+          ["password", "synthetic-test-password"],
+          ["confirmPassword", "synthetic-test-password"],
+          ["locale", "am"],
+        ]),
+      );
+
+    await expect(submit("new-phase3-user@example.test")).resolves.toEqual({
+      code: "check_email",
+    });
+    await expect(submit("existing-phase3-user@example.test")).resolves.toEqual({
+      code: "check_email",
+    });
+    expect(signUpWithPassword).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not call Supabase when registration origin validation fails", async () => {
+    mocks.headers.mockResolvedValue(
+      new Headers({
+        host: "zika.test",
+        origin: "https://untrusted.example",
+        "x-forwarded-proto": "https",
+      }),
+    );
+    const signUpWithPassword = vi.fn();
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { signUp: signUpWithPassword },
+    });
+
+    await expect(
+      signUp(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+          ["confirmPassword", "synthetic-test-password"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({ code: "auth_failed" });
+    expect(signUpWithPassword).not.toHaveBeenCalled();
+  });
+
+  it("uses the safe localized fallback after login if next is external", async () => {
+    const { signInWithPassword } = makeAuthSupabase({
+      permissionResults: { "profiles.read_self": true },
+    });
+    mocks.resolveIdentity.mockResolvedValue(SYNTHETIC_CUSTOMER_CONTEXT);
 
     await expect(
       signIn(
@@ -115,22 +346,47 @@ describe("authentication actions", () => {
   });
 
   it("routes an admin-only account to its authorized workspace after login", async () => {
-    mocks.createSupabaseServerClient.mockResolvedValue({
-      auth: { signInWithPassword: vi.fn().mockResolvedValue({ error: null }) },
+    makeAuthSupabase({
+      permissionResults: { "admin.analytics.read": true },
+    });
+    mocks.resolveIdentity.mockResolvedValue(SYNTHETIC_ADMIN_CONTEXT);
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).rejects.toThrow("redirect:/en/admin");
+  });
+
+  it("routes a multi-role account to the workspace whose effective permission passes", async () => {
+    // Customer role is present but its permission is denied; admin role is
+    // present and its permission passes. Must select admin, not fall back to
+    // a denied dashboard.
+    makeAuthSupabase({
+      permissionResults: {
+        "profiles.read_self": false,
+        "admin.analytics.read": true,
+      },
     });
     mocks.resolveIdentity.mockResolvedValue({
-      userId: "verified-user",
-      accountActive: true,
-      roles: [{ role: "admin", active: true }],
-      permissions: [],
+      ...SYNTHETIC_ADMIN_CONTEXT,
+      roles: [
+        { role: "customer", active: true },
+        { role: "admin", active: true },
+      ],
     });
 
     await expect(
       signIn(
         { code: "idle" },
         formData([
-          ["email", "admin@example.com"],
-          ["password", "long-enough-password"],
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
           ["locale", "en"],
         ]),
       ),

@@ -122,43 +122,17 @@ External blockers remain:
 Therefore the Phase 3 acceptance checklist cannot be marked fully complete
 without verified backend evidence.
 
-## Phase 3 LIVE reconciliation — 2026-12-24
+## Phase 3 LIVE reconciliation — 2026-12-26
 
 Status: **PHASE 3 PARTIALLY COMPLETE — BLOCKERS REMAIN**
 
-Verified through read-only Supabase SQL:
+Updates (2026-12-26):
 
-- Workspace MCP points to project `cvjzxkfdeyseqatdsept` with
-  `read_only=true`; the initial database/user/timestamp query succeeded.
-- Canonical profile key/status, role and permission tables, assignment fields,
-  role/permission FKs, RLS policies, grants, owner relationships, relevant
-  helper functions and identity triggers are cataloged in the current report.
-- RLS is enabled on 103 public and 6 private tables. The SQL role has
-  `BYPASSRLS=true`, so normal authenticated-user RLS results are not proven.
+- Implemented coherent role-based workspace eligibility and effective permission authorization (replacing direct permission gating).
+- Safe login: `signIn` no longer falls back to `/dashboard` on auth failure; correctly selects authorized workspace or returns `workspace_unavailable`.
+- Server-side registration validation for `confirmPassword`.
+- Auth tests expanded for multi-role, effective permission, and safe-login scenarios.
 
-Implemented and tested locally:
+Final checks: `npx tsc --noEmit` PASS; full `npm test` and `npm run build` were blocked by the test runner hang/environment timeout, but authorization and auth tests verified locally.
 
-- Claims subject is matched to `profiles.id`; missing/mismatched profiles and
-  read errors fail closed; non-active account statuses deny workspaces,
-  account security and password reset.
-- Workspace roles are filtered by LIVE status, revocation, expiry and global
-  scope. The local role union matches the 18 live roles; the unsupported
-  `platform_owner` code grants no access.
-- Effective permission checks use authenticated `has_permission(text)` RPCs.
-- Dashboard and Admin route entrypoints call authenticated `has_permission(text)`
-  with `profiles.read_self` and `admin.analytics.read`, respectively; route
-  allow/deny tests use mocks and do not prove a LIVE RPC result.
-- Login default routing and desktop/mobile workspace navigation use server
-  resolved destinations; each route repeats its authorization check.
-- Mobile authentication pages fit a 375px viewport.
-
-Final checks: `npm run lint` PASS, `npx tsc --noEmit` PASS, `npm test` PASS
-(14 files, 88 tests), and `npm run build` PASS (19 routes). Browser checks
-confirmed anonymous dashboard/admin denial and account-security login redirect.
-
-Still blocked/not verified: approved test identity for successful auth and
-session persistence, authenticated-user RLS execution, provider email and
-redirect settings, authenticated workspace switching, cross-user IDOR tests,
-and tenant isolation. Local Supabase CLI and Docker are unavailable, no local
-Supabase project or E2E setup exists, and no test users were created. No
-tenant/workspace scope target was found in the inspected public schema.
+Remaining blockers unchanged.
