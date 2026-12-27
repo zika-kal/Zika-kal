@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/form";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
-import { authErrorMessageKey } from "@/modules/identity/auth-errors";
+import { getAuthFormFeedback } from "./auth-form-feedback";
 import { prepareRegistrationFormData } from "./registration-form-data";
 
 const initialState: AuthActionState = { code: "idle" };
@@ -131,23 +131,16 @@ export function LoginForm({
     initialState,
   );
 
-  const errorCode = state.code === "idle" ? callbackError : state.code;
-  const errorKey = authErrorMessageKey(
-    passwordMismatch ? "password_mismatch" : errorCode ?? "idle",
-  );
   const isRegister = mode === "register";
   const idPrefix = isRegister ? "register" : "login";
+  const feedback = getAuthFormFeedback(state, callbackError, passwordMismatch);
   const emailError =
-    state.code === "invalid" && state.field === "email"
-      ? t("invalid")
-      : undefined;
+    feedback.emailErrorKey ? t(feedback.emailErrorKey) : undefined;
   const passwordError =
-    state.code === "invalid" && state.field === "password"
-      ? t("invalid")
-      : undefined;
+    feedback.passwordErrorKey ? t(feedback.passwordErrorKey) : undefined;
   const confirmationError =
-    passwordMismatch || state.code === "password_mismatch"
-      ? t("passwordMismatch")
+    feedback.confirmationErrorKey
+      ? t(feedback.confirmationErrorKey)
       : undefined;
 
   return (
@@ -204,8 +197,10 @@ export function LoginForm({
           onChange={() => setPasswordMismatch(false)}
         />
       ) : null}
-      {errorKey ? (
-        <FieldError aria-live="assertive">{t(errorKey)}</FieldError>
+      {feedback.formErrorKey ? (
+        <FieldError aria-live="assertive">
+          {t(feedback.formErrorKey)}
+        </FieldError>
       ) : null}
       {state.code === "check_email" ? (
         <p

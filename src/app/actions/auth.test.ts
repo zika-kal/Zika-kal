@@ -562,7 +562,7 @@ describe("authentication actions", () => {
       ]),
     );
 
-    expect(result).toEqual({ code: "check_email" });
+    expect(result).toEqual({ code: "password_reset", email: "user@example.com" });
     expect(resetPasswordForEmail).toHaveBeenCalledWith(
       "user@example.com",
       {
@@ -590,8 +590,42 @@ describe("authentication actions", () => {
       formData([["email", "user@example.com"]]),
     );
 
-    expect(result).toEqual({ code: "auth_failed" });
+    expect(result).toEqual({ code: "auth_failed", email: "user@example.com" });
     expect(resetPasswordForEmail).not.toHaveBeenCalled();
+  });
+
+  it("preserves recovery email and maps invalid, rate-limited, and failed requests", async () => {
+    await expect(
+      requestPasswordReset(
+        { code: "idle" },
+        formData([["email", "not-an-email"]]),
+      ),
+    ).resolves.toEqual({
+      code: "invalid",
+      email: "not-an-email",
+      field: "email",
+    });
+
+    const resetPasswordForEmail = vi.fn()
+      .mockResolvedValueOnce({ error: { status: 429 } })
+      .mockRejectedValueOnce(new TypeError("fetch failed"));
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { resetPasswordForEmail },
+    });
+    const request = () =>
+      requestPasswordReset(
+        { code: "idle" },
+        formData([["email", "user@example.com"]]),
+      );
+
+    await expect(request()).resolves.toEqual({
+      code: "rate_limited",
+      email: "user@example.com",
+    });
+    await expect(request()).resolves.toEqual({
+      code: "temporary_failure",
+      email: "user@example.com",
+    });
   });
 
   it("reports logout failures without redirecting as if logout succeeded", async () => {

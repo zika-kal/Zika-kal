@@ -222,23 +222,32 @@ export async function requestPasswordReset(
   formData: FormData,
 ): Promise<AuthActionState> {
   const email = z.email().safeParse(formData.get("email"));
-  if (!email.success) return { code: "invalid" };
+  if (!email.success) return authActionState("invalid", formData, "email");
 
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return { code: "backend_unavailable" };
+  if (!supabase) return authActionState("backend_unavailable", formData);
 
   const locale = formData.get("locale");
   const lang = isLocale(locale) ? locale : "am";
   const requestHeaders = await headers();
   const origin = appOrigin(requestHeaders);
-  if (!origin) return { code: "auth_failed" };
+  if (!origin) return authActionState("auth_failed", formData);
   const callbackUrl = new URL(`/${lang}/auth/callback`, origin);
   callbackUrl.searchParams.set("next", `/${lang}/reset-password`);
-  const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
-    redirectTo: callbackUrl.toString(),
-  });
-  if (error) return { code: "auth_failed" };
-  return { code: "check_email" };
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
+      redirectTo: callbackUrl.toString(),
+    });
+    if (error) {
+      return authActionState(
+        mapSupabaseAuthError(error, "recovery"),
+        formData,
+      );
+    }
+  } catch (error) {
+    return authActionState(mapSupabaseAuthError(error, "recovery"), formData);
+  }
+  return authActionState("password_reset", formData);
 }
 
 export async function updatePassword(

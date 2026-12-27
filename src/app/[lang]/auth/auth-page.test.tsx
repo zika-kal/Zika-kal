@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { AuthPage } from "./auth-page";
+import { authPageMetadata } from "./auth-metadata";
 
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
@@ -23,6 +24,15 @@ vi.mock("./login-form", () => ({
 }));
 
 describe("authentication page shell", () => {
+  it("provides localized titles for authentication routes", async () => {
+    await expect(authPageMetadata("en", "loginTitle")).resolves.toEqual({
+      title: "loginTitle | ZIKA",
+    });
+    await expect(authPageMetadata("am", "recoveryTitle")).resolves.toEqual({
+      title: "recoveryTitle | ZIKA",
+    });
+  });
+
   it("uses a responsive, labeled auth card without changing public-site layout", async () => {
     const element = await AuthPage({
       locale: "en",
