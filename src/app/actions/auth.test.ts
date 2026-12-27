@@ -65,7 +65,7 @@ describe("authentication actions", () => {
     permissionResults = {},
     rpcError = null,
   }: {
-    signInError?: Error | null;
+    signInError?: unknown | null;
     sub?: string;
     permissionResults?: Record<string, boolean>;
     rpcError?: Error | null;
@@ -100,7 +100,11 @@ describe("authentication actions", () => {
       ]),
     );
 
-    expect(result).toEqual({ code: "invalid" });
+    expect(result).toEqual({
+      code: "invalid",
+      email: "not-an-email",
+      field: "email",
+    });
     expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
@@ -171,7 +175,10 @@ describe("authentication actions", () => {
           ["locale", "am"],
         ]),
       ),
-    ).resolves.toEqual({ code: "workspace_unavailable" });
+    ).resolves.toEqual({
+      code: "workspace_unavailable",
+      email: SYNTHETIC_USER.email,
+    });
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
@@ -188,13 +195,16 @@ describe("authentication actions", () => {
           ["locale", "en"],
         ]),
       ),
-    ).resolves.toEqual({ code: "workspace_unavailable" });
+    ).resolves.toEqual({
+      code: "workspace_unavailable",
+      email: SYNTHETIC_USER.email,
+    });
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
-  it("maps invalid Supabase credentials to a generic auth failure", async () => {
+  it("maps invalid Supabase credentials to the safe generic login outcome and preserves email", async () => {
     makeAuthSupabase({
-      signInError: new Error("Invalid login credentials"),
+      signInError: { code: "invalid_credentials", status: 400 },
     });
 
     await expect(
@@ -205,8 +215,119 @@ describe("authentication actions", () => {
           ["password", "synthetic-test-password"],
         ]),
       ),
-    ).resolves.toEqual({ code: "auth_failed" });
+    ).resolves.toEqual({
+      code: "invalid_credentials",
+      email: SYNTHETIC_USER.email,
+    });
     expect(mocks.resolveIdentity).not.toHaveBeenCalled();
+  });
+
+  it("uses the generic login outcome for an unconfirmed email", async () => {
+    makeAuthSupabase({
+      signInError: { code: "email_not_confirmed", status: 400 },
+    });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "invalid_credentials",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("does not expose a trusted locked-account signal to unauthenticated callers", async () => {
+    makeAuthSupabase({
+      signInError: { code: "user_banned", status: 403 },
+    });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "invalid_credentials",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("maps rate-limited login attempts", async () => {
+    makeAuthSupabase({
+      signInError: { code: "over_request_rate_limit", status: 429 },
+    });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "rate_limited",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("maps network and backend failures to a temporary actionable outcome", async () => {
+    const { signInWithPassword } = makeAuthSupabase();
+    signInWithPassword.mockRejectedValueOnce(new TypeError("fetch failed"));
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "temporary_failure",
+      email: SYNTHETIC_USER.email,
+    });
+
+    makeAuthSupabase({
+      signInError: { code: "unexpected_failure", status: 503 },
+    });
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "temporary_failure",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("reports missing Supabase configuration without attempting authentication", async () => {
+    mocks.createSupabaseServerClient.mockResolvedValue(null);
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "backend_unavailable",
+      email: SYNTHETIC_USER.email,
+    });
   });
 
   it("ignores client-supplied role data during registration", async () => {
@@ -226,13 +347,37 @@ describe("authentication actions", () => {
       ]),
     );
 
-    expect(result).toEqual({ code: "check_email" });
+    expect(result).toEqual({ code: "check_email", email: "user@example.com" });
     expect(signUpWithPassword).toHaveBeenCalledWith({
       email: "user@example.com",
       password: "long-enough-password",
       options: {
         emailRedirectTo: "https://zika.test/en/auth/callback",
       },
+    });
+  });
+
+  it("returns the generic confirmation result for a duplicate signup error", async () => {
+    const signUpWithPassword = vi.fn().mockResolvedValue({
+      error: { code: "user_already_exists", status: 400 },
+    });
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { signUp: signUpWithPassword },
+    });
+
+    await expect(
+      signUp(
+        { code: "idle" },
+        formData([
+          ["email", "existing@example.com"],
+          ["password", "synthetic-test-password"],
+          ["confirmPassword", "synthetic-test-password"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "check_email",
+      email: "existing@example.com",
     });
   });
 
@@ -248,7 +393,11 @@ describe("authentication actions", () => {
 
     await expect(
       signUp({ code: "idle" }, formData(baseEntries)),
-    ).resolves.toEqual({ code: "invalid" });
+    ).resolves.toEqual({
+      code: "invalid",
+      email: SYNTHETIC_USER.email,
+      field: "confirmPassword",
+    });
     await expect(
       signUp(
         { code: "idle" },
@@ -257,7 +406,11 @@ describe("authentication actions", () => {
           ["confirmPassword", "different-test-password"],
         ]),
       ),
-    ).resolves.toEqual({ code: "password_mismatch" });
+    ).resolves.toEqual({
+      code: "password_mismatch",
+      email: SYNTHETIC_USER.email,
+      field: "confirmPassword",
+    });
     expect(signUpWithPassword).not.toHaveBeenCalled();
   });
 
@@ -288,9 +441,11 @@ describe("authentication actions", () => {
 
     await expect(submit("new-phase3-user@example.test")).resolves.toEqual({
       code: "check_email",
+      email: "new-phase3-user@example.test",
     });
     await expect(submit("existing-phase3-user@example.test")).resolves.toEqual({
       code: "check_email",
+      email: "existing-phase3-user@example.test",
     });
     expect(signUpWithPassword).toHaveBeenCalledTimes(2);
   });
@@ -318,7 +473,7 @@ describe("authentication actions", () => {
           ["locale", "en"],
         ]),
       ),
-    ).resolves.toEqual({ code: "auth_failed" });
+    ).resolves.toEqual({ code: "auth_failed", email: SYNTHETIC_USER.email });
     expect(signUpWithPassword).not.toHaveBeenCalled();
   });
 

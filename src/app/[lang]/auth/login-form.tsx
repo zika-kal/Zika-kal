@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/form";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
+import { authErrorMessageKey } from "@/modules/identity/auth-errors";
 import { prepareRegistrationFormData } from "./registration-form-data";
 
 const initialState: AuthActionState = { code: "idle" };
@@ -113,7 +114,12 @@ export function LoginForm({
     const prepared = prepareRegistrationFormData(submittedData);
     if (!prepared.ok) {
       setPasswordMismatch(true);
-      return previousState;
+      const email = submittedData.get("email");
+      return {
+        ...previousState,
+        ...(typeof email === "string" ? { email } : {}),
+        field: "confirmPassword",
+      };
     }
 
     setPasswordMismatch(false);
@@ -126,19 +132,34 @@ export function LoginForm({
   );
 
   const errorCode = state.code === "idle" ? callbackError : state.code;
-  const errorKey =
-    errorCode === "invalid"
-      ? "invalid"
-      : errorCode === "auth_failed"
-        ? "authFailed"
-        : errorCode === "backend_unavailable"
-          ? "backendUnavailable"
-          : null;
+  const errorKey = authErrorMessageKey(
+    passwordMismatch ? "password_mismatch" : errorCode ?? "idle",
+  );
   const isRegister = mode === "register";
   const idPrefix = isRegister ? "register" : "login";
+  const emailError =
+    state.code === "invalid" && state.field === "email"
+      ? t("invalid")
+      : undefined;
+  const passwordError =
+    state.code === "invalid" && state.field === "password"
+      ? t("invalid")
+      : undefined;
+  const confirmationError =
+    passwordMismatch || state.code === "password_mismatch"
+      ? t("passwordMismatch")
+      : undefined;
 
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <form
+      action={action}
+      className="grid gap-5"
+      noValidate
+      aria-busy={pending || undefined}
+      onSubmit={(event) => {
+        if (pending) event.preventDefault();
+      }}
+    >
       <input type="hidden" name="locale" value={locale} />
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <Field>
@@ -151,7 +172,13 @@ export function LoginForm({
           inputMode="email"
           dir="ltr"
           required
+          defaultValue={state.email ?? ""}
+          aria-invalid={emailError ? true : undefined}
+          aria-describedby={emailError ? `${idPrefix}-email-error` : undefined}
         />
+        {emailError ? (
+          <FieldError id={`${idPrefix}-email-error`}>{emailError}</FieldError>
+        ) : null}
       </Field>
       <PasswordField
         id={`${idPrefix}-password`}
@@ -161,6 +188,8 @@ export function LoginForm({
         showPasswordLabel={t("showPassword")}
         hidePasswordLabel={t("hidePassword")}
         hint={isRegister ? t("passwordHint") : undefined}
+        invalid={Boolean(passwordError)}
+        error={passwordError}
       />
       {isRegister ? (
         <PasswordField
@@ -170,12 +199,14 @@ export function LoginForm({
           autoComplete="new-password"
           showPasswordLabel={t("showPassword")}
           hidePasswordLabel={t("hidePassword")}
-          invalid={passwordMismatch}
-          error={passwordMismatch ? t("passwordMismatch") : undefined}
+          invalid={Boolean(confirmationError)}
+          error={confirmationError}
           onChange={() => setPasswordMismatch(false)}
         />
       ) : null}
-      {errorKey ? <FieldError>{t(errorKey)}</FieldError> : null}
+      {errorKey ? (
+        <FieldError aria-live="assertive">{t(errorKey)}</FieldError>
+      ) : null}
       {state.code === "check_email" ? (
         <p
           role="status"
@@ -187,6 +218,7 @@ export function LoginForm({
       ) : null}
       <Button
         type="submit"
+        disabled={pending}
         className="min-h-11 w-full"
         {...(pending
           ? {

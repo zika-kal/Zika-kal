@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "../../messages/en.json";
 import am from "../../messages/am.json";
+import { AUTH_ERROR_MESSAGE_KEYS } from "@/modules/identity/auth-errors";
 
 function getMessagePaths(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) {
@@ -52,6 +53,16 @@ describe("EN/AM message parity", () => {
       expect(messages.Auth.passwordMismatch).toBeTruthy();
       expect(messages.Auth.showPassword).toBeTruthy();
       expect(messages.Auth.hidePassword).toBeTruthy();
+      expect(messages.Auth.workspaceUnavailable).toBeTruthy();
+    }
+  });
+
+  it("provides every centralized authentication message in both locales", () => {
+    for (const key of Object.values(AUTH_ERROR_MESSAGE_KEYS)) {
+      expect(en.Auth).toHaveProperty(key);
+      expect(am.Auth).toHaveProperty(key);
+      expect(en.Auth[key]).toBeTruthy();
+      expect(am.Auth[key]).toBeTruthy();
     }
   });
 
