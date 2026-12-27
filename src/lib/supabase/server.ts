@@ -13,8 +13,25 @@ export async function createSupabaseServerClient() {
         return cookieStore.getAll();
       },
       setAll(cookiesToSet) {
-        for (const { name, value, options } of cookiesToSet) {
-          cookieStore.set(name, value, options);
+        try {
+          for (const { name, value, options } of cookiesToSet) {
+            cookieStore.set(name, value, options);
+          }
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            error.message.startsWith(
+              "Cookies can only be modified in a Server Action or Route Handler."
+            )
+          ) {
+            if (process.env.NODE_ENV !== "production") {
+              console.warn(
+                "Supabase cookie refresh is deferred to the Next.js proxy.",
+              );
+            }
+            return;
+          }
+          throw error;
         }
       },
     },

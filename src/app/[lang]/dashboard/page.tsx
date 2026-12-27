@@ -13,6 +13,7 @@ import {
   requireLivePermissions,
   resolveWorkspaceAccess,
 } from "@/modules/identity/authorization.server";
+import { WORKSPACE_ENTRY_PERMISSIONS } from "@/modules/identity/authorization";
 import { PermissionDeniedState } from "@/components/ui/ui-state";
 import { supabaseIdentityProvider } from "@/modules/identity/identity.server";
 
@@ -31,7 +32,7 @@ export default async function DashboardPage({
     return <PermissionDeniedState />;
   }
   const permissionAccess = await requireLivePermissions(
-    ["profiles.read_self"],
+    WORKSPACE_ENTRY_PERMISSIONS.customer,
     supabaseIdentityProvider,
   );
   if (!permissionAccess.allowed) return <PermissionDeniedState />;

@@ -1,4 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
+import {
+  AuthRetryableFetchError,
+  AuthSessionMissingError,
+} from "@supabase/supabase-js";
 
 const mocks = vi.hoisted(() => ({
   createSupabaseServerClient: vi.fn(),
@@ -12,6 +16,7 @@ import {
   requirePermissions,
   requireLivePermissions,
   resolveAuthorizedWorkspaceEntry,
+  resolveAuthorizedWorkspaceEntryResult,
   resolveAuthorizedWorkspaces,
   resolveWorkspaceAccess,
   resolveWorkspaceSwitch,
@@ -327,10 +332,12 @@ describe("Phase 3 workspace authorization", () => {
       sub = "verified-user",
       permissionResults,
       rpcError = null,
+      claimsError = null,
     }: {
       sub?: string;
       permissionResults?: Record<string, boolean>;
       rpcError?: Error | null;
+      claimsError?: Error | null;
     } = {}) {
       const rpc = vi.fn(async (_name: string, args: { _permission: string }) => {
         if (rpcError) return { data: null, error: rpcError };
@@ -341,7 +348,7 @@ describe("Phase 3 workspace authorization", () => {
         auth: {
           getClaims: vi.fn().mockResolvedValue({
             data: { claims: { sub } },
-            error: null,
+            error: claimsError,
           }),
         },
         rpc,
@@ -404,6 +411,10 @@ describe("Phase 3 workspace authorization", () => {
       rpcSupabase({ permissionResults: { "profiles.read_self": false } });
 
       await expect(resolveAuthorizedWorkspaceEntry(customerRoleOnly, provider)).resolves.toBeNull();
+      rpcSupabase({ permissionResults: { "profiles.read_self": false } });
+      await expect(
+        resolveAuthorizedWorkspaceEntryResult(customerRoleOnly, provider),
+      ).resolves.toEqual({ status: "denied" });
     });
 
     it("denies entry when the permission RPC fails", async () => {
@@ -414,6 +425,31 @@ describe("Phase 3 workspace authorization", () => {
       rpcSupabase({ rpcError: new Error("has_permission failed") });
 
       await expect(resolveAuthorizedWorkspaceEntry(customerRoleOnly, provider)).resolves.toBeNull();
+      rpcSupabase({ rpcError: new Error("has_permission failed") });
+      await expect(
+        resolveAuthorizedWorkspaceEntryResult(customerRoleOnly, provider),
+      ).resolves.toEqual({ status: "unavailable" });
+    });
+
+    it("distinguishes session expiry from a claims-service outage", async () => {
+      const customerRoleOnly = context({
+        roles: [{ role: "customer", active: true }],
+      });
+      const provider = { resolve: async () => customerRoleOnly };
+
+      rpcSupabase({
+        claimsError: new AuthSessionMissingError(),
+      });
+      await expect(
+        resolveAuthorizedWorkspaceEntryResult(customerRoleOnly, provider),
+      ).resolves.toEqual({ status: "unauthenticated" });
+
+      rpcSupabase({
+        claimsError: new AuthRetryableFetchError("private network detail", 0),
+      });
+      await expect(
+        resolveAuthorizedWorkspaceEntryResult(customerRoleOnly, provider),
+      ).resolves.toEqual({ status: "unavailable" });
     });
 
     it("denies entry when the claims subject does not match the identity context", async () => {

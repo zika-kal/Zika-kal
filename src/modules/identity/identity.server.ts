@@ -1,3 +1,7 @@
+import {
+  isAuthError,
+  isAuthSessionMissingError,
+} from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   AuthorizationContext,
@@ -27,6 +31,19 @@ type PermissionRow = {
   revoked_at: string | null;
 };
 
+export type SupabaseIdentityResolution =
+  | { status: "resolved"; identity: AuthorizationContext }
+  | { status: "unauthenticated" }
+  | { status: "unavailable" };
+
+const SESSION_ERROR_CODES = new Set([
+  "bad_jwt",
+  "session_expired",
+  "session_not_found",
+  "refresh_token_not_found",
+  "refresh_token_already_used",
+]);
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -50,6 +67,12 @@ function isProfileRow(value: unknown): value is ProfileRow {
       value.account_status === "deactivated");
 }
 
+export function isSupabaseSessionError(error: unknown): boolean {
+  return isAuthSessionMissingError(error) ||
+    (isAuthError(error) &&
+      (error.status === 401 || SESSION_ERROR_CODES.has(error.code ?? "")));
+}
+
 function isRoleRow(value: unknown): value is RoleRow {
   return isRecord(value) &&
     typeof value.role_code === "string" &&
@@ -69,14 +92,21 @@ function isPermissionRow(value: unknown): value is PermissionRow {
     (value.revoked_at === null || typeof value.revoked_at === "string");
 }
 
-export const supabaseIdentityProvider: AuthorizationIdentityProvider = {
-  async resolve(): Promise<AuthorizationContext | null> {
+export async function resolveSupabaseIdentity(): Promise<SupabaseIdentityResolution> {
+  try {
     const supabase = await createSupabaseServerClient();
-    if (!supabase) return null;
+    if (!supabase) return { status: "unavailable" };
 
     const { data, error } = await supabase.auth.getClaims();
     const userId = data?.claims?.sub;
-    if (error || typeof userId !== "string" || !userId.trim()) return null;
+    if (error) {
+      return isSupabaseSessionError(error)
+        ? { status: "unauthenticated" }
+        : { status: "unavailable" };
+    }
+    if (typeof userId !== "string" || !userId.trim()) {
+      return { status: "unauthenticated" };
+    }
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
@@ -85,15 +115,18 @@ export const supabaseIdentityProvider: AuthorizationIdentityProvider = {
       .maybeSingle();
 
     if (profileError || !isProfileRow(profile) || profile.id !== userId) {
-      return null;
+      return { status: "unavailable" };
     }
 
     if (profile.account_status !== "active") {
       return {
-        userId,
-        accountActive: false,
-        roles: [],
-        permissions: [],
+        status: "resolved",
+        identity: {
+          userId,
+          accountActive: false,
+          roles: [],
+          permissions: [],
+        },
       };
     }
 
@@ -108,7 +141,9 @@ export const supabaseIdentityProvider: AuthorizationIdentityProvider = {
         .eq("user_id", userId),
     ]);
 
-    if (roleResult.error || permissionResult.error) return null;
+    if (roleResult.error || permissionResult.error) {
+      return { status: "unavailable" };
+    }
 
     const roles = (Array.isArray(roleResult.data) ? roleResult.data : [])
       .filter(isRoleRow)
@@ -138,11 +173,23 @@ export const supabaseIdentityProvider: AuthorizationIdentityProvider = {
       .map((row) => row.permission_code);
 
     return {
-      userId,
-      accountActive: true,
-      roles,
-      permissions: [...new Set(permissions)],
+      status: "resolved",
+      identity: {
+        userId,
+        accountActive: true,
+        roles,
+        permissions: [...new Set(permissions)],
+      },
     };
+  } catch {
+    return { status: "unavailable" };
+  }
+}
+
+export const supabaseIdentityProvider: AuthorizationIdentityProvider = {
+  async resolve(): Promise<AuthorizationContext | null> {
+    const result = await resolveSupabaseIdentity();
+    return result.status === "resolved" ? result.identity : null;
   },
 };
 

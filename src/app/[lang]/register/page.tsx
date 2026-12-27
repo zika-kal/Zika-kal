@@ -15,11 +15,19 @@ export async function generateMetadata({
 
 export default async function RegisterPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: string }>;
+  searchParams: Promise<{ next?: string | string[] }>;
 }) {
-  const { lang } = await params;
+  const [{ lang }, query] = await Promise.all([params, searchParams]);
   if (!isLocale(lang)) notFound();
 
-  return <AuthPage locale={lang} mode="register" />;
+  return (
+    <AuthPage
+      locale={lang}
+      mode="register"
+      next={typeof query.next === "string" ? query.next : undefined}
+    />
+  );
 }

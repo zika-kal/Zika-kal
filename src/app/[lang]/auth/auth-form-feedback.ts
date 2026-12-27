@@ -3,25 +3,32 @@ import { authErrorMessageKey } from "@/modules/identity/auth-errors";
 
 export function getAuthFormFeedback(
   state: AuthActionState,
-  callbackError?: "auth_failed" | "backend_unavailable",
+  callbackError?: "auth_failed" | "backend_unavailable" | "invalid_link" |
+    "rate_limited" | "temporary_failure" | "session_expired",
   passwordMismatch = false,
 ) {
   const errorCode = state.code === "idle" ? callbackError : state.code;
   const emailErrorKey =
-    state.code === "invalid" && state.field === "email" ? "invalid" : null;
+    state.field === "email" ? authErrorMessageKey(state.code) : null;
+  const fullNameErrorKey =
+    state.field === "full_name" ? authErrorMessageKey(state.code) : null;
   const passwordErrorKey =
-    state.code === "invalid" && state.field === "password" ? "invalid" : null;
+    state.field === "password" ? authErrorMessageKey(state.code) : null;
   const confirmationErrorKey =
     passwordMismatch || state.code === "password_mismatch"
       ? "passwordMismatch"
-      : state.code === "invalid" && state.field === "confirmPassword"
-        ? "invalid"
+      : state.field === "confirmPassword"
+        ? state.code === "invalid"
+          ? "confirmationRequired"
+          : authErrorMessageKey(state.code)
         : null;
   const hasFieldError =
-    emailErrorKey || passwordErrorKey || confirmationErrorKey;
+    emailErrorKey || fullNameErrorKey || passwordErrorKey ||
+    confirmationErrorKey;
 
   return {
     emailErrorKey,
+    fullNameErrorKey,
     passwordErrorKey,
     confirmationErrorKey,
     formErrorKey:

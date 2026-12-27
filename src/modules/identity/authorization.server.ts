@@ -13,6 +13,7 @@ import {
   WORKSPACE_ROLES,
 } from "./authorization";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSupabaseSessionError } from "./identity.server";
 
 export type { AuthorizationContext } from "./authorization";
 
@@ -92,8 +93,12 @@ export async function requireLivePermissions(
     return { allowed: false, reason: "backend_contract_required" };
   }
   const { data: session, error: sessionError } = await supabase.auth.getClaims();
+  if (sessionError) {
+    return isSupabaseSessionError(sessionError)
+      ? { allowed: false, reason: "unauthenticated" }
+      : { allowed: false, reason: "backend_contract_required" };
+  }
   if (
-    sessionError ||
     typeof session?.claims?.sub !== "string" ||
     session.claims.sub !== context.userId
   ) {
@@ -138,15 +143,46 @@ export async function resolveAuthorizedWorkspaceEntry(
   context: AuthorizationContext,
   provider: AuthorizationIdentityProvider = unavailableIdentityProvider,
 ): Promise<WorkspaceRoute | null> {
+  const result = await resolveAuthorizedWorkspaceEntryResult(context, provider);
+  return result.status === "authorized" ? result.workspace : null;
+}
+
+export type AuthorizedWorkspaceEntryResult =
+  | { status: "authorized"; workspace: WorkspaceRoute }
+  | { status: "denied" }
+  | { status: "unauthenticated" }
+  | { status: "unavailable" };
+
+export async function resolveAuthorizedWorkspaceEntryResult(
+  context: AuthorizationContext,
+  provider: AuthorizationIdentityProvider = unavailableIdentityProvider,
+): Promise<AuthorizedWorkspaceEntryResult> {
+  let unavailable = false;
+  let unauthenticated = false;
+
   for (const candidate of resolveAuthorizedWorkspaces(context)) {
     if (candidate.id !== "customer" && candidate.id !== "admin") continue;
-    const permissionAccess = await requireLivePermissions(
-      WORKSPACE_ENTRY_PERMISSIONS[candidate.id],
-      provider,
-    );
-    if (permissionAccess.allowed) return candidate;
+    try {
+      const permissionAccess = await requireLivePermissions(
+        WORKSPACE_ENTRY_PERMISSIONS[candidate.id],
+        provider,
+      );
+      if (permissionAccess.allowed) {
+        return { status: "authorized", workspace: candidate };
+      }
+      if (permissionAccess.reason === "backend_contract_required") {
+        unavailable = true;
+      } else if (permissionAccess.reason === "unauthenticated") {
+        unauthenticated = true;
+      }
+    } catch {
+      unavailable = true;
+    }
   }
-  return null;
+
+  if (unavailable) return { status: "unavailable" };
+  if (unauthenticated) return { status: "unauthenticated" };
+  return { status: "denied" };
 }
 
 export type WorkspaceSwitchDecision =

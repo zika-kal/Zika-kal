@@ -51,15 +51,15 @@ describe("password recovery form", () => {
   });
 
   it("associates invalid email feedback with its field", () => {
-    mocks.actionState.code = "invalid";
+    mocks.actionState.code = "invalid_email";
     mocks.actionState.email = "not-an-email";
     mocks.actionState.field = "email";
 
     const markup = renderToStaticMarkup(<RecoveryForm locale="en" />);
 
     expect(markup).toContain('aria-invalid="true"');
-    expect(markup).toContain('aria-describedby="email-error"');
-    expect(markup).toContain('id="email-error"');
+    expect(markup).toContain('aria-describedby="recovery-email-error"');
+    expect(markup).toContain('id="recovery-email-error"');
     expect(markup.match(/role="alert"/g)).toHaveLength(1);
   });
 
@@ -72,6 +72,44 @@ describe("password recovery form", () => {
     expect(markup).toContain('value="person@example.com"');
     expect(markup).toContain('role="status"');
     expect(markup).toContain("passwordReset");
+    expect(markup).not.toContain('role="alert"');
+  });
+
+  it("renders and associates both fields required for a password update", () => {
+    const markup = renderToStaticMarkup(
+      <RecoveryForm locale="en" reset />,
+    );
+
+    expect(markup).toContain('name="password"');
+    expect(markup).toContain('name="confirmPassword"');
+    expect(markup).not.toContain("reset-password-hint");
+    expect(markup).not.toContain('minlength="8"');
+    expect(markup).not.toContain('maxlength="72"');
+  });
+
+  it("associates provider weak-password feedback with the reset password field", () => {
+    mocks.actionState.code = "weak_password";
+    mocks.actionState.field = "password";
+
+    const markup = renderToStaticMarkup(
+      <RecoveryForm locale="am" reset />,
+    );
+
+    expect(markup).toContain('aria-describedby="reset-password-error"');
+    expect(markup).toContain('id="reset-password-error"');
+    expect(markup).toContain('aria-invalid="true"');
+    expect(markup).toContain("weakPassword");
+  });
+
+  it("shows password-update success only from the Server Action result", () => {
+    mocks.actionState.code = "password_updated";
+
+    const markup = renderToStaticMarkup(
+      <RecoveryForm locale="en" reset />,
+    );
+
+    expect(markup).toContain('role="status"');
+    expect(markup).toContain("passwordUpdated");
     expect(markup).not.toContain('role="alert"');
   });
 });
