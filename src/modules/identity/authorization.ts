@@ -77,6 +77,11 @@ export const WORKSPACE_ROLES: Readonly<Record<WorkspaceId, readonly ZikaRole[]>>
     admin: ["admin", "super_admin"],
   });
 
+export const WORKSPACE_ENTRY_PERMISSIONS = Object.freeze({
+  customer: Object.freeze(["profiles.read_self"]),
+  admin: Object.freeze(["admin.analytics.read"]),
+});
+
 export const WORKSPACE_ROUTES: readonly WorkspaceRoute[] = Object.freeze([
   Object.freeze({ id: "customer", href: "/dashboard" }),
   Object.freeze({ id: "admin", href: "/admin" }),
