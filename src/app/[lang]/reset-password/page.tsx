@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { isLocale } from "@/i18n/locales";
-import { supabaseIdentityProvider } from "@/modules/identity/identity.server";
+import { resolveSupabaseIdentity } from "@/modules/identity/identity.server";
 import { RecoveryForm } from "../auth/recovery-form";
 import { authPageMetadata } from "../auth/auth-metadata";
 
@@ -21,9 +21,17 @@ export default async function ResetPasswordPage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  if (!isLocale(lang)) redirect("/am/forgot-password");
-  const identity = await supabaseIdentityProvider.resolve();
-  if (!identity?.accountActive) redirect(`/${lang}/forgot-password`);
+  if (!isLocale(lang)) return redirect("/am/forgot-password");
+  const identityResult = await resolveSupabaseIdentity();
+  if (identityResult.status === "unavailable") {
+    return redirect(`/${lang}/forgot-password?error=temporary_failure`);
+  }
+  if (identityResult.status !== "resolved") {
+    return redirect(`/${lang}/forgot-password?error=session_expired`);
+  }
+  if (!identityResult.identity.accountActive) {
+    return redirect(`/${lang}/forgot-password`);
+  }
   const t = await getTranslations("Auth");
   return (
     <main className="mx-auto grid min-h-screen w-full min-w-0 max-w-md place-items-center px-page-gutter py-section">

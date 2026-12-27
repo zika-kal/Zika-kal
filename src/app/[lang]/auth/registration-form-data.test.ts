@@ -7,9 +7,11 @@ function createRegistrationData(
 ): FormData {
   const formData = new FormData();
   formData.set("email", "person@example.com");
+  formData.set("full_name", "Test Person");
   formData.set("password", password);
   formData.set("confirmPassword", confirmPassword);
   formData.set("locale", "en");
+  formData.set("next", "/en/dashboard");
   return formData;
 }
 
@@ -27,7 +29,7 @@ describe("registration form data", () => {
 
   it("forwards confirmation only to the server action after matching", () => {
     const result = prepareRegistrationFormData(
-      createRegistrationData("long-enough-password", "long-enough-password"),
+      createRegistrationData("Good-Password9!", "Good-Password9!"),
     );
 
     expect(result.ok).toBe(true);
@@ -35,9 +37,11 @@ describe("registration form data", () => {
 
     expect([...result.formData.entries()]).toEqual([
       ["email", "person@example.com"],
-      ["password", "long-enough-password"],
-      ["confirmPassword", "long-enough-password"],
+      ["full_name", "Test Person"],
+      ["password", "Good-Password9!"],
+      ["confirmPassword", "Good-Password9!"],
       ["locale", "en"],
+      ["next", "/en/dashboard"],
     ]);
   });
 });

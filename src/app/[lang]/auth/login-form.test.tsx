@@ -65,13 +65,16 @@ describe("authentication form structure", () => {
 
     expect(markup).toContain('for="register-password"');
     expect(markup).toContain('for="register-confirm-password"');
+    expect(markup).toContain('name="full_name"');
     expect(markup).toContain('name="confirmPassword"');
     expect(markup).toContain('aria-controls="register-password"');
     expect(markup).toContain('aria-controls="register-confirm-password"');
     expect(markup.match(/aria-label="showPassword"/g)).toHaveLength(2);
     expect(markup).toContain('href="/login"');
     expect(markup).toContain('type="password"');
-    expect(markup).toContain("passwordHint");
+    expect(markup).not.toContain("passwordPolicyHint");
+    expect(markup).not.toContain('minlength="8"');
+    expect(markup).not.toContain('maxlength="72"');
   });
 
   it("preserves email and provides accessible generic feedback after a failed login", () => {
@@ -121,7 +124,7 @@ describe("authentication form structure", () => {
   });
 
   it("associates field-level validation feedback with the invalid email", () => {
-    mocks.actionState.code = "invalid";
+    mocks.actionState.code = "invalid_email";
     mocks.actionState.email = "not-an-email";
     mocks.actionState.field = "email";
 
@@ -133,5 +136,21 @@ describe("authentication form structure", () => {
     expect(markup).toContain('aria-describedby="login-email-error"');
     expect(markup).toContain('id="login-email-error"');
     expect(markup.match(/role="alert"/g)).toHaveLength(1);
+  });
+
+  it("associates provider password-strength feedback with the password field", () => {
+    mocks.actionState.code = "weak_password";
+    mocks.actionState.field = "password";
+
+    const markup = renderToStaticMarkup(
+      <LoginForm locale="en" mode="register" />,
+    );
+
+    expect(markup).toContain(
+      'aria-describedby="register-password-error"',
+    );
+    expect(markup).toContain('id="register-password-error"');
+    expect(markup).toContain('aria-invalid="true"');
+    expect(markup).toContain("weakPassword");
   });
 });

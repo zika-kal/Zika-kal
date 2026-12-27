@@ -3,32 +3,46 @@
 import { z } from "zod";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getAuthSiteOrigin } from "@/lib/site-origin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSafeInternalRedirect } from "@/modules/identity/authorization";
+import { resolveAuthorizedWorkspaceEntryResult } from "@/modules/identity/authorization.server";
 import {
-  isSafeInternalRedirect,
-} from "@/modules/identity/authorization";
-import { resolveAuthorizedWorkspaceEntry } from "@/modules/identity/authorization.server";
-import { supabaseIdentityProvider } from "@/modules/identity/identity.server";
+  resolveSupabaseIdentity,
+  supabaseIdentityProvider,
+} from "@/modules/identity/identity.server";
 import { isLocale } from "@/i18n/locales";
+import { passwordInputSchema } from "@/modules/identity/password-policy";
 import {
   mapSupabaseAuthError,
   type AuthActionCode,
+  type AuthErrorCode,
   type AuthField,
+  type AuthOperation,
 } from "@/modules/identity/auth-errors";
 
 export type AuthActionState = {
   code: AuthActionCode;
   email?: string;
+  fullName?: string;
   field?: AuthField;
 };
 
-const credentialsSchema = z.object({
+const loginSchema = z.object({
   email: z.email(),
-  password: z.string().min(8).max(72),
+  password: z.string().min(1),
 });
 
-const registrationSchema = credentialsSchema.extend({
-  confirmPassword: z.string(),
+const registrationSchema = z.object({
+  email: z.email(),
+  full_name: z.string().trim().max(200).optional(),
+  password: passwordInputSchema,
+  confirmPassword: z.string().min(1),
+});
+
+const passwordUpdateSchema = z.object({
+  password: passwordInputSchema,
+  confirmPassword: z.string().min(1),
 });
 
 function authActionState(
@@ -37,18 +51,30 @@ function authActionState(
   field?: AuthField,
 ): AuthActionState {
   const email = formData.get("email");
+  const fullName = formData.get("full_name");
   return {
     code,
     ...(typeof email === "string" ? { email } : {}),
+    ...(typeof fullName === "string" ? { fullName } : {}),
     ...(field ? { field } : {}),
   };
 }
 
 function validationField(path: PropertyKey | undefined): AuthField | undefined {
-  return path === "email" || path === "password" ||
+  return path === "email" || path === "full_name" || path === "password" ||
       path === "confirmPassword"
     ? path
     : undefined;
+}
+
+function validationCode(
+  field: AuthField | undefined,
+): AuthActionCode {
+  if (field === "email") return "invalid_email";
+  if (field === "full_name") return "invalid_full_name";
+  if (field === "confirmPassword") return "invalid";
+  if (field === "password") return "password_required";
+  return "invalid";
 }
 
 function loginFailureState(
@@ -56,120 +82,120 @@ function loginFailureState(
   formData: FormData,
 ): AuthActionState {
   const code = mapSupabaseAuthError(error, "login");
-  // Keep account-specific login failures indistinguishable to prevent enumeration.
-  return authActionState(
-    code === "email_not_confirmed" || code === "account_unavailable"
-      ? "invalid_credentials"
-      : code,
-    formData,
-  );
+  return authActionState(code, formData, providerErrorField(code));
 }
 
-function appOrigin(requestHeaders: Headers): string | null {
-  const host = requestHeaders.get("x-forwarded-host") ??
-    requestHeaders.get("host");
-  if (!host || host !== host.trim() || /[\\/?#@,\s]/.test(host)) {
-    return null;
-  }
-
-  let hostUrl: URL;
-  try {
-    hostUrl = new URL(`https://${host}`);
-  } catch {
-    return null;
-  }
+function providerErrorField(code: AuthErrorCode): AuthField | undefined {
+  if (code === "invalid_email") return "email";
   if (
-    hostUrl.username ||
-    hostUrl.password ||
-    hostUrl.pathname !== "/" ||
-    hostUrl.search ||
-    hostUrl.hash ||
-    hostUrl.host.toLowerCase() !== host.toLowerCase()
+    code === "weak_password" ||
+    code === "same_password"
   ) {
-    return null;
+    return "password";
   }
+  return undefined;
+}
 
-  const forwardedProtocol = requestHeaders.get("x-forwarded-proto");
-  let protocol: "http:" | "https:";
-  if (forwardedProtocol) {
-    const normalizedProtocol = forwardedProtocol.trim().toLowerCase();
-    if (normalizedProtocol !== "http" && normalizedProtocol !== "https") {
-      return null;
-    }
-    protocol = normalizedProtocol === "http" ? "http:" : "https:";
-  } else {
-    const isLocalHost =
-      hostUrl.hostname === "localhost" ||
-      hostUrl.hostname.endsWith(".localhost") ||
-      hostUrl.hostname === "127.0.0.1" ||
-      hostUrl.hostname === "[::1]";
-    protocol = isLocalHost ? "http:" : "https:";
+function mappedAuthActionState(
+  error: unknown,
+  operation: AuthOperation,
+  formData: FormData,
+): AuthActionState {
+  const code = mapSupabaseAuthError(error, operation);
+  return authActionState(code, formData, providerErrorField(code));
+}
+
+function getSafeNext(formData: FormData): string | null {
+  const next = formData.get("next");
+  return typeof next === "string" && isSafeInternalRedirect(next) ? next : null;
+}
+
+function safeLocale(formData: FormData): string {
+  const locale = formData.get("locale");
+  return isLocale(locale) ? locale : "am";
+}
+
+async function resolveWorkspaceEntry(
+  identity: Parameters<typeof resolveAuthorizedWorkspaceEntryResult>[0],
+) {
+  try {
+    return await resolveAuthorizedWorkspaceEntryResult(
+      identity,
+      supabaseIdentityProvider,
+    );
+  } catch {
+    return { status: "unavailable" } as const;
   }
-
-  const origin = requestHeaders.get("origin");
-  if (origin) {
-    let originUrl: URL;
-    try {
-      originUrl = new URL(origin);
-    } catch {
-      return null;
-    }
-    if (
-      originUrl.protocol !== protocol ||
-      originUrl.host.toLowerCase() !== hostUrl.host.toLowerCase() ||
-      originUrl.username ||
-      originUrl.password ||
-      originUrl.pathname !== "/" ||
-      originUrl.search ||
-      originUrl.hash
-    ) {
-      return null;
-    }
-    return originUrl.origin;
-  }
-
-  return `${protocol}//${hostUrl.host}`;
 }
 
 export async function signIn(
   _state: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const parsed = credentialsSchema.safeParse({
+  const parsed = loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });
   if (!parsed.success) {
-    return authActionState(
-      "invalid",
-      formData,
-      validationField(parsed.error.issues[0]?.path[0]),
-    );
+    const field = validationField(parsed.error.issues[0]?.path[0]);
+    return authActionState(validationCode(field), formData, field);
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return authActionState("backend_unavailable", formData);
 
+  let weakPassword = false;
   try {
-    const { error } = await supabase.auth.signInWithPassword(parsed.data);
-    if (error) return loginFailureState(error, formData);
+    const result = await supabase.auth.signInWithPassword(parsed.data);
+    if (result.error) return loginFailureState(result.error, formData);
+    if (!result.data.session || !result.data.user) {
+      return authActionState("session_expired", formData);
+    }
+    weakPassword = Boolean(result.data.weakPassword);
   } catch (error) {
     return loginFailureState(error, formData);
   }
 
-  const locale = formData.get("locale");
-  const safeLocale = isLocale(locale) ? locale : "am";
-  const next = formData.get("next");
-  if (typeof next === "string" && isSafeInternalRedirect(next)) {
-    redirect(next);
+  const lang = safeLocale(formData);
+  const identityResult = await resolveSupabaseIdentity();
+  if (identityResult.status !== "resolved") {
+    return authActionState(
+      identityResult.status === "unavailable"
+        ? "temporary_failure"
+        : "session_expired",
+      formData,
+    );
+  }
+  const identity = identityResult.identity;
+
+  if (weakPassword) {
+    if (!identity.accountActive) {
+      return authActionState("account_unavailable", formData);
+    }
+    redirect(`/${lang}/account/security?notice=weak_password`);
   }
 
-  const identity = await supabaseIdentityProvider.resolve();
-  const workspace = identity
-    ? await resolveAuthorizedWorkspaceEntry(identity, supabaseIdentityProvider)
-    : null;
-  if (!workspace) return authActionState("workspace_unavailable", formData);
-  redirect(`/${safeLocale}${workspace.href}`);
+  if (!identity.accountActive) {
+    return authActionState(
+      "account_unavailable",
+      formData,
+    );
+  }
+
+  const workspaceResult = await resolveWorkspaceEntry(identity);
+  if (workspaceResult.status === "unavailable") {
+    return authActionState("temporary_failure", formData);
+  }
+  if (workspaceResult.status === "unauthenticated") {
+    return authActionState("session_expired", formData);
+  }
+  if (workspaceResult.status === "denied") {
+    return authActionState("workspace_unavailable", formData);
+  }
+  const workspace = workspaceResult.workspace;
+  const next = getSafeNext(formData);
+  if (next) redirect(next);
+  redirect(`/${lang}${workspace.href}`);
 }
 
 export async function signUp(
@@ -178,14 +204,128 @@ export async function signUp(
 ): Promise<AuthActionState> {
   const parsed = registrationSchema.safeParse({
     email: formData.get("email"),
+    full_name: formData.get("full_name") ?? undefined,
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
   });
   if (!parsed.success) {
+    const field = validationField(parsed.error.issues[0]?.path[0]);
+    return authActionState(validationCode(field), formData, field);
+  }
+  if (parsed.data.password !== parsed.data.confirmPassword) {
+    return authActionState("password_mismatch", formData, "confirmPassword");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return authActionState("backend_unavailable", formData);
+
+  const lang = safeLocale(formData);
+  const origin = getAuthSiteOrigin(await headers());
+  if (!origin) return authActionState("backend_unavailable", formData);
+
+  let hasSession = false;
+  try {
+    const result = await supabase.auth.signUp({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      options: {
+        emailRedirectTo: new URL(`/${lang}/auth/callback`, origin).toString(),
+        data: {
+          full_name: parsed.data.full_name || null,
+          preferred_locale: lang,
+        },
+      },
+    });
+    if (result.error) {
+      return mappedAuthActionState(result.error, "signup", formData);
+    }
+    if (result.data.session) {
+      if (!result.data.user) {
+        return authActionState("session_expired", formData);
+      }
+      hasSession = true;
+    }
+  } catch (error) {
+    return mappedAuthActionState(error, "signup", formData);
+  }
+
+  if (!hasSession) return authActionState("check_email", formData);
+
+  const identityResult = await resolveSupabaseIdentity();
+  if (identityResult.status !== "resolved") {
     return authActionState(
-      "invalid",
+      identityResult.status === "unavailable"
+        ? "temporary_failure"
+        : "session_expired",
       formData,
-      validationField(parsed.error.issues[0]?.path[0]),
+    );
+  }
+  const identity = identityResult.identity;
+  if (!identity.accountActive) {
+    return authActionState("account_unavailable", formData);
+  }
+
+  const workspaceResult = await resolveWorkspaceEntry(identity);
+  if (workspaceResult.status === "unavailable") {
+    return authActionState("temporary_failure", formData);
+  }
+  if (workspaceResult.status === "unauthenticated") {
+    return authActionState("session_expired", formData);
+  }
+  if (workspaceResult.status === "denied") {
+    return authActionState("workspace_unavailable", formData);
+  }
+  const workspace = workspaceResult.workspace;
+  const next = getSafeNext(formData);
+  if (next) redirect(next);
+  redirect(`/${lang}${workspace.href}`);
+}
+
+export async function requestPasswordReset(
+  _state: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const email = z.email().safeParse(formData.get("email"));
+  if (!email.success) {
+    return authActionState("invalid_email", formData, "email");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return authActionState("backend_unavailable", formData);
+
+  const lang = safeLocale(formData);
+  const origin = getAuthSiteOrigin(await headers());
+  if (!origin) return authActionState("backend_unavailable", formData);
+  const callbackUrl = new URL(`/${lang}/auth/callback`, origin);
+  callbackUrl.searchParams.set("next", `/${lang}/reset-password`);
+
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
+      redirectTo: callbackUrl.toString(),
+    });
+    if (error) {
+      return mappedAuthActionState(error, "recovery", formData);
+    }
+  } catch (error) {
+    return mappedAuthActionState(error, "recovery", formData);
+  }
+  return authActionState("password_reset", formData);
+}
+
+export async function updatePassword(
+  _state: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const parsed = passwordUpdateSchema.safeParse({
+    password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
+  });
+  if (!parsed.success) {
+    const field = validationField(parsed.error.issues[0]?.path[0]);
+    return authActionState(
+      validationCode(field),
+      formData,
+      field,
     );
   }
   if (parsed.data.password !== parsed.data.confirmPassword) {
@@ -195,83 +335,51 @@ export async function signUp(
   const supabase = await createSupabaseServerClient();
   if (!supabase) return authActionState("backend_unavailable", formData);
 
-  const locale = formData.get("locale");
-  const lang = isLocale(locale) ? locale : "am";
-  const requestHeaders = await headers();
-  const origin = appOrigin(requestHeaders);
-  if (!origin) return authActionState("auth_failed", formData);
+  let userId: string;
   try {
-    const { error } = await supabase.auth.signUp({
-      email: parsed.data.email,
-      password: parsed.data.password,
-      options: {
-        emailRedirectTo: `${origin}/${lang}/auth/callback`,
-      },
-    });
-    if (error) {
-      return authActionState(mapSupabaseAuthError(error, "signup"), formData);
-    }
-  } catch (error) {
-    return authActionState(mapSupabaseAuthError(error, "signup"), formData);
-  }
-  return authActionState("check_email", formData);
-}
-
-export async function requestPasswordReset(
-  _state: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
-  const email = z.email().safeParse(formData.get("email"));
-  if (!email.success) return authActionState("invalid", formData, "email");
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return authActionState("backend_unavailable", formData);
-
-  const locale = formData.get("locale");
-  const lang = isLocale(locale) ? locale : "am";
-  const requestHeaders = await headers();
-  const origin = appOrigin(requestHeaders);
-  if (!origin) return authActionState("auth_failed", formData);
-  const callbackUrl = new URL(`/${lang}/auth/callback`, origin);
-  callbackUrl.searchParams.set("next", `/${lang}/reset-password`);
-  try {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
-      redirectTo: callbackUrl.toString(),
-    });
-    if (error) {
+    const result = await supabase.auth.getClaims();
+    if (result.error || !result.data?.claims?.sub) {
+      const code = result.error
+        ? mapSupabaseAuthError(result.error, "password_update")
+        : "session_expired";
       return authActionState(
-        mapSupabaseAuthError(error, "recovery"),
+        code,
         formData,
+        result.error ? providerErrorField(code) : undefined,
       );
     }
+    userId = result.data.claims.sub;
   } catch (error) {
-    return authActionState(mapSupabaseAuthError(error, "recovery"), formData);
+    return mappedAuthActionState(error, "password_update", formData);
   }
-  return authActionState("password_reset", formData);
-}
 
-export async function updatePassword(
-  _state: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
-  const password = z.string().min(8).max(72).safeParse(
-    formData.get("password"),
-  );
-  if (!password.success) return { code: "invalid" };
+  const identityResult = await resolveSupabaseIdentity();
+  if (identityResult.status === "unavailable") {
+    return authActionState("temporary_failure", formData);
+  }
+  if (
+    identityResult.status !== "resolved" ||
+    identityResult.identity.userId !== userId
+  ) {
+    return authActionState("session_expired", formData);
+  }
+  const identity = identityResult.identity;
+  if (!identity.accountActive) {
+    return authActionState("account_unavailable", formData);
+  }
 
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return { code: "backend_unavailable" };
+  try {
+    const { error } = await supabase.auth.updateUser({
+      password: parsed.data.password,
+    });
+    if (error) {
+      return mappedAuthActionState(error, "password_update", formData);
+    }
+  } catch (error) {
+    return mappedAuthActionState(error, "password_update", formData);
+  }
 
-  const { data, error: claimsError } = await supabase.auth.getClaims();
-  if (claimsError || !data?.claims?.sub) return { code: "auth_failed" };
-
-  const { error } = await supabase.auth.updateUser({
-    password: password.data,
-  });
-  if (error) return { code: "auth_failed" };
-
-  const locale = formData.get("locale");
-  redirect(`/${isLocale(locale) ? locale : "am"}/account/security`);
+  return authActionState("password_updated", formData);
 }
 
 export async function signOut(
@@ -279,9 +387,16 @@ export async function signOut(
   formData: FormData,
 ): Promise<AuthActionState> {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return { code: "backend_unavailable" };
-  const { error } = await supabase.auth.signOut();
-  if (error) return { code: "auth_failed" };
-  const locale = formData.get("locale");
-  redirect(`/${isLocale(locale) ? locale : "am"}`);
+  if (!supabase) return authActionState("backend_unavailable", formData);
+
+  try {
+    const { error } = await supabase.auth.signOut({ scope: "global" });
+    if (error) {
+      return mappedAuthActionState(error, "logout", formData);
+    }
+  } catch (error) {
+    return mappedAuthActionState(error, "logout", formData);
+  }
+
+  redirect(`/${safeLocale(formData)}`);
 }

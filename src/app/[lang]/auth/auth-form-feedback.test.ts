@@ -5,12 +5,12 @@ describe("authentication form feedback", () => {
   it("shows field validation once and associates missing confirmation with its field", () => {
     expect(
       getAuthFormFeedback({
-        code: "invalid",
+        code: "invalid_email",
         email: "invalid@example.invalid",
         field: "email",
       }),
     ).toMatchObject({
-      emailErrorKey: "invalid",
+      emailErrorKey: "invalidEmail",
       formErrorKey: null,
     });
     expect(
@@ -19,7 +19,7 @@ describe("authentication form feedback", () => {
         field: "confirmPassword",
       }),
     ).toMatchObject({
-      confirmationErrorKey: "invalid",
+      confirmationErrorKey: "confirmationRequired",
       formErrorKey: null,
     });
   });

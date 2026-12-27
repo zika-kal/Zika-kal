@@ -11,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldLabel,
   Input,
@@ -30,10 +29,9 @@ function PasswordField({
   autoComplete,
   showPasswordLabel,
   hidePasswordLabel,
-  hint,
   invalid,
   error,
-  onChange,
+  onInputChange,
 }: {
   id: string;
   name: string;
@@ -41,10 +39,9 @@ function PasswordField({
   autoComplete: string;
   showPasswordLabel: string;
   hidePasswordLabel: string;
-  hint?: string;
   invalid?: boolean;
   error?: string;
-  onChange?: () => void;
+  onInputChange?: () => void;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -57,16 +54,11 @@ function PasswordField({
           name={name}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
-          minLength={8}
-          maxLength={72}
           required
           aria-invalid={invalid || undefined}
-          aria-describedby={[
-            hint ? `${id}-hint` : undefined,
-            error ? `${id}-error` : undefined,
-          ].filter(Boolean).join(" ") || undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           className="pe-12"
-          onChange={onChange}
+          onChange={onInputChange}
         />
         <Button
           type="button"
@@ -85,9 +77,6 @@ function PasswordField({
           )}
         </Button>
       </div>
-      {hint ? (
-        <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>
-      ) : null}
       {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
     </Field>
   );
@@ -102,7 +91,8 @@ export function LoginForm({
   locale: Locale;
   mode: "login" | "register";
   next?: string;
-  callbackError?: "auth_failed" | "backend_unavailable";
+  callbackError?: "auth_failed" | "backend_unavailable" | "invalid_link" |
+    "rate_limited" | "temporary_failure" | "session_expired";
 }) {
   const t = useTranslations("Auth");
   const [passwordMismatch, setPasswordMismatch] = useState(false);
@@ -115,10 +105,12 @@ export function LoginForm({
     if (!prepared.ok) {
       setPasswordMismatch(true);
       const email = submittedData.get("email");
+      const fullName = submittedData.get("full_name");
       return {
         ...previousState,
+        code: "idle",
         ...(typeof email === "string" ? { email } : {}),
-        field: "confirmPassword",
+        ...(typeof fullName === "string" ? { fullName } : {}),
       };
     }
 
@@ -130,12 +122,16 @@ export function LoginForm({
     mode === "login" ? signIn : registerAction,
     initialState,
   );
+  const [email, setEmail] = useState(state.email ?? "");
+  const [fullName, setFullName] = useState(state.fullName ?? "");
 
   const isRegister = mode === "register";
   const idPrefix = isRegister ? "register" : "login";
   const feedback = getAuthFormFeedback(state, callbackError, passwordMismatch);
   const emailError =
     feedback.emailErrorKey ? t(feedback.emailErrorKey) : undefined;
+  const fullNameError =
+    feedback.fullNameErrorKey ? t(feedback.fullNameErrorKey) : undefined;
   const passwordError =
     feedback.passwordErrorKey ? t(feedback.passwordErrorKey) : undefined;
   const confirmationError =
@@ -165,7 +161,8 @@ export function LoginForm({
           inputMode="email"
           dir="ltr"
           required
-          defaultValue={state.email ?? ""}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
           aria-invalid={emailError ? true : undefined}
           aria-describedby={emailError ? `${idPrefix}-email-error` : undefined}
         />
@@ -173,6 +170,29 @@ export function LoginForm({
           <FieldError id={`${idPrefix}-email-error`}>{emailError}</FieldError>
         ) : null}
       </Field>
+      {isRegister ? (
+        <Field>
+          <FieldLabel htmlFor="register-full-name">{t("fullName")}</FieldLabel>
+          <Input
+            id="register-full-name"
+            name="full_name"
+            type="text"
+            autoComplete="name"
+            maxLength={200}
+            value={fullName}
+            onChange={(event) => setFullName(event.target.value)}
+            aria-invalid={fullNameError ? true : undefined}
+            aria-describedby={
+              fullNameError ? "register-full-name-error" : undefined
+            }
+          />
+          {fullNameError ? (
+            <FieldError id="register-full-name-error">
+              {fullNameError}
+            </FieldError>
+          ) : null}
+        </Field>
+      ) : null}
       <PasswordField
         id={`${idPrefix}-password`}
         name="password"
@@ -180,9 +200,9 @@ export function LoginForm({
         autoComplete={isRegister ? "new-password" : "current-password"}
         showPasswordLabel={t("showPassword")}
         hidePasswordLabel={t("hidePassword")}
-        hint={isRegister ? t("passwordHint") : undefined}
         invalid={Boolean(passwordError)}
         error={passwordError}
+        onInputChange={() => setPasswordMismatch(false)}
       />
       {isRegister ? (
         <PasswordField
@@ -194,11 +214,11 @@ export function LoginForm({
           hidePasswordLabel={t("hidePassword")}
           invalid={Boolean(confirmationError)}
           error={confirmationError}
-          onChange={() => setPasswordMismatch(false)}
+          onInputChange={() => setPasswordMismatch(false)}
         />
       ) : null}
       {feedback.formErrorKey ? (
-        <FieldError aria-live="assertive">
+        <FieldError role="alert" aria-live="assertive">
           {t(feedback.formErrorKey)}
         </FieldError>
       ) : null}

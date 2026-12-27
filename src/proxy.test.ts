@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 
 const state = vi.hoisted(() => ({
   cookieSnapshots: [] as Array<string | undefined>,
+  responseHeaders: {} as Record<string, string>,
 }));
 
 vi.mock("next-intl/middleware", async () => {
@@ -27,19 +28,23 @@ vi.mock("@supabase/ssr", () => ({
             value: string;
             options: { path: string };
           }>,
+          headers: Record<string, string>,
         ): void;
       };
     },
   ) => ({
     auth: {
       getClaims: async () => {
-        options.cookies.setAll([
-          {
-            name: "sb-session",
-            value: "refreshed",
-            options: { path: "/" },
-          },
-        ]);
+        options.cookies.setAll(
+          [
+            {
+              name: "sb-session",
+              value: "refreshed",
+              options: { path: "/" },
+            },
+          ],
+          state.responseHeaders,
+        );
         return { data: { claims: { sub: "test-user" } }, error: null };
       },
     },
@@ -51,6 +56,7 @@ import { proxy } from "./proxy";
 describe("Supabase session refresh in the proxy", () => {
   beforeEach(() => {
     state.cookieSnapshots.length = 0;
+    state.responseHeaders = { "Cache-Control": "private, no-store" };
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://supabase.test");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "publishable-test-key");
   });
@@ -65,5 +71,6 @@ describe("Supabase session refresh in the proxy", () => {
     expect(state.cookieSnapshots).toEqual(["old", "refreshed"]);
     expect(request.cookies.get("sb-session")?.value).toBe("refreshed");
     expect(response.cookies.get("sb-session")?.value).toBe("refreshed");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 });

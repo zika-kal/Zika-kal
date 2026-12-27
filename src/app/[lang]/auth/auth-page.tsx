@@ -12,7 +12,8 @@ export async function AuthPage({
   locale: Locale;
   mode: "login" | "register";
   next?: string;
-  callbackError?: "auth_failed" | "backend_unavailable";
+  callbackError?: "auth_failed" | "backend_unavailable" | "invalid_link" |
+    "rate_limited" | "temporary_failure" | "session_expired";
 }) {
   const t = await getTranslations("Auth");
   const isLogin = mode === "login";
