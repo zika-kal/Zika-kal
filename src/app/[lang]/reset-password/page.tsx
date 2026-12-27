@@ -3,6 +3,17 @@ import { redirect } from "next/navigation";
 import { isLocale } from "@/i18n/locales";
 import { supabaseIdentityProvider } from "@/modules/identity/identity.server";
 import { RecoveryForm } from "../auth/recovery-form";
+import { authPageMetadata } from "../auth/auth-metadata";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  if (!isLocale(lang)) redirect("/am/forgot-password");
+  return authPageMetadata(lang, "newPasswordTitle");
+}
 
 export default async function ResetPasswordPage({
   params,

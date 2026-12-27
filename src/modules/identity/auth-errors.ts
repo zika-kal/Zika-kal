@@ -23,7 +23,7 @@ export function authErrorMessageKey(
   return code === "idle" ? null : AUTH_ERROR_MESSAGE_KEYS[code];
 }
 
-type AuthOperation = "login" | "signup";
+type AuthOperation = "login" | "signup" | "recovery";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -64,9 +64,15 @@ export function mapSupabaseAuthError(
     return "invalid";
   }
 
-  if (code === "invalid_credentials") return "invalid_credentials";
-  if (code === "email_not_confirmed") return "email_not_confirmed";
-  if (code === "user_banned") return "account_unavailable";
+  if (operation === "login" && code === "invalid_credentials") {
+    return "invalid_credentials";
+  }
+  if (operation === "login" && code === "email_not_confirmed") {
+    return "email_not_confirmed";
+  }
+  if (operation === "login" && code === "user_banned") {
+    return "account_unavailable";
+  }
 
   if (
     (status !== null && status >= 500) ||

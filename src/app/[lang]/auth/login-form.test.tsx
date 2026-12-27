@@ -86,6 +86,7 @@ describe("authentication form structure", () => {
     expect(markup).toContain('value="person@example.com"');
     expect(markup).toContain('role="alert"');
     expect(markup).toContain('aria-live="assertive"');
+    expect(markup.match(/role="alert"/g)).toHaveLength(1);
     expect(markup).toContain("invalidCredentials");
     expect(markup).not.toContain('value="synthetic-test-password"');
   });
@@ -101,6 +102,22 @@ describe("authentication form structure", () => {
     expect(markup).toContain('value="person@example.com"');
     expect(markup).toContain('role="status"');
     expect(markup).toContain("checkEmail");
+    expect(markup).not.toContain('role="alert"');
+  });
+
+  it("announces a password mismatch only beside the confirmation field", () => {
+    mocks.actionState.code = "password_mismatch";
+    mocks.actionState.field = "confirmPassword";
+
+    const markup = renderToStaticMarkup(
+      <LoginForm locale="en" mode="register" />,
+    );
+
+    expect(markup).toContain('aria-invalid="true"');
+    expect(markup).toContain(
+      'aria-describedby="register-confirm-password-error"',
+    );
+    expect(markup.match(/role="alert"/g)).toHaveLength(1);
   });
 
   it("associates field-level validation feedback with the invalid email", () => {
@@ -115,5 +132,6 @@ describe("authentication form structure", () => {
     expect(markup).toContain('aria-invalid="true"');
     expect(markup).toContain('aria-describedby="login-email-error"');
     expect(markup).toContain('id="login-email-error"');
+    expect(markup.match(/role="alert"/g)).toHaveLength(1);
   });
 });

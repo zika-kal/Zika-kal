@@ -23,6 +23,8 @@ describe("Supabase authentication error mapping", () => {
     expect(mapSupabaseAuthError({ status: 429 }, "login")).toBe("rate_limited");
     expect(mapSupabaseAuthError(new TypeError("fetch failed"), "login"))
       .toBe("temporary_failure");
+    expect(mapSupabaseAuthError(new TypeError("fetch failed"), "recovery"))
+      .toBe("temporary_failure");
     expect(mapSupabaseAuthError({ status: 503 }, "login"))
       .toBe("temporary_failure");
   });
@@ -35,6 +37,8 @@ describe("Supabase authentication error mapping", () => {
     expect(mapSupabaseAuthError({ code: "weak_password" }, "signup"))
       .toBe("invalid");
     expect(mapSupabaseAuthError({ code: "unknown", message: "SQL detail" }, "login"))
+      .toBe("auth_failed");
+    expect(mapSupabaseAuthError({ code: "invalid_credentials" }, "recovery"))
       .toBe("auth_failed");
   });
 });
