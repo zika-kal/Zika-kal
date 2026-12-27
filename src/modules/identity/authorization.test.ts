@@ -11,6 +11,7 @@ vi.mock("@/lib/supabase/server", () => ({
 import {
   requirePermissions,
   requireLivePermissions,
+  resolveAuthorizedWorkspaceEntry,
   resolveAuthorizedWorkspaces,
   resolveWorkspaceAccess,
   resolveWorkspaceSwitch,
@@ -24,6 +25,10 @@ import {
   ownsResource,
   WORKSPACE_ROUTES,
 } from "./authorization";
+import {
+  SYNTHETIC_ADMIN_CONTEXT,
+  SYNTHETIC_USER,
+} from "./__fixtures__/synthetic-user";
 
 function context(overrides: Partial<AuthorizationContext>): AuthorizationContext {
   return {
@@ -158,6 +163,7 @@ describe("Phase 3 workspace authorization", () => {
             { role: "vendor", active: true },
             { role: "student", active: false },
           ],
+          permissions: ["profiles.read_self"],
         }),
     };
 
@@ -242,8 +248,26 @@ describe("Phase 3 workspace authorization", () => {
         { role: "admin", active: false },
         { role: "vendor", active: true },
       ],
+      permissions: ["profiles.read_self"],
     }))).toEqual([
       { id: "customer", href: "/dashboard" },
+    ]);
+  });
+
+  it("nominate workspaces by role without requiring a direct permission assignment", async () => {
+    // Roles determine eligibility; they must not require a direct
+    // user_permissions row, because effective permissions may be role-derived.
+    const adminRoleOnly = context({
+      roles: [{ role: "admin", active: true }],
+    });
+
+    await expect(
+      resolveWorkspaceAccess("admin", {
+        resolve: async () => adminRoleOnly,
+      }),
+    ).resolves.toMatchObject({ allowed: true });
+    expect(resolveAuthorizedWorkspaces(adminRoleOnly)).toEqual([
+      { id: "admin", href: "/admin" },
     ]);
   });
 
@@ -258,6 +282,7 @@ describe("Phase 3 workspace authorization", () => {
     const provider = {
       resolve: async () => context({
         roles: [{ role: "customer", active: true }],
+        permissions: ["profiles.read_self"],
       }),
     };
     await expect(
@@ -295,5 +320,175 @@ describe("Phase 3 workspace authorization", () => {
     expect(isSafeInternalRedirect("/dashboard\\@example.com")).toBe(false);
     expect(isSafeInternalRedirect(["/dashboard"])).toBe(false);
     expect(isSafeInternalRedirect(null)).toBe(false);
+  });
+
+  describe("resolveAuthorizedWorkspaceEntry", () => {
+    function rpcSupabase({
+      sub = "verified-user",
+      permissionResults,
+      rpcError = null,
+    }: {
+      sub?: string;
+      permissionResults?: Record<string, boolean>;
+      rpcError?: Error | null;
+    } = {}) {
+      const rpc = vi.fn(async (_name: string, args: { _permission: string }) => {
+        if (rpcError) return { data: null, error: rpcError };
+        const allowed = permissionResults?.[args._permission] ?? true;
+        return { data: allowed, error: null };
+      });
+      mocks.createSupabaseServerClient.mockResolvedValue({
+        auth: {
+          getClaims: vi.fn().mockResolvedValue({
+            data: { claims: { sub } },
+            error: null,
+          }),
+        },
+        rpc,
+      });
+      return { rpc };
+    }
+
+    it("enters the customer workspace via a role-derived effective permission with no direct permission rows", async () => {
+      // Direct permissions are empty; the trusted RPC supplies the effective permission.
+      const customerRoleOnly = context({
+        roles: [{ role: "customer", active: true }],
+        permissions: [],
+      });
+      const provider = { resolve: async () => customerRoleOnly };
+      const { rpc } = rpcSupabase({ permissionResults: { "profiles.read_self": true } });
+
+      await expect(resolveAuthorizedWorkspaceEntry(customerRoleOnly, provider)).resolves.toEqual({
+        id: "customer",
+        href: "/dashboard",
+      });
+      expect(rpc).toHaveBeenCalledWith("has_permission", {
+        _permission: "profiles.read_self",
+      });
+    });
+
+    it("enters the admin workspace via a role-derived effective permission with no direct permission rows", async () => {
+      const adminRoleOnly = context({
+        roles: [{ role: "admin", active: true }],
+        permissions: [],
+      });
+      const provider = { resolve: async () => adminRoleOnly };
+      rpcSupabase({ permissionResults: { "admin.analytics.read": true } });
+
+      await expect(resolveAuthorizedWorkspaceEntry(adminRoleOnly, provider)).resolves.toEqual({
+        id: "admin",
+        href: "/admin",
+      });
+    });
+
+    it("still honors a direct permission assignment when the RPC grants it", async () => {
+      const directCustomer = SYNTHETIC_ADMIN_CONTEXT;
+      const provider = { resolve: async () => directCustomer };
+      // Match the claims subject to the synthetic context's canonical userId.
+      rpcSupabase({
+        sub: SYNTHETIC_USER.id,
+        permissionResults: { "admin.analytics.read": true },
+      });
+
+      await expect(resolveAuthorizedWorkspaceEntry(directCustomer, provider)).resolves.toEqual({
+        id: "admin",
+        href: "/admin",
+      });
+    });
+
+    it("denies entry when the required effective permission is not granted", async () => {
+      const customerRoleOnly = context({
+        roles: [{ role: "customer", active: true }],
+      });
+      const provider = { resolve: async () => customerRoleOnly };
+      rpcSupabase({ permissionResults: { "profiles.read_self": false } });
+
+      await expect(resolveAuthorizedWorkspaceEntry(customerRoleOnly, provider)).resolves.toBeNull();
+    });
+
+    it("denies entry when the permission RPC fails", async () => {
+      const customerRoleOnly = context({
+        roles: [{ role: "customer", active: true }],
+      });
+      const provider = { resolve: async () => customerRoleOnly };
+      rpcSupabase({ rpcError: new Error("has_permission failed") });
+
+      await expect(resolveAuthorizedWorkspaceEntry(customerRoleOnly, provider)).resolves.toBeNull();
+    });
+
+    it("denies entry when the claims subject does not match the identity context", async () => {
+      const customerRoleOnly = context({
+        roles: [{ role: "customer", active: true }],
+      });
+      const provider = { resolve: async () => customerRoleOnly };
+      rpcSupabase({ sub: "different-user" });
+
+      await expect(resolveAuthorizedWorkspaceEntry(customerRoleOnly, provider)).resolves.toBeNull();
+    });
+
+    it("returns null for an inactive account without contacting the RPC", async () => {
+      const inactive = context({
+        accountActive: false,
+        roles: [{ role: "customer", active: true }],
+      });
+      const provider = { resolve: async () => inactive };
+      const { rpc } = rpcSupabase();
+
+      await expect(resolveAuthorizedWorkspaceEntry(inactive, provider)).resolves.toBeNull();
+      expect(rpc).not.toHaveBeenCalled();
+    });
+
+    it("selects an authorized admin workspace even when the customer workspace is denied", async () => {
+      // Multi-role account: customer role present but its permission denied;
+      // admin role present and its permission granted. Must not be blocked by
+      // the denied customer candidate.
+      const multiRole = context({
+        roles: [
+          { role: "customer", active: true },
+          { role: "admin", active: true },
+        ],
+      });
+      const provider = { resolve: async () => multiRole };
+      rpcSupabase({
+        permissionResults: {
+          "profiles.read_self": false,
+          "admin.analytics.read": true,
+        },
+      });
+
+      await expect(resolveAuthorizedWorkspaceEntry(multiRole, provider)).resolves.toEqual({
+        id: "admin",
+        href: "/admin",
+      });
+    });
+
+    it("returns null when every role-nominated candidate is denied", async () => {
+      const multiRole = context({
+        roles: [
+          { role: "customer", active: true },
+          { role: "admin", active: true },
+        ],
+      });
+      const provider = { resolve: async () => multiRole };
+      rpcSupabase({
+        permissionResults: {
+          "profiles.read_self": false,
+          "admin.analytics.read": false,
+        },
+      });
+
+      await expect(resolveAuthorizedWorkspaceEntry(multiRole, provider)).resolves.toBeNull();
+    });
+
+    it("does not nominate deferred workspaces even when their role type exists", async () => {
+      const vendorOnly = context({
+        roles: [{ role: "vendor", active: true }],
+      });
+      const provider = { resolve: async () => vendorOnly };
+      const { rpc } = rpcSupabase();
+
+      await expect(resolveAuthorizedWorkspaceEntry(vendorOnly, provider)).resolves.toBeNull();
+      expect(rpc).not.toHaveBeenCalled();
+    });
   });
 });
