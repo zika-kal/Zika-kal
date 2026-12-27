@@ -7,6 +7,7 @@ import type {
 import {
   hasActiveRole,
   hasEveryPermission,
+  WORKSPACE_ENTRY_PERMISSIONS,
   WORKSPACE_ROUTES,
   ownsResource,
   WORKSPACE_ROLES,
@@ -118,9 +119,34 @@ export function resolveAuthorizedWorkspaces(
   context: AuthorizationContext,
 ): readonly WorkspaceRoute[] {
   if (!context.accountActive || !context.userId.trim()) return [];
-  return WORKSPACE_ROUTES.filter((workspace) =>
-    hasActiveRole(context, WORKSPACE_ROLES[workspace.id]),
-  );
+  return WORKSPACE_ROUTES.filter((workspace) => {
+    if (workspace.id !== "customer" && workspace.id !== "admin") return false;
+    return hasActiveRole(context, WORKSPACE_ROLES[workspace.id]);
+  });
+}
+
+/**
+ * Selects the first implemented workspace whose role eligibility is met AND
+ * whose required effective permission passes the trusted server-side
+ * `has_permission` RPC check. Roles nominate candidates; the RPC authorizes.
+ * Fail-closed: any missing identity, claims-subject mismatch, RPC error or
+ * denied permission excludes the candidate. Returns null when no workspace
+ * is authorized so callers can surface a safe, localized state instead of
+ * falling back to an unauthorized destination.
+ */
+export async function resolveAuthorizedWorkspaceEntry(
+  context: AuthorizationContext,
+  provider: AuthorizationIdentityProvider = unavailableIdentityProvider,
+): Promise<WorkspaceRoute | null> {
+  for (const candidate of resolveAuthorizedWorkspaces(context)) {
+    if (candidate.id !== "customer" && candidate.id !== "admin") continue;
+    const permissionAccess = await requireLivePermissions(
+      WORKSPACE_ENTRY_PERMISSIONS[candidate.id],
+      provider,
+    );
+    if (permissionAccess.allowed) return candidate;
+  }
+  return null;
 }
 
 export type WorkspaceSwitchDecision =
