@@ -25,7 +25,7 @@ describe("registration form data", () => {
     });
   });
 
-  it("forwards only the registration contract fields after matching", () => {
+  it("forwards confirmation only to the server action after matching", () => {
     const result = prepareRegistrationFormData(
       createRegistrationData("long-enough-password", "long-enough-password"),
     );
@@ -36,8 +36,8 @@ describe("registration form data", () => {
     expect([...result.formData.entries()]).toEqual([
       ["email", "person@example.com"],
       ["password", "long-enough-password"],
+      ["confirmPassword", "long-enough-password"],
       ["locale", "en"],
     ]);
-    expect(result.formData.has("confirmPassword")).toBe(false);
   });
 });

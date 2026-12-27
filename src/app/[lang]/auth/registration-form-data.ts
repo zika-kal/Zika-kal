@@ -13,7 +13,12 @@ export function prepareRegistrationFormData(
   }
 
   const authFormData = new FormData();
-  for (const fieldName of ["email", "password", "locale"] as const) {
+  for (const fieldName of [
+    "email",
+    "password",
+    "confirmPassword",
+    "locale",
+  ] as const) {
     const value = submittedData.get(fieldName);
     if (typeof value === "string") {
       authFormData.set(fieldName, value);
