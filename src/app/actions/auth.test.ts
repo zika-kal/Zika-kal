@@ -512,8 +512,8 @@ describe("authentication actions", () => {
       { code: "idle" },
       formData([
         ["email", "user@example.com"],
-        ["password", "legacy"],
-        ["confirmPassword", "legacy"],
+        ["password", "MyP@ssw0rd"],
+        ["confirmPassword", "MyP@ssw0rd"],
         ["locale", "fr"],
       ]),
     );
@@ -546,8 +546,8 @@ describe("authentication actions", () => {
         formData([
           ["email", "user@example.com"],
           ["full_name", "Test Account"],
-          ["password", "short"],
-          ["confirmPassword", "short"],
+          ["password", "MyP@ssw0rd"],
+          ["confirmPassword", "MyP@ssw0rd"],
           ["locale", "en"],
         ]),
       ),
@@ -560,7 +560,7 @@ describe("authentication actions", () => {
     expect(signUpWithPassword).toHaveBeenCalledWith(
       expect.objectContaining({
         email: "user@example.com",
-        password: "short",
+        password: "MyP@ssw0rd",
       }),
     );
   });
@@ -1179,15 +1179,15 @@ describe("authentication actions", () => {
       updatePassword(
         { code: "idle" },
         formData([
-          ["password", "short"],
-          ["confirmPassword", "short"],
+          ["password", "MyP@ssw0rd"],
+          ["confirmPassword", "MyP@ssw0rd"],
         ]),
       ),
     ).resolves.toEqual({
       code: "weak_password",
       field: "password",
     });
-    expect(updateUser).toHaveBeenCalledWith({ password: "short" });
+    expect(updateUser).toHaveBeenCalledWith({ password: "MyP@ssw0rd" });
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
@@ -1213,8 +1213,8 @@ describe("authentication actions", () => {
       updatePassword(
         { code: "idle" },
         formData([
-          ["password", "new"],
-          ["confirmPassword", "new"],
+          ["password", "MyP@ssw0rd"],
+          ["confirmPassword", "MyP@ssw0rd"],
           ["locale", "en"],
         ]),
       ),
