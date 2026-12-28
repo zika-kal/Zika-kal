@@ -33,7 +33,9 @@ describe("Supabase authentication error mapping", () => {
     expect(mapSupabaseAuthError(apiError("over_request_rate_limit", 429), "login"))
       .toBe("rate_limited");
     expect(mapSupabaseAuthError(apiError("over_email_send_rate_limit", 429), "recovery"))
-      .toBe("rate_limited");
+      .toBe("email_rate_limited");
+    expect(mapSupabaseAuthError(apiError("over_email_send_rate_limit", 429), "signup"))
+      .toBe("email_rate_limited");
     expect(mapSupabaseAuthError(apiError("captcha_failed"), "signup")).toBe("captcha_failed");
     expect(mapSupabaseAuthError(apiError("validation_failed"), "login"))
       .toBe("validation_failed");
@@ -59,7 +61,7 @@ describe("Supabase authentication error mapping", () => {
   it("maps password recovery without revealing whether an account exists", () => {
     expect(mapSupabaseAuthError(apiError("user_not_found"), "recovery")).toBe("password_reset");
     expect(mapSupabaseAuthError(apiError("email_address_not_authorized"), "recovery"))
-      .toBe("password_reset");
+      .toBe("generic_error");
     expect(mapSupabaseAuthError(apiError("email_address_invalid"), "recovery"))
       .toBe("invalid_email");
   });
