@@ -16,6 +16,7 @@ export const AUTH_ERROR_MESSAGE_KEYS = {
   email_not_confirmed: "emailNotConfirmed",
   provider_email_needs_verification: "providerEmailNeedsVerification",
   rate_limited: "rateLimited",
+  email_rate_limited: "emailRateLimited",
   captcha_failed: "captchaFailed",
   validation_failed: "validationFailed",
   insufficient_aal: "insufficientAal",
@@ -93,6 +94,7 @@ export function mapSupabaseAuthError(
   const code = error.code ?? "";
   const status = error.status;
 
+  if (code === "over_email_send_rate_limit") return "email_rate_limited";
   if (status === 429 || RATE_LIMIT_CODES.includes(code as typeof RATE_LIMIT_CODES[number])) {
     return "rate_limited";
   }
@@ -142,9 +144,8 @@ export function mapSupabaseAuthError(
   }
 
   if (operation === "recovery") {
-    if (code === "user_not_found" || code === "email_address_not_authorized") {
-      return "password_reset";
-    }
+    if (code === "user_not_found") return "password_reset";
+    if (code === "email_address_not_authorized") return "generic_error";
   }
 
   return "generic_error";
