@@ -13,7 +13,7 @@ function apiError(code: string, status = 400) {
 
 describe("Supabase authentication error mapping", () => {
   it("maps missing users and invalid credentials to the same sign-in message", () => {
-    for (const code of ["invalid_credentials", "user_not_found"]) {
+    for (const code of ["invalid_credentials", "invalid_login_credentials", "user_not_found", "user_banned"]) {
       expect(mapSupabaseAuthError(apiError(code), "login")).toBe("invalid_credentials");
     }
   });
