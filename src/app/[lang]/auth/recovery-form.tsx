@@ -110,7 +110,7 @@ export function RecoveryForm({
             {passwordErrorKey ? (
               <FieldError id="reset-password-error">
                 {passwordErrorKey === "weakPassword"
-                ? t("weakPassword", { minLength: MIN_PASSWORD_LENGTH })
+                  ? t("weakPassword", { minLength: MIN_PASSWORD_LENGTH })
                 : t(passwordErrorKey)}
               </FieldError>
             ) : null}

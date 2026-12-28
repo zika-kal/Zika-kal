@@ -68,7 +68,6 @@ function PasswordField({
           aria-invalid={invalid || undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           className="pe-12"
-          onChange={onInputChange}
         />
         <Button
           type="button"
@@ -108,8 +107,6 @@ export function LoginForm({
   const [passwordMismatch, setPasswordMismatch] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
 
   async function registerAction(
     previousState: AuthActionState,
@@ -142,13 +139,6 @@ export function LoginForm({
   );
   const [email, setEmail] = useState(state.email ?? "");
   const [fullName, setFullName] = useState(state.fullName ?? "");
-
-  useEffect(() => {
-    if (state.code === "check_email") {
-      setPassword("");
-      setConfirmPassword("");
-    }
-  }, [state]);
 
   useEffect(() => {
     if (state.code === "check_email") {
@@ -266,7 +256,7 @@ export function LoginForm({
           {t("checkEmail")}
         </p>
       ) : null}
-      {state.code === "email_not_confirmed" ? (
+      {state.code === "email_not_confirmed" || state.code === "provider_email_needs_verification" ? (
         <Button
           type="submit"
           formAction={resendAction}

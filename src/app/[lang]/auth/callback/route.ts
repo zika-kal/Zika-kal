@@ -4,7 +4,7 @@ import { getAuthSiteOrigin } from "@/lib/site-origin";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { isLocale } from "@/i18n/locales";
 import { isSafeInternalRedirect } from "@/modules/identity/authorization";
-import { mapSupabaseAuthError } from "@/modules/identity/auth-errors";
+import { logAuthFailure, mapSupabaseAuthError } from "@/modules/identity/auth-errors";
 
 export async function GET(
   request: NextRequest,
@@ -56,10 +56,12 @@ export async function GET(
   try {
     const result = await supabase.auth.exchangeCodeForSession(code);
     if (result.error) {
+      logAuthFailure(result.error, "callback", "auth/callback");
       return loginRedirect(mapSupabaseAuthError(result.error, "callback"));
     }
     data = result.data;
   } catch (error) {
+    logAuthFailure(error, "callback", "auth/callback");
     return loginRedirect(mapSupabaseAuthError(error, "callback"));
   }
   if (!data.session || !data.user) return loginRedirect("invalid_link");

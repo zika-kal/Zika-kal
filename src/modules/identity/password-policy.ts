@@ -3,7 +3,7 @@ import { z } from "zod";
 const lowercase = /[a-z]/;
 const uppercase = /[A-Z]/;
 const digit = /[0-9]/;
-const specialCharacters = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
+const specialCharacters = "!@#$%^&*()_+-=[]{};'\\\\:\\\"|<>?,./`~";
 
 function hasSpecialCharacter(value: string): boolean {
   return [...specialCharacters].some((character) => value.includes(character));
