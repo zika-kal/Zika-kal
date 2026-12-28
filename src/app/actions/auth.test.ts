@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  AuthApiError,
+  AuthRetryableFetchError,
+} from "@supabase/supabase-js";
 
 const mocks = vi.hoisted(() => ({
   createSupabaseServerClient: vi.fn(),
   headers: vi.fn(),
   redirect: vi.fn(),
   resolveIdentity: vi.fn(),
+  resolveIdentityDetailed: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -21,6 +26,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/modules/identity/identity.server", () => ({
   supabaseIdentityProvider: { resolve: mocks.resolveIdentity },
+  resolveSupabaseIdentity: mocks.resolveIdentityDetailed,
 }));
 
 import {
@@ -39,12 +45,22 @@ import {
 describe("authentication actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.resolveIdentityDetailed.mockImplementation(async () => {
+      const identity = await mocks.resolveIdentity();
+      return identity
+        ? { status: "resolved", identity }
+        : { status: "unauthenticated" };
+    });
     mocks.headers.mockResolvedValue(
       new Headers({
         host: "zika.test",
         "x-forwarded-proto": "https",
       }),
     );
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://zika.test");
+    vi.stubEnv("VERCEL_ENV", "development");
+    vi.stubEnv("VERCEL_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_URL", "");
     mocks.redirect.mockImplementation((destination: string) => {
       throw new Error(`redirect:${destination}`);
     });
@@ -57,6 +73,10 @@ describe("authentication actions", () => {
     return data;
   }
 
+  function providerError(code: string, status = 400) {
+    return new AuthApiError("private provider detail", status, code);
+  }
+
   // Builds a Supabase client mock that supports both password sign-in and the
   // live `has_permission` RPC used by resolveAuthorizedWorkspaceEntry.
   function makeAuthSupabase({
@@ -65,12 +85,17 @@ describe("authentication actions", () => {
     permissionResults = {},
     rpcError = null,
   }: {
-    signInError?: Error | null;
+    signInError?: unknown | null;
     sub?: string;
     permissionResults?: Record<string, boolean>;
     rpcError?: Error | null;
   } = {}) {
     const signInWithPassword = vi.fn().mockResolvedValue({
+      data: {
+        user: SYNTHETIC_USER,
+        session: { access_token: "synthetic-session-token" },
+        weakPassword: null,
+      },
       error: signInError,
     });
     const rpc = vi.fn(async (_name: string, args: { _permission: string }) => {
@@ -100,7 +125,29 @@ describe("authentication actions", () => {
       ]),
     );
 
-    expect(result).toEqual({ code: "invalid" });
+    expect(result).toEqual({
+      code: "invalid_email",
+      email: "not-an-email",
+      field: "email",
+    });
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
+  it("reports invalid signup email at the email field before contacting Supabase", async () => {
+    const result = await signUp(
+      { code: "idle" },
+      formData([
+        ["email", "not-an-email"],
+        ["password", "legacy"],
+        ["confirmPassword", "legacy"],
+      ]),
+    );
+
+    expect(result).toEqual({
+      code: "invalid_email",
+      email: "not-an-email",
+      field: "email",
+    });
     expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
@@ -144,6 +191,7 @@ describe("authentication actions", () => {
           ["email", SYNTHETIC_USER.email],
           ["password", "synthetic-test-password"],
           ["locale", "am"],
+          ["next", "/am/dashboard"],
         ]),
       ),
     ).rejects.toThrow("redirect:/am/dashboard");
@@ -169,13 +217,17 @@ describe("authentication actions", () => {
           ["email", SYNTHETIC_USER.email],
           ["password", "synthetic-test-password"],
           ["locale", "am"],
+          ["next", "/am/dashboard"],
         ]),
       ),
-    ).resolves.toEqual({ code: "workspace_unavailable" });
+    ).resolves.toEqual({
+      code: "workspace_unavailable",
+      email: SYNTHETIC_USER.email,
+    });
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
-  it("does not redirect to /dashboard when identity resolution returns null after sign-in", async () => {
+  it("reports a missing identity session after successful sign-in as expired", async () => {
     makeAuthSupabase();
     mocks.resolveIdentity.mockResolvedValue(null);
 
@@ -188,13 +240,76 @@ describe("authentication actions", () => {
           ["locale", "en"],
         ]),
       ),
-    ).resolves.toEqual({ code: "workspace_unavailable" });
+    ).resolves.toEqual({
+      code: "session_expired",
+      email: SYNTHETIC_USER.email,
+    });
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
-  it("maps invalid Supabase credentials to a generic auth failure", async () => {
+  it("reports identity backend failures after sign-in as temporary failures", async () => {
+    makeAuthSupabase();
+    mocks.resolveIdentityDetailed.mockResolvedValue({ status: "unavailable" });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "temporary_failure",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("reports permission backend failures separately from authorization denial", async () => {
+    makeAuthSupabase({ rpcError: new Error("private RPC detail") });
+    mocks.resolveIdentity.mockResolvedValue(SYNTHETIC_CUSTOMER_CONTEXT);
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "temporary_failure",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("honors a safe internal next destination only after workspace authorization", async () => {
+    const { rpc } = makeAuthSupabase({
+      permissionResults: { "profiles.read_self": true },
+    });
+    mocks.resolveIdentity.mockResolvedValue(SYNTHETIC_CUSTOMER_CONTEXT);
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+          ["locale", "en"],
+          ["next", "/en/dashboard?tab=profile"],
+        ]),
+      ),
+    ).rejects.toThrow("redirect:/en/dashboard?tab=profile");
+    expect(rpc).toHaveBeenCalledWith("has_permission", {
+      _permission: "profiles.read_self",
+    });
+  });
+
+  it("maps invalid Supabase credentials to the safe generic login outcome and preserves email", async () => {
     makeAuthSupabase({
-      signInError: new Error("Invalid login credentials"),
+      signInError: providerError("invalid_credentials"),
     });
 
     await expect(
@@ -205,12 +320,151 @@ describe("authentication actions", () => {
           ["password", "synthetic-test-password"],
         ]),
       ),
-    ).resolves.toEqual({ code: "auth_failed" });
+    ).resolves.toEqual({
+      code: "invalid_credentials",
+      email: SYNTHETIC_USER.email,
+    });
     expect(mocks.resolveIdentity).not.toHaveBeenCalled();
   });
 
+  it("does not apply signup strength rules to an existing login password", async () => {
+    const { signInWithPassword } = makeAuthSupabase({
+      signInError: providerError("invalid_credentials"),
+    });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "x"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "invalid_credentials",
+      email: SYNTHETIC_USER.email,
+    });
+    expect(signInWithPassword).toHaveBeenCalledWith({
+      email: SYNTHETIC_USER.email,
+      password: "x",
+    });
+  });
+
+  it("uses the generic login outcome for an unconfirmed email", async () => {
+    makeAuthSupabase({
+      signInError: providerError("email_not_confirmed"),
+    });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "invalid_credentials",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("does not reveal a banned account during login", async () => {
+    makeAuthSupabase({
+      signInError: providerError("user_banned", 403),
+    });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "invalid_credentials",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("maps rate-limited login attempts", async () => {
+    makeAuthSupabase({
+      signInError: providerError("over_request_rate_limit", 429),
+    });
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "rate_limited",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("maps network and backend failures to a temporary actionable outcome", async () => {
+    const { signInWithPassword } = makeAuthSupabase();
+    signInWithPassword.mockRejectedValueOnce(
+      new AuthRetryableFetchError("private network detail", 0),
+    );
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "temporary_failure",
+      email: SYNTHETIC_USER.email,
+    });
+
+    makeAuthSupabase({
+      signInError: providerError("unexpected_failure", 503),
+    });
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "temporary_failure",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("reports missing Supabase configuration without attempting authentication", async () => {
+    mocks.createSupabaseServerClient.mockResolvedValue(null);
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "synthetic-test-password"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "backend_unavailable",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
   it("ignores client-supplied role data during registration", async () => {
-    const signUpWithPassword = vi.fn().mockResolvedValue({ error: null });
+    const signUpWithPassword = vi.fn().mockResolvedValue({
+      data: { user: null, session: null },
+      error: null,
+    });
     mocks.createSupabaseServerClient.mockResolvedValue({
       auth: { signUp: signUpWithPassword },
     });
@@ -219,20 +473,207 @@ describe("authentication actions", () => {
       { code: "idle" },
       formData([
         ["email", "user@example.com"],
-        ["password", "long-enough-password"],
-        ["confirmPassword", "long-enough-password"],
+        ["full_name", "Test Account"],
+        ["password", "Good-Password9!"],
+        ["confirmPassword", "Good-Password9!"],
         ["locale", "en"],
         ["role", "platform_owner"],
       ]),
     );
 
-    expect(result).toEqual({ code: "check_email" });
+    expect(result).toEqual({
+      code: "check_email",
+      email: "user@example.com",
+      fullName: "Test Account",
+    });
     expect(signUpWithPassword).toHaveBeenCalledWith({
       email: "user@example.com",
-      password: "long-enough-password",
+      password: "Good-Password9!",
       options: {
         emailRedirectTo: "https://zika.test/en/auth/callback",
+        data: {
+          full_name: "Test Account",
+          preferred_locale: "en",
+        },
       },
+    });
+  });
+
+  it("normalizes an untrusted signup locale before sending metadata", async () => {
+    const signUpWithPassword = vi.fn().mockResolvedValue({
+      data: { user: null, session: null },
+      error: null,
+    });
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { signUp: signUpWithPassword },
+    });
+
+    await signUp(
+      { code: "idle" },
+      formData([
+        ["email", "user@example.com"],
+        ["password", "MyP@ssw0rd"],
+        ["confirmPassword", "MyP@ssw0rd"],
+        ["locale", "fr"],
+      ]),
+    );
+
+    expect(signUpWithPassword).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: expect.objectContaining({
+          emailRedirectTo: "https://zika.test/am/auth/callback",
+          data: {
+            full_name: null,
+            preferred_locale: "am",
+          },
+        }),
+      }),
+    );
+  });
+
+  it("lets Supabase enforce signup password strength and maps it to the password field", async () => {
+    const signUpWithPassword = vi.fn().mockResolvedValue({
+      data: { user: null, session: null },
+      error: providerError("weak_password"),
+    });
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { signUp: signUpWithPassword },
+    });
+
+    await expect(
+      signUp(
+        { code: "idle" },
+        formData([
+          ["email", "user@example.com"],
+          ["full_name", "Test Account"],
+          ["password", "MyP@ssw0rd"],
+          ["confirmPassword", "MyP@ssw0rd"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "weak_password",
+      email: "user@example.com",
+      fullName: "Test Account",
+      field: "password",
+    });
+    expect(signUpWithPassword).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: "user@example.com",
+        password: "MyP@ssw0rd",
+      }),
+    );
+  });
+
+  it("routes an immediately authenticated signup only after server authorization", async () => {
+    const signUpWithPassword = vi.fn().mockResolvedValue({
+      data: {
+        user: SYNTHETIC_USER,
+        session: { access_token: "synthetic-session-token" },
+        weakPassword: null,
+      },
+      error: null,
+    });
+    const supabase = {
+      auth: {
+        signUp: signUpWithPassword,
+        getClaims: vi.fn().mockResolvedValue({
+          data: { claims: { sub: SYNTHETIC_USER.id } },
+          error: null,
+        }),
+      },
+      rpc: vi.fn().mockResolvedValue({ data: true, error: null }),
+    };
+    mocks.createSupabaseServerClient.mockResolvedValue(supabase);
+    mocks.resolveIdentity.mockResolvedValue(SYNTHETIC_CUSTOMER_CONTEXT);
+
+    await expect(
+      signUp(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["full_name", "Test Person"],
+          ["password", "Good-Password9!"],
+          ["confirmPassword", "Good-Password9!"],
+          ["locale", "en"],
+          ["role", "platform_owner"],
+        ]),
+      ),
+    ).rejects.toThrow("redirect:/en/dashboard");
+
+    expect(signUpWithPassword).toHaveBeenCalledWith({
+      email: SYNTHETIC_USER.email,
+      password: "Good-Password9!",
+      options: {
+        emailRedirectTo: "https://zika.test/en/auth/callback",
+        data: {
+          full_name: "Test Person",
+          preferred_locale: "en",
+        },
+      },
+    });
+  });
+
+  it("reports signup permission backend failures as temporary failures", async () => {
+    const signUpWithPassword = vi.fn().mockResolvedValue({
+      data: {
+        user: SYNTHETIC_USER,
+        session: { access_token: "synthetic-session-token" },
+      },
+      error: null,
+    });
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: {
+        signUp: signUpWithPassword,
+        getClaims: vi.fn().mockResolvedValue({
+          data: { claims: { sub: SYNTHETIC_USER.id } },
+          error: null,
+        }),
+      },
+      rpc: vi.fn().mockResolvedValue({
+        data: null,
+        error: new Error("private RPC detail"),
+      }),
+    });
+    mocks.resolveIdentity.mockResolvedValue(SYNTHETIC_CUSTOMER_CONTEXT);
+
+    await expect(
+      signUp(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "Good-Password9!"],
+          ["confirmPassword", "Good-Password9!"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "temporary_failure",
+      email: SYNTHETIC_USER.email,
+    });
+  });
+
+  it("returns the generic confirmation result for a duplicate signup error", async () => {
+    const signUpWithPassword = vi.fn().mockResolvedValue({
+      error: providerError("user_already_exists"),
+    });
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { signUp: signUpWithPassword },
+    });
+
+    await expect(
+      signUp(
+        { code: "idle" },
+        formData([
+          ["email", "existing@example.com"],
+          ["password", "Good-Password9!"],
+          ["confirmPassword", "Good-Password9!"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "check_email",
+      email: "existing@example.com",
     });
   });
 
@@ -243,12 +684,16 @@ describe("authentication actions", () => {
     });
     const baseEntries: Array<[string, string]> = [
       ["email", SYNTHETIC_USER.email],
-      ["password", "synthetic-test-password"],
+      ["password", "Good-Password9!"],
     ];
 
     await expect(
       signUp({ code: "idle" }, formData(baseEntries)),
-    ).resolves.toEqual({ code: "invalid" });
+    ).resolves.toEqual({
+      code: "invalid",
+      email: SYNTHETIC_USER.email,
+      field: "confirmPassword",
+    });
     await expect(
       signUp(
         { code: "idle" },
@@ -257,18 +702,25 @@ describe("authentication actions", () => {
           ["confirmPassword", "different-test-password"],
         ]),
       ),
-    ).resolves.toEqual({ code: "password_mismatch" });
+    ).resolves.toEqual({
+      code: "password_mismatch",
+      email: SYNTHETIC_USER.email,
+      field: "confirmPassword",
+    });
     expect(signUpWithPassword).not.toHaveBeenCalled();
   });
 
   it("returns the same confirmation response for new and existing emails", async () => {
     const signUpWithPassword = vi.fn()
       .mockResolvedValueOnce({
-        data: { user: { identities: [{ id: "synthetic-identity" }] } },
+        data: {
+          user: { identities: [{ id: "synthetic-identity" }] },
+          session: null,
+        },
         error: null,
       })
       .mockResolvedValueOnce({
-        data: { user: { identities: [] } },
+        data: { user: { identities: [] }, session: null },
         error: null,
       });
     mocks.createSupabaseServerClient.mockResolvedValue({
@@ -280,22 +732,24 @@ describe("authentication actions", () => {
         { code: "idle" },
         formData([
           ["email", email],
-          ["password", "synthetic-test-password"],
-          ["confirmPassword", "synthetic-test-password"],
+          ["password", "Good-Password9!"],
+          ["confirmPassword", "Good-Password9!"],
           ["locale", "am"],
         ]),
       );
 
     await expect(submit("new-phase3-user@example.test")).resolves.toEqual({
       code: "check_email",
+      email: "new-phase3-user@example.test",
     });
     await expect(submit("existing-phase3-user@example.test")).resolves.toEqual({
       code: "check_email",
+      email: "existing-phase3-user@example.test",
     });
     expect(signUpWithPassword).toHaveBeenCalledTimes(2);
   });
 
-  it("does not call Supabase when registration origin validation fails", async () => {
+  it("uses the configured origin instead of a caller-controlled signup origin", async () => {
     mocks.headers.mockResolvedValue(
       new Headers({
         host: "zika.test",
@@ -303,7 +757,10 @@ describe("authentication actions", () => {
         "x-forwarded-proto": "https",
       }),
     );
-    const signUpWithPassword = vi.fn();
+    const signUpWithPassword = vi.fn().mockResolvedValue({
+      data: { user: null, session: null },
+      error: null,
+    });
     mocks.createSupabaseServerClient.mockResolvedValue({
       auth: { signUp: signUpWithPassword },
     });
@@ -313,13 +770,22 @@ describe("authentication actions", () => {
         { code: "idle" },
         formData([
           ["email", SYNTHETIC_USER.email],
-          ["password", "synthetic-test-password"],
-          ["confirmPassword", "synthetic-test-password"],
+          ["password", "Good-Password9!"],
+          ["confirmPassword", "Good-Password9!"],
           ["locale", "en"],
         ]),
       ),
-    ).resolves.toEqual({ code: "auth_failed" });
-    expect(signUpWithPassword).not.toHaveBeenCalled();
+    ).resolves.toEqual({
+      code: "check_email",
+      email: SYNTHETIC_USER.email,
+    });
+    expect(signUpWithPassword).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: expect.objectContaining({
+          emailRedirectTo: "https://zika.test/en/auth/callback",
+        }),
+      }),
+    );
   });
 
   it("uses the safe localized fallback after login if next is external", async () => {
@@ -361,6 +827,32 @@ describe("authentication actions", () => {
         ]),
       ),
     ).rejects.toThrow("redirect:/en/admin");
+  });
+
+  it("directs a successfully authenticated weak-password session to account security", async () => {
+    const { signInWithPassword } = makeAuthSupabase();
+    signInWithPassword.mockResolvedValueOnce({
+      data: {
+        user: SYNTHETIC_USER,
+        session: { access_token: "synthetic-session-token" },
+        weakPassword: { reasons: ["length"] },
+      },
+      error: null,
+    });
+    mocks.resolveIdentity.mockResolvedValue(SYNTHETIC_CUSTOMER_CONTEXT);
+
+    await expect(
+      signIn(
+        { code: "idle" },
+        formData([
+          ["email", SYNTHETIC_USER.email],
+          ["password", "legacy-password"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).rejects.toThrow(
+      "redirect:/en/account/security?notice=weak_password",
+    );
   });
 
   it("routes a multi-role account to the workspace whose effective permission passes", async () => {
@@ -407,7 +899,7 @@ describe("authentication actions", () => {
       ]),
     );
 
-    expect(result).toEqual({ code: "check_email" });
+    expect(result).toEqual({ code: "password_reset", email: "user@example.com" });
     expect(resetPasswordForEmail).toHaveBeenCalledWith(
       "user@example.com",
       {
@@ -417,7 +909,7 @@ describe("authentication actions", () => {
     );
   });
 
-  it("does not send recovery links to a caller-controlled origin", async () => {
+  it("uses the configured origin instead of a caller-controlled recovery origin", async () => {
     mocks.headers.mockResolvedValue(
       new Headers({
         host: "zika.test",
@@ -425,18 +917,86 @@ describe("authentication actions", () => {
         "x-forwarded-proto": "https",
       }),
     );
-    const resetPasswordForEmail = vi.fn();
+    const resetPasswordForEmail = vi.fn().mockResolvedValue({ error: null });
     mocks.createSupabaseServerClient.mockResolvedValue({
       auth: { resetPasswordForEmail },
     });
 
     const result = await requestPasswordReset(
       { code: "idle" },
-      formData([["email", "user@example.com"]]),
+      formData([
+        ["email", "user@example.com"],
+        ["locale", "en"],
+      ]),
     );
 
-    expect(result).toEqual({ code: "auth_failed" });
-    expect(resetPasswordForEmail).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      code: "password_reset",
+      email: "user@example.com",
+    });
+    expect(resetPasswordForEmail).toHaveBeenCalledWith(
+      "user@example.com",
+      expect.objectContaining({
+        redirectTo: expect.stringContaining("https://zika.test/en/auth/callback"),
+      }),
+    );
+  });
+
+  it("preserves recovery email and maps invalid, rate-limited, and failed requests", async () => {
+    await expect(
+      requestPasswordReset(
+        { code: "idle" },
+        formData([["email", "not-an-email"]]),
+      ),
+    ).resolves.toEqual({
+      code: "invalid_email",
+      email: "not-an-email",
+      field: "email",
+    });
+
+    const resetPasswordForEmail = vi.fn()
+      .mockResolvedValueOnce({
+        error: providerError("over_email_send_rate_limit", 429),
+      })
+      .mockRejectedValueOnce(
+        new AuthRetryableFetchError("private network detail", 0),
+      );
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { resetPasswordForEmail },
+    });
+    const request = () =>
+      requestPasswordReset(
+        { code: "idle" },
+        formData([["email", "user@example.com"]]),
+      );
+
+    await expect(request()).resolves.toEqual({
+      code: "rate_limited",
+      email: "user@example.com",
+    });
+    await expect(request()).resolves.toEqual({
+      code: "temporary_failure",
+      email: "user@example.com",
+    });
+  });
+
+  it("uses the same recovery confirmation when Supabase reports no matching user", async () => {
+    const resetPasswordForEmail = vi.fn().mockResolvedValue({
+      error: providerError("user_not_found"),
+    });
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { resetPasswordForEmail },
+    });
+
+    await expect(
+      requestPasswordReset(
+        { code: "idle" },
+        formData([["email", "unknown@example.com"]]),
+      ),
+    ).resolves.toEqual({
+      code: "password_reset",
+      email: "unknown@example.com",
+    });
   });
 
   it("reports logout failures without redirecting as if logout succeeded", async () => {
@@ -451,6 +1011,20 @@ describe("authentication actions", () => {
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
+  it("maps thrown logout network failures without exposing provider details", async () => {
+    const signOut = vi.fn().mockRejectedValue(
+      new AuthRetryableFetchError("private network detail", 0),
+    );
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { signOut },
+    });
+
+    await expect(
+      signOutAction({ code: "idle" }, formData([["locale", "en"]])),
+    ).resolves.toEqual({ code: "temporary_failure" });
+    expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+
   it("does not report logout success when Supabase configuration is missing", async () => {
     mocks.createSupabaseServerClient.mockResolvedValue(null);
 
@@ -461,13 +1035,15 @@ describe("authentication actions", () => {
   });
 
   it("redirects only after Supabase confirms logout", async () => {
+    const signOut = vi.fn().mockResolvedValue({ error: null });
     mocks.createSupabaseServerClient.mockResolvedValue({
-      auth: { signOut: vi.fn().mockResolvedValue({ error: null }) },
+      auth: { signOut },
     });
 
     await expect(
       signOutAction({ code: "idle" }, formData([["locale", "en"]])),
     ).rejects.toThrow("redirect:/en");
+    expect(signOut).toHaveBeenCalledWith({ scope: "global" });
   });
 
   it("requires a verified session before accepting a password update", async () => {
@@ -485,9 +1061,41 @@ describe("authentication actions", () => {
     await expect(
       updatePassword(
         { code: "idle" },
-        formData([["password", "new-password-123"]]),
+        formData([
+          ["password", "New-Password-123!"],
+          ["confirmPassword", "New-Password-123!"],
+        ]),
       ),
-    ).resolves.toEqual({ code: "auth_failed" });
+    ).resolves.toEqual({ code: "session_expired" });
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it("rejects missing or mismatched new-password confirmation before Supabase", async () => {
+    const updateUser = vi.fn();
+    const supabase = { auth: { updateUser } };
+    mocks.createSupabaseServerClient.mockResolvedValue(supabase);
+
+    await expect(
+      updatePassword(
+        { code: "idle" },
+        formData([["password", "New-Password-123!"]]),
+      ),
+    ).resolves.toEqual({
+      code: "invalid",
+      field: "confirmPassword",
+    });
+    await expect(
+      updatePassword(
+        { code: "idle" },
+        formData([
+          ["password", "New-Password-123!"],
+          ["confirmPassword", "Different-Password-3!"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "password_mismatch",
+      field: "confirmPassword",
+    });
     expect(updateUser).not.toHaveBeenCalled();
   });
 
@@ -502,16 +1110,115 @@ describe("authentication actions", () => {
         updateUser,
       },
     });
+    mocks.resolveIdentity.mockResolvedValue({
+      ...SYNTHETIC_CUSTOMER_CONTEXT,
+      userId: "authenticated-user",
+    });
 
     await expect(
       updatePassword(
         { code: "idle" },
         formData([
-          ["password", "new-password-123"],
+          ["password", "New-Password-123!"],
+          ["confirmPassword", "New-Password-123!"],
           ["locale", "en"],
         ]),
       ),
-    ).rejects.toThrow("redirect:/en/account/security");
-    expect(updateUser).toHaveBeenCalledWith({ password: "new-password-123" });
+    ).resolves.toEqual({ code: "password_updated" });
+    expect(updateUser).toHaveBeenCalledWith({
+      password: "New-Password-123!",
+    });
+    expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+
+  it("reports identity backend failures during password update without claiming expiration", async () => {
+    const updateUser = vi.fn();
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: {
+        getClaims: vi.fn().mockResolvedValue({
+          data: { claims: { sub: "authenticated-user" } },
+          error: null,
+        }),
+        updateUser,
+      },
+    });
+    mocks.resolveIdentityDetailed.mockResolvedValue({ status: "unavailable" });
+
+    await expect(
+      updatePassword(
+        { code: "idle" },
+        formData([
+          ["password", "New-Password-123!"],
+          ["confirmPassword", "New-Password-123!"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({ code: "temporary_failure" });
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it("maps Supabase weak-password errors to the reset password field", async () => {
+    const updateUser = vi.fn().mockResolvedValue({
+      error: providerError("weak_password"),
+    });
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: {
+        getClaims: vi.fn().mockResolvedValue({
+          data: { claims: { sub: "authenticated-user" } },
+          error: null,
+        }),
+        updateUser,
+      },
+    });
+    mocks.resolveIdentity.mockResolvedValue({
+      ...SYNTHETIC_CUSTOMER_CONTEXT,
+      userId: "authenticated-user",
+    });
+
+    await expect(
+      updatePassword(
+        { code: "idle" },
+        formData([
+          ["password", "MyP@ssw0rd"],
+          ["confirmPassword", "MyP@ssw0rd"],
+        ]),
+      ),
+    ).resolves.toEqual({
+      code: "weak_password",
+      field: "password",
+    });
+    expect(updateUser).toHaveBeenCalledWith({ password: "MyP@ssw0rd" });
+    expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+
+  it("maps thrown password-update network failures without claiming success", async () => {
+    const updateUser = vi.fn().mockRejectedValue(
+      new AuthRetryableFetchError("private network detail", 0),
+    );
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: {
+        getClaims: vi.fn().mockResolvedValue({
+          data: { claims: { sub: "authenticated-user" } },
+          error: null,
+        }),
+        updateUser,
+      },
+    });
+    mocks.resolveIdentity.mockResolvedValue({
+      ...SYNTHETIC_CUSTOMER_CONTEXT,
+      userId: "authenticated-user",
+    });
+
+    await expect(
+      updatePassword(
+        { code: "idle" },
+        formData([
+          ["password", "MyP@ssw0rd"],
+          ["confirmPassword", "MyP@ssw0rd"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({ code: "temporary_failure" });
+    expect(mocks.redirect).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  AuthRetryableFetchError,
+  AuthSessionMissingError,
+} from "@supabase/supabase-js";
 
 const mocks = vi.hoisted(() => ({
   createSupabaseServerClient: vi.fn(),
@@ -8,7 +12,11 @@ vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: mocks.createSupabaseServerClient,
 }));
 
-import { supabaseIdentityProvider } from "./identity.server";
+import {
+  resolveSupabaseIdentity,
+  supabaseIdentityProvider,
+} from "./identity.server";
+import { SYNTHETIC_USER } from "./__fixtures__/synthetic-user";
 
 type QueryResult = {
   data: unknown;
@@ -16,9 +24,9 @@ type QueryResult = {
 };
 
 function makeSupabase({
-  claims = { sub: "canonical-user" },
+  claims = { sub: SYNTHETIC_USER.id },
   profile = {
-    id: "canonical-user",
+    id: SYNTHETIC_USER.id,
     account_status: "active",
   },
   roles = [],
@@ -26,6 +34,7 @@ function makeSupabase({
   profileError = null,
   roleError = null,
   permissionError = null,
+  claimsError = null,
 }: {
   claims?: { sub?: string } | null;
   profile?: unknown;
@@ -34,6 +43,7 @@ function makeSupabase({
   profileError?: unknown;
   roleError?: unknown;
   permissionError?: unknown;
+  claimsError?: unknown;
 } = {}) {
   const from = vi.fn((table: string) => {
     const response: QueryResult = table === "profiles"
@@ -55,7 +65,7 @@ function makeSupabase({
     auth: {
       getClaims: vi.fn(async () => ({
         data: claims ? { claims } : { claims: null },
-        error: null,
+        error: claimsError,
       })),
     },
     from,
@@ -117,7 +127,7 @@ describe("Supabase identity provider", () => {
     mocks.createSupabaseServerClient.mockResolvedValue(supabase);
 
     await expect(supabaseIdentityProvider.resolve()).resolves.toEqual({
-      userId: "canonical-user",
+      userId: SYNTHETIC_USER.id,
       accountActive: true,
       roles: [
         { role: "customer", active: true },
@@ -150,14 +160,14 @@ describe("Supabase identity provider", () => {
   it("returns a restricted context without querying role or permission assignments", async () => {
     const supabase = makeSupabase({
       profile: {
-        id: "canonical-user",
+        id: SYNTHETIC_USER.id,
         account_status: "suspended",
       },
     });
     mocks.createSupabaseServerClient.mockResolvedValue(supabase);
 
     await expect(supabaseIdentityProvider.resolve()).resolves.toEqual({
-      userId: "canonical-user",
+      userId: SYNTHETIC_USER.id,
       accountActive: false,
       roles: [],
       permissions: [],
@@ -185,5 +195,35 @@ describe("Supabase identity provider", () => {
 
     mocks.createSupabaseServerClient.mockResolvedValue(null);
     await expect(supabaseIdentityProvider.resolve()).resolves.toBeNull();
+  });
+
+  it("distinguishes an absent session from identity backend failures", async () => {
+    mocks.createSupabaseServerClient.mockResolvedValue(makeSupabase({
+      claims: null,
+    }));
+    await expect(resolveSupabaseIdentity()).resolves.toEqual({
+      status: "unauthenticated",
+    });
+
+    mocks.createSupabaseServerClient.mockResolvedValue(makeSupabase({
+      claimsError: new AuthSessionMissingError(),
+    }));
+    await expect(resolveSupabaseIdentity()).resolves.toEqual({
+      status: "unauthenticated",
+    });
+
+    mocks.createSupabaseServerClient.mockResolvedValue(makeSupabase({
+      claimsError: new AuthRetryableFetchError("private network detail", 0),
+    }));
+    await expect(resolveSupabaseIdentity()).resolves.toEqual({
+      status: "unavailable",
+    });
+
+    mocks.createSupabaseServerClient.mockResolvedValue(makeSupabase({
+      profileError: new Error("private database detail"),
+    }));
+    await expect(resolveSupabaseIdentity()).resolves.toEqual({
+      status: "unavailable",
+    });
   });
 });

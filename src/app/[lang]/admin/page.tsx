@@ -13,6 +13,7 @@ import {
   requireLivePermissions,
   resolveWorkspaceAccess,
 } from "@/modules/identity/authorization.server";
+import { WORKSPACE_ENTRY_PERMISSIONS } from "@/modules/identity/authorization";
 import { PermissionDeniedState } from "@/components/ui/ui-state";
 import { supabaseIdentityProvider } from "@/modules/identity/identity.server";
 
@@ -31,7 +32,7 @@ export default async function AdminPage({
     return <PermissionDeniedState />;
   }
   const permissionAccess = await requireLivePermissions(
-    ["admin.analytics.read"],
+    WORKSPACE_ENTRY_PERMISSIONS.admin,
     supabaseIdentityProvider,
   );
   if (!permissionAccess.allowed) return <PermissionDeniedState />;
