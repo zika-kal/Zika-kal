@@ -159,6 +159,31 @@ describe("authentication actions", () => {
     expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
+  it("distinguishes a missing signup password from a non-empty weak password", async () => {
+    const empty = await signUp({ code: "idle" }, formData([
+      ["email", "person@example.com"],
+      ["password", ""],
+      ["confirmPassword", ""],
+    ]));
+    expect(empty).toEqual({
+      code: "password_required",
+      email: "person@example.com",
+      field: "password",
+    });
+
+    const weak = await signUp({ code: "idle" }, formData([
+      ["email", "person@example.com"],
+      ["password", "Aa1!abc"],
+      ["confirmPassword", "Aa1!abc"],
+    ]));
+    expect(weak).toEqual({
+      code: "weak_password",
+      email: "person@example.com",
+      field: "password",
+    });
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
   it("reports invalid signup email at the email field before contacting Supabase", async () => {
     const result = await signUp(
       { code: "idle" },

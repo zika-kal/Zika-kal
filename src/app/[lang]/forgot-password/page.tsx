@@ -26,7 +26,7 @@ export default async function ForgotPasswordPage({
   const t = await getTranslations("Auth");
   const errorMessage =
     query.error === "session_expired" || query.error === "temporary_failure"
-      ? t(query.error === "session_expired" ? "sessionExpired" : "genericError")
+      ? t(query.error === "session_expired" ? "sessionExpired" : "temporaryFailure")
       : null;
   return (
     <main className="mx-auto grid min-h-screen w-full min-w-0 max-w-md place-items-center px-page-gutter py-section">
