@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
@@ -95,7 +95,7 @@ export function LoginForm({
     "rate_limited" | "temporary_failure" | "session_expired";
 }) {
   const t = useTranslations("Auth");
-  const [passwordMismatch, setPasswordMismatch] = useState(false);
+  const [passwordMismatch, setPasswordMismatch] = useState(false);\n  const [password, setPassword] = useState("");\n  const [confirmPassword, setConfirmPassword] = useState("");
 
   async function registerAction(
     previousState: AuthActionState,
@@ -125,7 +125,7 @@ export function LoginForm({
   const [email, setEmail] = useState(state.email ?? "");
   const [fullName, setFullName] = useState(state.fullName ?? "");
 
-  const isRegister = mode === "register";
+  useEffect(() => {\n    if (state.code === "check_email") {\n      setPassword("");\n      setConfirmPassword("");\n    }\n  }, [state]);\n\n  const isRegister = mode === "register";
   const idPrefix = isRegister ? "register" : "login";
   const feedback = getAuthFormFeedback(state, callbackError, passwordMismatch);
   const emailError =
