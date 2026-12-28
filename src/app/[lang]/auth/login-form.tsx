@@ -154,8 +154,12 @@ export function LoginForm({
     if (state.code === "check_email") {
       setPassword("");
       setConfirmPassword("");
+      return;
     }
-  }, [state]);
+    if (mode === "login" && state.code !== "idle") {
+      setPassword("");
+    }
+  }, [mode, state]);
 
   const isRegister = mode === "register";
   const idPrefix = isRegister ? "register" : "login";
