@@ -34,12 +34,23 @@ export function RecoveryForm({
     initialState,
   );
   const [email, setEmail] = useState(state.email ?? "");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [offline, setOffline] = useState(false);
+
   useEffect(() => {
     const handleOnline = () => setOffline(false);
     window.addEventListener("online", handleOnline);
     return () => window.removeEventListener("online", handleOnline);
   }, []);
+
+  useEffect(() => {
+    if (reset && state.code === "password_updated") {
+      setPassword("");
+      setConfirmPassword("");
+    }
+  }, [reset, state.code]);
+
   const emailErrorKey =
     !reset && state.field === "email"
       ? authErrorMessageKey(state.code)
@@ -88,6 +99,7 @@ export function RecoveryForm({
             inputMode="email"
             dir="ltr"
             required
+            maxLength={320}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             aria-invalid={emailErrorKey ? true : undefined}
@@ -111,6 +123,8 @@ export function RecoveryForm({
               type="password"
               autoComplete="new-password"
               required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
               aria-invalid={passwordErrorKey ? true : undefined}
               aria-describedby={
                 passwordErrorKey ? "reset-password-error" : undefined
@@ -119,8 +133,8 @@ export function RecoveryForm({
             {passwordErrorKey ? (
               <FieldError id="reset-password-error">
                 {passwordErrorKey === "weakPassword"
-                ? t("weakPassword", { minLength: MIN_PASSWORD_LENGTH })
-                : t(passwordErrorKey)}
+                  ? t("weakPassword", { minLength: MIN_PASSWORD_LENGTH })
+                  : t(passwordErrorKey)}
               </FieldError>
             ) : null}
           </Field>
@@ -134,6 +148,8 @@ export function RecoveryForm({
               type="password"
               autoComplete="new-password"
               required
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
               aria-invalid={confirmationErrorKey ? true : undefined}
               aria-describedby={
                 confirmationErrorKey
