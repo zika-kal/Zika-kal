@@ -288,7 +288,8 @@
     "signedIn": "Authenticated session",
     "passwordEntry": "Update password",
     "signOut": "Sign out",
-    "home": "Back to ZIKA"
+    "home": "Back to ZIKA",
+    "signOutAllDevices": "Sign out all devices"
   },
   "UIStates": {
     "loading": {

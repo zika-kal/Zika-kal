@@ -69,11 +69,17 @@ function validationField(path: PropertyKey | undefined): AuthField | undefined {
 
 function validationCode(
   field: AuthField | undefined,
+  formData: FormData,
 ): AuthActionCode {
   if (field === "email") return "invalid_email";
   if (field === "full_name") return "invalid_full_name";
   if (field === "confirmPassword") return "invalid";
-  if (field === "password") return "password_required";
+  if (field === "password") {
+    return typeof formData.get("password") === "string" &&
+        String(formData.get("password")).length > 0
+      ? "weak_password"
+      : "password_required";
+  }
   return "invalid";
 }
 
@@ -138,7 +144,7 @@ export async function signIn(
   });
   if (!parsed.success) {
     const field = validationField(parsed.error.issues[0]?.path[0]);
-    return authActionState(validationCode(field), formData, field);
+    return authActionState(validationCode(field, formData), formData, field);
   }
 
   const supabase = await createSupabaseServerClient();
@@ -210,7 +216,7 @@ export async function signUp(
   });
   if (!parsed.success) {
     const field = validationField(parsed.error.issues[0]?.path[0]);
-    return authActionState(validationCode(field), formData, field);
+    return authActionState(validationCode(field, formData), formData, field);
   }
   if (parsed.data.password !== parsed.data.confirmPassword) {
     return authActionState("password_mismatch", formData, "confirmPassword");
@@ -323,7 +329,7 @@ export async function updatePassword(
   if (!parsed.success) {
     const field = validationField(parsed.error.issues[0]?.path[0]);
     return authActionState(
-      validationCode(field),
+      validationCode(field, formData),
       formData,
       field,
     );

@@ -64,8 +64,11 @@ export async function GET(
   }
   if (!data.session || !data.user) return loginRedirect("invalid_link");
 
+  const recoveryDestination = `/${locale}/reset-password`;
   const destination =
-    isSafeInternalRedirect(next) ? next : `/${locale}/dashboard`;
+    isSafeInternalRedirect(next) && next === recoveryDestination
+      ? recoveryDestination
+      : `/${locale}/workspace`;
   const redirectResponse = NextResponse.redirect(
     new URL(destination, origin),
   );

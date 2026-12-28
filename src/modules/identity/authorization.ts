@@ -15,6 +15,7 @@ export const ZIKA_ROLES = [
   "support_agent",
   "support_admin",
   "super_admin",
+  "platform_owner",
   "user_admin",
   "vendor_admin",
 ] as const;
@@ -134,11 +135,21 @@ export function belongsToTenant(
 export function isSafeInternalRedirect(
   destination: unknown,
 ): destination is string {
-  if (typeof destination !== "string" || !destination.startsWith("/")) {
+  if (
+    typeof destination !== "string" ||
+    !destination.startsWith("/") ||
+    destination.startsWith("//") ||
+    /[\\\u0000-\u0020\u007f]/u.test(destination)
+  ) {
     return false;
   }
-  if (destination.startsWith("//")) return false;
-  if (destination.includes("\\") || destination.includes("\r") ||
-      destination.includes("\n")) return false;
-  return true;
+
+  try {
+    const parsed = new URL(destination, "https://zika.invalid");
+    return parsed.origin === "https://zika.invalid" &&
+      parsed.pathname.startsWith("/") &&
+      !parsed.pathname.startsWith("//");
+  } catch {
+    return false;
+  }
 }

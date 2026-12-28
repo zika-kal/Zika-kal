@@ -206,16 +206,19 @@ export async function resolveWorkspaceSwitch(
   }
 
   const workspace = destination as WorkspaceId;
+  const route = WORKSPACE_ROUTES.find((item) => item.id === workspace);
+  if (!route || !Object.hasOwn(WORKSPACE_ENTRY_PERMISSIONS, workspace)) {
+    return { allowed: false, reason: "workspace_not_authorized" };
+  }
+
   const access = await resolveWorkspaceAccess(workspace, provider);
   if (!access.allowed) return access;
 
-  const route = WORKSPACE_ROUTES.find((item) => item.id === workspace);
-  if (!route) {
-    return {
-      allowed: false,
-      reason: "workspace_not_authorized",
-    };
-  }
+  const permissionAccess = await requireLivePermissions(
+    WORKSPACE_ENTRY_PERMISSIONS[workspace as keyof typeof WORKSPACE_ENTRY_PERMISSIONS],
+    provider,
+  );
+  if (!permissionAccess.allowed) return permissionAccess;
 
   const safeLocale = locale === "en" ? "en" : "am";
   return {

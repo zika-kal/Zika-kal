@@ -288,7 +288,8 @@
     "signedIn": "የተረጋገጠ ክፍለ-ጊዜ",
     "passwordEntry": "የይለፍ ቃል አዘምን",
     "signOut": "ውጣ",
-    "home": "ወደ ZIKA ተመለስ"
+    "home": "ወደ ZIKA ተመለስ",
+    "signOutAllDevices": "ከሁሉም መሣሪያዎች ውጣ"
   },
   "UIStates": {
     "loading": {

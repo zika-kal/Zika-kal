@@ -12,6 +12,7 @@ describe("password input validation", () => {
     expect(passwordInputSchema.safeParse("legacy password").success).toBe(false); // no required types
 
     // Should pass: contains all required character types
+    expect(passwordInputSchema.safeParse("Ab1!").success).toBe(false); // below minimum length
     expect(passwordInputSchema.safeParse("Password1!").success).toBe(true);
     expect(passwordInputSchema.safeParse("MyP@ssw0rd").success).toBe(true);
   });

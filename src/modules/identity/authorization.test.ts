@@ -283,11 +283,20 @@ describe("Phase 3 workspace authorization", () => {
     }))).toEqual([]);
   });
 
-  it("revalidates workspace switches against the server identity provider", async () => {
+  it("revalidates workspace switches against role and LIVE permission", async () => {
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: {
+        getClaims: vi.fn().mockResolvedValue({
+          data: { claims: { sub: "verified-user" } },
+          error: null,
+        }),
+      },
+      rpc: vi.fn().mockResolvedValue({ data: true, error: null }),
+    });
     const provider = {
       resolve: async () => context({
         roles: [{ role: "customer", active: true }],
-        permissions: ["profiles.read_self"],
+        permissions: [],
       }),
     };
     await expect(
@@ -323,6 +332,8 @@ describe("Phase 3 workspace authorization", () => {
     expect(isSafeInternalRedirect("https://example.com")).toBe(false);
     expect(isSafeInternalRedirect("//example.com")).toBe(false);
     expect(isSafeInternalRedirect("/dashboard\\@example.com")).toBe(false);
+    expect(isSafeInternalRedirect("/\t/evil.example")).toBe(false);
+    expect(isSafeInternalRedirect("/\n//evil.example")).toBe(false);
     expect(isSafeInternalRedirect(["/dashboard"])).toBe(false);
     expect(isSafeInternalRedirect(null)).toBe(false);
   });

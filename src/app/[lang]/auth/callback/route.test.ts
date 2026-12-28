@@ -86,7 +86,7 @@ describe("authentication callback", () => {
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
-  it("rejects an external callback destination and falls back to the localized dashboard", async () => {
+  it("rejects an external callback destination and falls back to the workspace launcher", async () => {
     const request = new NextRequest(
       "https://zika.test/en/auth/callback?code=one-time-code&next=https%3A%2F%2Fattacker.example",
     );
@@ -96,7 +96,7 @@ describe("authentication callback", () => {
     });
 
     expect(response.headers.get("location")).toBe(
-      "https://zika.test/en/dashboard",
+      "https://zika.test/en/workspace",
     );
   });
 

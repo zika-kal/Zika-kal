@@ -7,7 +7,7 @@ const special = /[!@#$%^&*(),.?":{}|<>]/;
 
 export const passwordInputSchema = z
   .string()
-  .min(1, { message: "Enter your password." })
+  .min(8, { message: "Use at least 8 characters." })
   .refine(
     (value) => lowercase.test(value) && uppercase.test(value) && digit.test(value) && special.test(value),
     {

@@ -34,6 +34,7 @@ import {
   signIn,
   signUp,
   signOut as signOutAction,
+  signOutAllDevices,
   updatePassword,
 } from "./auth";
 import {
@@ -1221,4 +1222,22 @@ describe("authentication actions", () => {
     ).resolves.toEqual({ code: "temporary_failure" });
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
+  it("uses local-only scope for the default sign-out action", async () => {
+    const signOut = vi.fn().mockResolvedValue({ error: null });
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { signOut } });
+    await expect(
+      signOutAction({ code: "idle" }, formData([["locale", "en"]])),
+    ).rejects.toThrow("redirect:/en");
+    expect(signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("uses global scope only for the explicit sign-out-all-devices action", async () => {
+    const signOut = vi.fn().mockResolvedValue({ error: null });
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { signOut } });
+    await expect(
+      signOutAllDevices({ code: "idle" }, formData([["locale", "en"]])),
+    ).rejects.toThrow("redirect:/en");
+    expect(signOut).toHaveBeenCalledWith({ scope: "global" });
+  });
+
 });
