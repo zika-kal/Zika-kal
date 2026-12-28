@@ -50,7 +50,17 @@ function authActionState(
   code: AuthActionCode,
   formData: FormData,
   field?: AuthField,
+  route = "auth/action",
+  logFailure = true,
 ): AuthActionState {
+  if (logFailure && !["idle", "check_email", "password_reset", "password_updated"].includes(code)) {
+    console.warn("zika_auth_failure", {
+      code,
+      status: null,
+      route,
+      time: new Date().toISOString(),
+    });
+  }
   const email = formData.get("email");
   const fullName = formData.get("full_name");
   return {
@@ -90,7 +100,7 @@ function loginFailureState(
 ): AuthActionState {
   logAuthFailure(error, "login", "auth/login");
   const code = mapSupabaseAuthError(error, "login");
-  return authActionState(code, formData, providerErrorField(code));
+  return authActionState(code, formData, providerErrorField(code), "auth/login", false);
 }
 
 function providerErrorField(code: AuthErrorCode): AuthField | undefined {
@@ -111,7 +121,7 @@ function mappedAuthActionState(
 ): AuthActionState {
   logAuthFailure(error, operation, `auth/${operation}`);
   const code = mapSupabaseAuthError(error, operation);
-  return authActionState(code, formData, providerErrorField(code));
+  return authActionState(code, formData, providerErrorField(code), `auth/${operation}`, false);
 }
 
 function getSafeNext(formData: FormData): string | null {
@@ -143,7 +153,7 @@ export async function resendConfirmation(
 ): Promise<AuthActionState> {
   const email = z.email().safeParse(formData.get("email"));
   if (!email.success) {
-    return authActionState("invalid_email", formData, "email");
+    return authActionState("invalid_email", formData, "email", "auth/resend-confirmation");
   }
 
   const supabase = await createSupabaseServerClient();
@@ -157,7 +167,7 @@ export async function resendConfirmation(
     if (error) {
       const code = mapSupabaseAuthError(error, "resend");
       logAuthFailure(error, "resend", "auth/resend-confirmation");
-      if (code !== "check_email") return authActionState(code, formData);
+      if (code !== "check_email") return authActionState(code, formData, undefined, "auth/resend-confirmation", false);
     }
   } catch (error) {
     const code = mapSupabaseAuthError(error, "resend");
@@ -180,8 +190,7 @@ export async function signIn(
     const issue = parsed.error.issues[0];
     const field = validationField(issue?.path[0]);
     const code = validationCode(field, issue?.code, formData.get("password"));
-    console.warn("zika_auth_failure", { code, status: null, route: "auth/login", time: new Date().toISOString() });
-    return authActionState(code, formData, field);
+    return authActionState(code, formData, field, "auth/login");
   }
 
   const supabase = await createSupabaseServerClient();
@@ -254,12 +263,10 @@ export async function signUp(
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const field = validationField(issue?.path[0]);
-    return authActionState(validationCode(field, issue?.code), formData, field);
+    return authActionState(validationCode(field, issue?.code, formData.get("password")), formData, field, "auth/signup");
   }
   if (parsed.data.password !== parsed.data.confirmPassword) {
-    console.warn("zika_auth_failure", { code: "password_mismatch", status: null, route: "auth/signup", time: new Date().toISOString() });
-    console.warn("zika_auth_failure", { code: "password_mismatch", status: null, route: "auth/password-update", time: new Date().toISOString() });
-    return authActionState("password_mismatch", formData, "confirmPassword");
+    return authActionState("password_mismatch", formData, "confirmPassword", "auth/signup");
   }
 
   const supabase = await createSupabaseServerClient();
@@ -333,8 +340,7 @@ export async function requestPasswordReset(
 ): Promise<AuthActionState> {
   const email = z.email().safeParse(formData.get("email"));
   if (!email.success) {
-    console.warn("zika_auth_failure", { code: "invalid_email", status: null, route: "auth/recovery", time: new Date().toISOString() });
-    return authActionState("invalid_email", formData, "email");
+    return authActionState("invalid_email", formData, "email", "auth/recovery");
   }
 
   const supabase = await createSupabaseServerClient();
@@ -371,15 +377,15 @@ export async function updatePassword(
     const issue = parsed.error.issues[0];
     const field = validationField(issue?.path[0]);
     const code = validationCode(field, issue?.code, formData.get("password"));
-    console.warn("zika_auth_failure", { code, status: null, route: "auth/password-update", time: new Date().toISOString() });
     return authActionState(
       code,
       formData,
       field,
+      "auth/password-update",
     );
   }
   if (parsed.data.password !== parsed.data.confirmPassword) {
-    return authActionState("password_mismatch", formData, "confirmPassword");
+    return authActionState("password_mismatch", formData, "confirmPassword", "auth/password-update");
   }
 
   const supabase = await createSupabaseServerClient();
