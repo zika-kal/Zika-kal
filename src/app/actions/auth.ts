@@ -30,12 +30,12 @@ export type AuthActionState = {
 };
 
 const loginSchema = z.object({
-  email: z.email(),
+  email: z.email().max(320),
   password: z.string().min(1),
 });
 
 const registrationSchema = z.object({
-  email: z.email(),
+  email: z.email().max(320),
   full_name: z.string().trim().max(200).optional(),
   password: passwordInputSchema,
   confirmPassword: z.string().min(1),
@@ -65,8 +65,8 @@ function authActionState(
   const fullName = formData.get("full_name");
   return {
     code,
-    ...(typeof email === "string" ? { email } : {}),
-    ...(typeof fullName === "string" ? { fullName } : {}),
+    ...(typeof email === "string" ? { email: email.slice(0, 320) } : {}),
+    ...(typeof fullName === "string" ? { fullName: fullName.slice(0, 200) } : {}),
     ...(field ? { field } : {}),
   };
 }
@@ -151,7 +151,7 @@ export async function resendConfirmation(
   _state: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const email = z.email().safeParse(formData.get("email"));
+  const email = z.email().max(320).safeParse(formData.get("email"));
   if (!email.success) {
     return authActionState("invalid_email", formData, "email", "auth/resend-confirmation");
   }
@@ -338,7 +338,7 @@ export async function requestPasswordReset(
   _state: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const email = z.email().safeParse(formData.get("email"));
+  const email = z.email().max(320).safeParse(formData.get("email"));
   if (!email.success) {
     return authActionState("invalid_email", formData, "email", "auth/recovery");
   }
