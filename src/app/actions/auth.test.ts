@@ -202,6 +202,32 @@ describe("authentication actions", () => {
     expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
+  it("bounds email and full-name values returned in action state", async () => {
+    const oversizedEmail = `${"a".repeat(321)}@example.com`;
+    const login = await signIn(
+      { code: "idle" },
+      formData([
+        ["email", oversizedEmail],
+        ["password", "x"],
+      ]),
+    );
+    expect(login.email).toHaveLength(320);
+    expect(login.field).toBe("email");
+
+    const signup = await signUp(
+      { code: "idle" },
+      formData([
+        ["email", "person@example.com"],
+        ["full_name", "N".repeat(201)],
+        ["password", "Aa1!abcd"],
+        ["confirmPassword", "Aa1!abcd"],
+      ]),
+    );
+    expect(signup.fullName).toHaveLength(200);
+    expect(signup.field).toBe("full_name");
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
   it("authenticates a deterministic synthetic account and enters its authorized workspace", async () => {
     const { signInWithPassword } = makeAuthSupabase({
       permissionResults: { "profiles.read_self": true },
