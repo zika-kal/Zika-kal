@@ -40,5 +40,6 @@ describe("authentication form feedback", () => {
     expect(getAuthFormFeedback({ code: "temporary_failure" }).formErrorKey)
       .toBe("temporaryFailure");
     expect(getAuthFormFeedback({ code: "check_email" }).formErrorKey).toBeNull();
+    expect(getAuthFormFeedback({ code: "provider_email_needs_verification" }).formErrorKey).toBeNull();
   });
 });

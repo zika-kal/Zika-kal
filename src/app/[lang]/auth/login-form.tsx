@@ -277,8 +277,12 @@ export function LoginForm({
           {t("checkEmail")}
         </p>
       ) : null}
-      {state.code === "email_not_confirmed" ||
-      state.code === "provider_email_needs_verification" ? (
+      {state.code === "provider_email_needs_verification" ? (
+        <p role="status" aria-live="polite" className="text-sm text-success">
+          {t("providerEmailNeedsVerification")}
+        </p>
+      ) : null}
+      {state.code === "email_not_confirmed" ? (
         <Button
           type="submit"
           formAction={resendAction}

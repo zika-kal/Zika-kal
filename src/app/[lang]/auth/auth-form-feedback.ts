@@ -33,7 +33,7 @@ export function getAuthFormFeedback(
     passwordErrorKey,
     confirmationErrorKey,
     formErrorKey:
-      hasFieldError || state.code === "check_email"
+      hasFieldError || state.code === "check_email" || state.code === "provider_email_needs_verification"
         ? null
         : authErrorMessageKey(
             passwordMismatch ? "password_mismatch" : errorCode ?? "idle",
