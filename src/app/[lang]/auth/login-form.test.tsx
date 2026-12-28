@@ -25,6 +25,7 @@ vi.mock("next-intl", () => ({
 vi.mock("@/app/actions/auth", () => ({
   signIn: async () => ({ code: "idle" }),
   signUp: async () => ({ code: "idle" }),
+  resendConfirmation: async () => ({ code: "idle" }),
 }));
 
 vi.mock("@/i18n/navigation", () => ({
@@ -92,6 +93,14 @@ describe("authentication form structure", () => {
     expect(markup.match(/role="alert"/g)).toHaveLength(1);
     expect(markup).toContain("invalidCredentials");
     expect(markup).not.toContain('value="synthetic-test-password"');
+  });
+
+  it("offers a resend action when the email is not confirmed", () => {
+    mocks.actionState.code = "email_not_confirmed";
+    mocks.actionState.email = "person@example.com";
+    const markup = renderToStaticMarkup(<LoginForm locale="en" mode="login" />);
+    expect(markup).toContain("resendConfirmation");
+    expect(markup).toContain("emailNotConfirmed");
   });
 
   it("renders confirmation guidance after successful registration", () => {

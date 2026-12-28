@@ -70,7 +70,7 @@ function validationField(path: PropertyKey | undefined): AuthField | undefined {
 
 function validationCode(
   field: AuthField | undefined,
-  issueCode?: string,
+  _issueCode?: string,
   fieldValue?: FormDataEntryValue | null,
 ): AuthActionCode {
   if (field === "email") return "invalid_email";
@@ -179,7 +179,9 @@ export async function signIn(
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const field = validationField(issue?.path[0]);
-    return authActionState(validationCode(field, issue?.code, formData.get("password")), formData, field);
+    const code = validationCode(field, issue?.code, formData.get("password"));
+    console.warn("zika_auth_failure", { code, status: null, route: "auth/login", time: new Date().toISOString() });
+    return authActionState(code, formData, field);
   }
 
   const supabase = await createSupabaseServerClient();
@@ -255,6 +257,8 @@ export async function signUp(
     return authActionState(validationCode(field, issue?.code), formData, field);
   }
   if (parsed.data.password !== parsed.data.confirmPassword) {
+    console.warn("zika_auth_failure", { code: "password_mismatch", status: null, route: "auth/signup", time: new Date().toISOString() });
+    console.warn("zika_auth_failure", { code: "password_mismatch", status: null, route: "auth/password-update", time: new Date().toISOString() });
     return authActionState("password_mismatch", formData, "confirmPassword");
   }
 
@@ -329,6 +333,7 @@ export async function requestPasswordReset(
 ): Promise<AuthActionState> {
   const email = z.email().safeParse(formData.get("email"));
   if (!email.success) {
+    console.warn("zika_auth_failure", { code: "invalid_email", status: null, route: "auth/recovery", time: new Date().toISOString() });
     return authActionState("invalid_email", formData, "email");
   }
 
@@ -365,8 +370,10 @@ export async function updatePassword(
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const field = validationField(issue?.path[0]);
+    const code = validationCode(field, issue?.code, formData.get("password"));
+    console.warn("zika_auth_failure", { code, status: null, route: "auth/password-update", time: new Date().toISOString() });
     return authActionState(
-      validationCode(field, issue?.code, formData.get("password")),
+      code,
       formData,
       field,
     );
