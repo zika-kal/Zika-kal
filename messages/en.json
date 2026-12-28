@@ -290,7 +290,6 @@
     "signOut": "Sign out",
     "home": "Back to ZIKA",
     "emailNotConfirmed": "Please confirm your email first. Resend the confirmation link?",
-    "userBanned": "We can't sign you in right now. Please contact support.",
     "providerEmailNeedsVerification": "We've sent you an email to verify your address. Check your inbox.",
     "captchaFailed": "Security check failed. Please try again.",
     "validationFailed": "Please check the information you entered.",
