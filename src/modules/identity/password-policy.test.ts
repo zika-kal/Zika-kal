@@ -1,18 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { passwordInputSchema } from "./password-policy";
 
-describe("password input validation", () => {
-  it("enforces lowercase, uppercase, digit, and special character requirements", () => {
-    // Should fail: missing required character types
-    expect(passwordInputSchema.safeParse("").success).toBe(false);
-    expect(passwordInputSchema.safeParse("x").success).toBe(false); // only lowercase
-    expect(passwordInputSchema.safeParse("X").success).toBe(false); // only uppercase
-    expect(passwordInputSchema.safeParse("1234").success).toBe(false); // only digits
-    expect(passwordInputSchema.safeParse("!@#$").success).toBe(false); // only special chars
-    expect(passwordInputSchema.safeParse("legacy password").success).toBe(false); // no required types
+const supportedSpecialCharacters = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
 
-    // Should pass: contains all required character types
+describe("password input validation", () => {
+  it("requires a non-empty password", () => {
+    expect(passwordInputSchema.safeParse("").success).toBe(false);
+  });
+
+  it("requires lowercase, uppercase, digit, and a supported special character", () => {
+    expect(passwordInputSchema.safeParse("lowercase1!").success).toBe(false);
+    expect(passwordInputSchema.safeParse("UPPERCASE1!").success).toBe(false);
+    expect(passwordInputSchema.safeParse("Password!!").success).toBe(false);
+    expect(passwordInputSchema.safeParse("Password123").success).toBe(false);
     expect(passwordInputSchema.safeParse("Password1!").success).toBe(true);
-    expect(passwordInputSchema.safeParse("MyP@ssw0rd").success).toBe(true);
+  });
+
+  it("accepts every special character supported by Supabase Auth", () => {
+    for (const character of [...supportedSpecialCharacters]) {
+      expect(
+        passwordInputSchema.safeParse(`Password1${character}`).success,
+      ).toBe(true);
+    }
   });
 });

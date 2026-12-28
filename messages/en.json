@@ -267,7 +267,7 @@
     "invalidEmail": "Enter a valid email address.",
     "invalidFullName": "Use a name with no more than 200 characters.",
     "passwordRequired": "Enter your password.",
-    "weakPassword": "Choose a password that meets this service's security requirements.",
+    "weakPassword": "Use at least one lowercase letter, one uppercase letter, one number, and one supported special character.",
     "invalidCredentials": "We couldn't sign you in. Check your email and password. If you just signed up, check your inbox for a verification link.",
     "rateLimited": "Too many attempts. Please try again later.",
     "temporaryFailure": "Authentication is temporarily unavailable. Please try again shortly.",

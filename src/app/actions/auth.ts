@@ -69,11 +69,14 @@ function validationField(path: PropertyKey | undefined): AuthField | undefined {
 
 function validationCode(
   field: AuthField | undefined,
+  issueCode?: string,
 ): AuthActionCode {
   if (field === "email") return "invalid_email";
   if (field === "full_name") return "invalid_full_name";
   if (field === "confirmPassword") return "invalid";
-  if (field === "password") return "password_required";
+  if (field === "password") {
+    return issueCode === "too_small" ? "password_required" : "weak_password";
+  }
   return "invalid";
 }
 
@@ -137,8 +140,9 @@ export async function signIn(
     password: formData.get("password"),
   });
   if (!parsed.success) {
-    const field = validationField(parsed.error.issues[0]?.path[0]);
-    return authActionState(validationCode(field), formData, field);
+    const issue = parsed.error.issues[0];
+    const field = validationField(issue?.path[0]);
+    return authActionState(validationCode(field, issue?.code), formData, field);
   }
 
   const supabase = await createSupabaseServerClient();
@@ -209,8 +213,9 @@ export async function signUp(
     confirmPassword: formData.get("confirmPassword"),
   });
   if (!parsed.success) {
-    const field = validationField(parsed.error.issues[0]?.path[0]);
-    return authActionState(validationCode(field), formData, field);
+    const issue = parsed.error.issues[0];
+    const field = validationField(issue?.path[0]);
+    return authActionState(validationCode(field, issue?.code), formData, field);
   }
   if (parsed.data.password !== parsed.data.confirmPassword) {
     return authActionState("password_mismatch", formData, "confirmPassword");
@@ -321,9 +326,10 @@ export async function updatePassword(
     confirmPassword: formData.get("confirmPassword"),
   });
   if (!parsed.success) {
-    const field = validationField(parsed.error.issues[0]?.path[0]);
+    const issue = parsed.error.issues[0];
+    const field = validationField(issue?.path[0]);
     return authActionState(
-      validationCode(field),
+      validationCode(field, issue?.code),
       formData,
       field,
     );
