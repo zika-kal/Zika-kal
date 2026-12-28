@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MIN_PASSWORD_LENGTH, passwordInputSchema } from "./password-policy";
 
-const supportedSpecialCharacters = "!@#$%^&*()_+-=[]{};'\\\\:\\\"|<>?,./`~";
+const supportedSpecialCharacters = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
 
 describe("password input validation", () => {
   it("requires a non-empty password and the configured minimum length", () => {

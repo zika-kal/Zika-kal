@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import {
   signIn,
   signUp,
+  resendConfirmation,
   type AuthActionState,
 } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,8 @@ function PasswordField({
   invalid,
   error,
   onInputChange,
+  value,
+  onValueChange,
 }: {
   id: string;
   name: string;
@@ -42,6 +45,8 @@ function PasswordField({
   invalid?: boolean;
   error?: string;
   onInputChange?: () => void;
+  value: string;
+  onValueChange: (value: string) => void;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -54,6 +59,11 @@ function PasswordField({
           name={name}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
+          value={value}
+          onChange={(event) => {
+            onValueChange(event.target.value);
+            onInputChange?.();
+          }}
           required
           aria-invalid={invalid || undefined}
           aria-describedby={error ? `${id}-error` : undefined}
@@ -95,7 +105,11 @@ export function LoginForm({
     "rate_limited" | "temporary_failure" | "session_expired";
 }) {
   const t = useTranslations("Auth");
-  const [passwordMismatch, setPasswordMismatch] = useState(false);\n  const [password, setPassword] = useState("");\n  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordMismatch, setPasswordMismatch] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   async function registerAction(
     previousState: AuthActionState,
@@ -118,6 +132,10 @@ export function LoginForm({
     return signUp(previousState, prepared.formData);
   }
 
+  const [resendState, resendAction, resendPending] = useActionState(
+    resendConfirmation,
+    initialState,
+  );
   const [state, action, pending] = useActionState(
     mode === "login" ? signIn : registerAction,
     initialState,
@@ -125,15 +143,32 @@ export function LoginForm({
   const [email, setEmail] = useState(state.email ?? "");
   const [fullName, setFullName] = useState(state.fullName ?? "");
 
-  useEffect(() => {\n    if (state.code === "check_email") {\n      setPassword("");\n      setConfirmPassword("");\n    }\n  }, [state]);\n\n  const isRegister = mode === "register";
+  useEffect(() => {
+    if (state.code === "check_email") {
+      setPassword("");
+      setConfirmPassword("");
+    }
+  }, [state]);
+
+  useEffect(() => {
+    if (state.code === "check_email") {
+      setPassword("");
+      setConfirmPassword("");
+    }
+  }, [state]);
+
+  const isRegister = mode === "register";
   const idPrefix = isRegister ? "register" : "login";
   const feedback = getAuthFormFeedback(state, callbackError, passwordMismatch);
   const emailError =
     feedback.emailErrorKey ? t(feedback.emailErrorKey) : undefined;
   const fullNameError =
     feedback.fullNameErrorKey ? t(feedback.fullNameErrorKey) : undefined;
-  const passwordError =
-    feedback.passwordErrorKey ? t(feedback.passwordErrorKey) : undefined;
+  const passwordError = feedback.passwordErrorKey
+    ? feedback.passwordErrorKey === "weakPassword"
+      ? t("weakPassword", { minLength: 8 })
+      : t(feedback.passwordErrorKey)
+    : undefined;
   const confirmationError =
     feedback.confirmationErrorKey
       ? t(feedback.confirmationErrorKey)
@@ -202,6 +237,8 @@ export function LoginForm({
         hidePasswordLabel={t("hidePassword")}
         invalid={Boolean(passwordError)}
         error={passwordError}
+        value={password}
+        onValueChange={setPassword}
         onInputChange={() => setPasswordMismatch(false)}
       />
       {isRegister ? (
@@ -214,6 +251,8 @@ export function LoginForm({
           hidePasswordLabel={t("hidePassword")}
           invalid={Boolean(confirmationError)}
           error={confirmationError}
+          value={confirmPassword}
+          onValueChange={setConfirmPassword}
           onInputChange={() => setPasswordMismatch(false)}
         />
       ) : null}
@@ -221,6 +260,21 @@ export function LoginForm({
         <FieldError role="alert" aria-live="assertive">
           {t(feedback.formErrorKey)}
         </FieldError>
+      ) : null}
+      {resendState.code === "check_email" ? (
+        <p role="status" aria-live="polite" className="text-sm text-success">
+          {t("checkEmail")}
+        </p>
+      ) : null}
+      {state.code === "email_not_confirmed" ? (
+        <Button
+          type="submit"
+          formAction={resendAction}
+          disabled={resendPending || pending}
+          variant="outline"
+        >
+          {t("resendConfirmation")}
+        </Button>
       ) : null}
       {state.code === "check_email" ? (
         <p
