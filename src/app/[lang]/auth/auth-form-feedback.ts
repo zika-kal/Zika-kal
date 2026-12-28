@@ -4,8 +4,8 @@ import { authErrorMessageKey } from "@/modules/identity/auth-errors";
 export function getAuthFormFeedback(
   state: AuthActionState,
   callbackError?: "auth_failed" | "backend_unavailable" | "generic_error" |
-    "invalid_link" | "invalid_session" | "provider_email_needs_verification" | "rate_limited"
-    "temporary_failure" | "session_expired",
+    "invalid_link" | "invalid_session" | "provider_email_needs_verification" |
+    "rate_limited" | "temporary_failure" | "session_expired",
   passwordMismatch = false,
 ) {
   const errorCode = state.code === "idle" ? callbackError : state.code;

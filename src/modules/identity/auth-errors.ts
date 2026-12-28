@@ -14,7 +14,6 @@ export const AUTH_ERROR_MESSAGE_KEYS = {
   password_mismatch: "passwordMismatch",
   invalid_credentials: "invalidCredentials",
   email_not_confirmed: "emailNotConfirmed",
-  user_banned: "userBanned",
   provider_email_needs_verification: "providerEmailNeedsVerification",
   rate_limited: "rateLimited",
   captcha_failed: "captchaFailed",
@@ -134,13 +133,12 @@ export function mapSupabaseAuthError(
   }
 
   if (operation === "login") {
-    if (["invalid_credentials", "user_not_found"].includes(code)) {
+    if (["invalid_credentials", "invalid_login_credentials", "user_not_found", "user_banned"].includes(code)) {
+      // GoTrue checks IsBanned before password verification; keep this response
+      // indistinguishable from invalid credentials to prevent account enumeration.
       return "invalid_credentials";
     }
     if (code === "email_not_confirmed") return "email_not_confirmed";
-    // Supabase emits user_banned only after validating the submitted credentials.
-
-    if (code === "user_banned") return "user_banned";
   }
 
   if (operation === "recovery") {
