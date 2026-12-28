@@ -104,6 +104,10 @@ describe("Supabase authentication error mapping", () => {
     warning.mockRestore();
   });
 
+  it("maps explicit offline status to the offline message", () => {
+    expect(mapSupabaseAuthError(apiError("offline"), "login")).toBe("offline");
+  });
+
   it("uses a generic safe message for unknown codes and network failures", () => {
     expect(mapSupabaseAuthError(apiError("unexpected_failure"), "login")).toBe("generic_error");
     expect(mapSupabaseAuthError(apiError("conflict"), "signup")).toBe("generic_error");
