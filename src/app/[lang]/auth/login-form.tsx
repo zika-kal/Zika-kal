@@ -206,6 +206,7 @@ export function LoginForm({
           inputMode="email"
           dir="ltr"
           required
+          maxLength={320}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           aria-invalid={emailError ? true : undefined}
