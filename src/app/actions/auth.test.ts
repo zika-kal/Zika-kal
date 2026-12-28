@@ -460,6 +460,42 @@ describe("authentication actions", () => {
     });
   });
 
+  it("reports an empty signup password as required", async () => {
+    const result = await signUp(
+      { code: "idle" },
+      formData([
+        ["email", "user@example.com"],
+        ["password", ""],
+        ["confirmPassword", ""],
+      ]),
+    );
+
+    expect(result).toEqual({
+      code: "password_required",
+      email: "user@example.com",
+      field: "password",
+    });
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
+  it("reports a non-empty password that fails complexity as weak, not missing", async () => {
+    const result = await signUp(
+      { code: "idle" },
+      formData([
+        ["email", "user@example.com"],
+        ["password", "Password123"],
+        ["confirmPassword", "Password123"],
+      ]),
+    );
+
+    expect(result).toEqual({
+      code: "weak_password",
+      email: "user@example.com",
+      field: "password",
+    });
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
   it("ignores client-supplied role data during registration", async () => {
     const signUpWithPassword = vi.fn().mockResolvedValue({
       data: { user: null, session: null },
