@@ -302,7 +302,8 @@
     "mfaChallengeExpired": "ኮዱ ጊዜው አልፎበታል። አዲስ ኮድ ይጠይቁ።",
     "mfaVerificationRejected": "ማረጋገጫው ተከልክሏል። ድጋፍን ያነጋግሩ።",
     "genericError": "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
-    "offline": "ከበይነመረብ ጋር አልተገናኙም። ግንኙነትዎን ያረጋግጡ።"
+    "offline": "ከበይነመረብ ጋር አልተገናኙም። ግንኙነትዎን ያረጋግጡ።",
+    "resendConfirmation": "የማረጋገጫ ኢሜይል እንደገና ላክ"
   },
   "UIStates": {
     "loading": {

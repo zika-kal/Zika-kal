@@ -71,12 +71,15 @@ function validationField(path: PropertyKey | undefined): AuthField | undefined {
 function validationCode(
   field: AuthField | undefined,
   issueCode?: string,
+  fieldValue?: FormDataEntryValue | null,
 ): AuthActionCode {
   if (field === "email") return "invalid_email";
   if (field === "full_name") return "invalid_full_name";
   if (field === "confirmPassword") return "invalid";
   if (field === "password") {
-    return issueCode === "too_small" ? "password_required" : "weak_password";
+    return typeof fieldValue === "string" && fieldValue.length > 0
+      ? "weak_password"
+      : "password_required";
   }
   return "invalid";
 }
@@ -153,13 +156,13 @@ export async function resendConfirmation(
     });
     if (error) {
       const code = mapSupabaseAuthError(error, "resend");
-      if (code === "rate_limited") return authActionState(code, formData);
       logAuthFailure(error, "resend", "auth/resend-confirmation");
+      if (code !== "check_email") return authActionState(code, formData);
     }
   } catch (error) {
     const code = mapSupabaseAuthError(error, "resend");
-    if (code === "rate_limited") return authActionState(code, formData);
     logAuthFailure(error, "resend", "auth/resend-confirmation");
+    if (code !== "check_email") return authActionState(code, formData);
   }
 
   return authActionState("check_email", formData);
@@ -176,7 +179,7 @@ export async function signIn(
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const field = validationField(issue?.path[0]);
-    return authActionState(validationCode(field, issue?.code), formData, field);
+    return authActionState(validationCode(field, issue?.code, formData.get("password")), formData, field);
   }
 
   const supabase = await createSupabaseServerClient();
@@ -363,7 +366,7 @@ export async function updatePassword(
     const issue = parsed.error.issues[0];
     const field = validationField(issue?.path[0]);
     return authActionState(
-      validationCode(field, issue?.code),
+      validationCode(field, issue?.code, formData.get("password")),
       formData,
       field,
     );
