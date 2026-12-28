@@ -280,7 +280,7 @@
     "passwordUpdateRequired": "Your password needs an update to meet current security requirements. Update it before continuing.",
     "workspaceUnavailable": "You are signed in, but no workspace is currently available for your account.",
     "authFailed": "Authentication could not be completed.",
-    "checkEmail": "If registration can proceed, check your email for a confirmation link.",
+    "checkEmail": "If you already have an account with this email, sign in or reset your password. Otherwise, check your inbox and spam folder for a confirmation link. For your security, we do not reveal whether an email address is already registered.",
     "backendUnavailable": "Authentication is temporarily unavailable.",
     "passwordReset": "If an account exists, check your email for a password reset link.",
     "passwordUpdated": "Your password was updated successfully.",
