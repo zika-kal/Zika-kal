@@ -401,7 +401,7 @@ describe("authentication actions", () => {
     });
   });
 
-  it("uses the generic login outcome for an unconfirmed email", async () => {
+  it("shows the email confirmation outcome for an unconfirmed email", async () => {
     makeAuthSupabase({
       signInError: providerError("email_not_confirmed"),
     });
@@ -415,7 +415,7 @@ describe("authentication actions", () => {
         ]),
       ),
     ).resolves.toEqual({
-      code: "invalid_credentials",
+      code: "email_not_confirmed",
       email: SYNTHETIC_USER.email,
     });
   });
