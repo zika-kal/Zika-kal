@@ -8,13 +8,18 @@ const mocks = vi.hoisted(() => ({
     email: undefined as string | undefined,
     field: undefined as string | undefined,
   },
+  resendState: { code: "idle" as string },
+  useActionStateCalls: 0,
 }));
 
 vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react")>();
   return {
     ...actual,
-    useActionState: () => [mocks.actionState, vi.fn(), false],
+    useActionState: () => {
+    const isResend = mocks.useActionStateCalls++ % 2 === 0;
+    return [isResend ? mocks.resendState : mocks.actionState, vi.fn(), false];
+  },
   };
 });
 
@@ -43,6 +48,8 @@ describe("authentication form structure", () => {
     mocks.actionState.code = "idle";
     mocks.actionState.email = undefined;
     mocks.actionState.field = undefined;
+    mocks.resendState.code = "idle";
+    mocks.useActionStateCalls = 0;
   });
 
   it("renders a labeled login form with localized recovery and registration links", () => {
