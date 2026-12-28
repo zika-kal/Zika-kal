@@ -21,7 +21,7 @@ describe("Supabase authentication error mapping", () => {
   it("keeps confirmed-email states distinct but hides banned-account status before password verification", () => {
     expect(mapSupabaseAuthError(apiError("email_not_confirmed"), "login"))
       .toBe("email_not_confirmed");
-    expect(mapSupabaseAuthError(apiError("provider_email_needs_verification"), "login"))
+    expect(mapSupabaseAuthError(apiError("provider_email_needs_verification"), "callback"))
       .toBe("provider_email_needs_verification");
     expect(mapSupabaseAuthError(apiError("user_banned"), "login"))
       .toBe("invalid_credentials");
