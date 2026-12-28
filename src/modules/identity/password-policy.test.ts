@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { passwordInputSchema } from "./password-policy";
+import { MIN_PASSWORD_LENGTH, passwordInputSchema } from "./password-policy";
 
-const supportedSpecialCharacters = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
+const supportedSpecialCharacters = "!@#$%^&*()_+-=[]{};'\\\\:\\\"|<>?,./`~";
 
 describe("password input validation", () => {
-  it("requires a non-empty password", () => {
+  it("requires a non-empty password and the configured minimum length", () => {
     expect(passwordInputSchema.safeParse("").success).toBe(false);
+    expect(MIN_PASSWORD_LENGTH).toBe(8);
+    expect(passwordInputSchema.safeParse("Aa1!abc").success).toBe(false);
+    expect(passwordInputSchema.safeParse("Aa1!abcd").success).toBe(true);
   });
 
   it("requires lowercase, uppercase, digit, and a supported special character", () => {
@@ -18,9 +21,7 @@ describe("password input validation", () => {
 
   it("accepts every special character supported by Supabase Auth", () => {
     for (const character of [...supportedSpecialCharacters]) {
-      expect(
-        passwordInputSchema.safeParse(`Password1${character}`).success,
-      ).toBe(true);
+      expect(passwordInputSchema.safeParse(`Password1${character}`).success).toBe(true);
     }
   });
 });
