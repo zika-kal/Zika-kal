@@ -137,6 +137,8 @@ export function mapSupabaseAuthError(
       return "invalid_credentials";
     }
     if (code === "email_not_confirmed") return "email_not_confirmed";
+    // Supabase emits user_banned only after validating the submitted credentials.
+
     if (code === "provider_email_needs_verification") {
       return "provider_email_needs_verification";
     }

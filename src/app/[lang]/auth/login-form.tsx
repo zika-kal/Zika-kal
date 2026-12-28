@@ -110,6 +110,7 @@ export function LoginForm({
   const [passwordMismatch, setPasswordMismatch] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [offline, setOffline] = useState(false);
 
   async function registerAction(
     previousState: AuthActionState,
@@ -142,6 +143,12 @@ export function LoginForm({
   );
   const [email, setEmail] = useState(state.email ?? "");
   const [fullName, setFullName] = useState(state.fullName ?? "");
+
+  useEffect(() => {
+    const handleOnline = () => setOffline(false);
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, []);
 
   useEffect(() => {
     if (state.code === "check_email") {
@@ -177,7 +184,10 @@ export function LoginForm({
       noValidate
       aria-busy={pending || undefined}
       onSubmit={(event) => {
-        if (pending) event.preventDefault();
+        if (pending || (typeof navigator !== "undefined" && !navigator.onLine)) {
+          event.preventDefault();
+          if (typeof navigator !== "undefined" && !navigator.onLine) setOffline(true);
+        }
       }}
     >
       <input type="hidden" name="locale" value={locale} />
@@ -252,9 +262,9 @@ export function LoginForm({
           onInputChange={() => setPasswordMismatch(false)}
         />
       ) : null}
-      {feedback.formErrorKey ? (
+      {offline || feedback.formErrorKey ? (
         <FieldError role="alert" aria-live="assertive">
-          {t(feedback.formErrorKey)}
+          {t(offline ? "offline" : feedback.formErrorKey!)}
         </FieldError>
       ) : null}
       {resendErrorKey ? (

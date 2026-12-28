@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
@@ -34,6 +34,12 @@ export function RecoveryForm({
     initialState,
   );
   const [email, setEmail] = useState(state.email ?? "");
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const handleOnline = () => setOffline(false);
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, []);
   const emailErrorKey =
     !reset && state.field === "email"
       ? authErrorMessageKey(state.code)
@@ -64,7 +70,10 @@ export function RecoveryForm({
       noValidate
       aria-busy={pending || undefined}
       onSubmit={(event) => {
-        if (pending) event.preventDefault();
+        if (pending || (typeof navigator !== "undefined" && !navigator.onLine)) {
+          event.preventDefault();
+          if (typeof navigator !== "undefined" && !navigator.onLine) setOffline(true);
+        }
       }}
     >
       <input type="hidden" name="locale" value={locale} />
@@ -140,9 +149,9 @@ export function RecoveryForm({
           </Field>
         </>
       )}
-      {errorKey ? (
+      {offline || errorKey ? (
         <FieldError role="alert" aria-live="assertive">
-          {t(errorKey)}
+          {t(offline ? "offline" : errorKey!)}
         </FieldError>
       ) : null}
       {state.code === "password_reset" ? (
