@@ -125,6 +125,7 @@ export function mapSupabaseAuthError(
 
   if (operation === "signup" || operation === "resend") {
     if (["user_already_exists", "email_exists"].includes(code)) return "check_email";
+    if (operation === "resend" && code === "user_not_found") return "check_email";
     if (["signup_disabled", "email_provider_disabled"].includes(code)) {
       return "signup_unavailable";
     }

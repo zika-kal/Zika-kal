@@ -20,6 +20,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { getAuthFormFeedback } from "./auth-form-feedback";
 import { prepareRegistrationFormData } from "./registration-form-data";
+import { MIN_PASSWORD_LENGTH } from "@/modules/identity/password-policy";
+import { authErrorMessageKey } from "@/modules/identity/auth-errors";
 
 const initialState: AuthActionState = { code: "idle" };
 
@@ -100,8 +102,9 @@ export function LoginForm({
   locale: Locale;
   mode: "login" | "register";
   next?: string;
-  callbackError?: "auth_failed" | "backend_unavailable" | "invalid_link" |
-    "rate_limited" | "temporary_failure" | "session_expired";
+  callbackError?: "auth_failed" | "backend_unavailable" | "generic_error" |
+    "invalid_link" | "invalid_session" | "rate_limited" |
+    "temporary_failure" | "session_expired";
 }) {
   const t = useTranslations("Auth");
   const [passwordMismatch, setPasswordMismatch] = useState(false);
@@ -156,9 +159,12 @@ export function LoginForm({
     feedback.fullNameErrorKey ? t(feedback.fullNameErrorKey) : undefined;
   const passwordError = feedback.passwordErrorKey
     ? feedback.passwordErrorKey === "weakPassword"
-      ? t("weakPassword", { minLength: 8 })
+      ? t("weakPassword", { minLength: MIN_PASSWORD_LENGTH })
       : t(feedback.passwordErrorKey)
     : undefined;
+  const resendErrorKey = resendState.code !== "idle" && resendState.code !== "check_email"
+    ? authErrorMessageKey(resendState.code)
+    : null;
   const confirmationError =
     feedback.confirmationErrorKey
       ? t(feedback.confirmationErrorKey)
@@ -251,12 +257,18 @@ export function LoginForm({
           {t(feedback.formErrorKey)}
         </FieldError>
       ) : null}
+      {resendErrorKey ? (
+        <FieldError role="alert" aria-live="assertive">
+          {t(resendErrorKey)}
+        </FieldError>
+      ) : null}
       {resendState.code === "check_email" ? (
         <p role="status" aria-live="polite" className="text-sm text-success">
           {t("checkEmail")}
         </p>
       ) : null}
-      {state.code === "email_not_confirmed" || state.code === "provider_email_needs_verification" ? (
+      {state.code === "email_not_confirmed" ||
+      state.code === "provider_email_needs_verification" ? (
         <Button
           type="submit"
           formAction={resendAction}

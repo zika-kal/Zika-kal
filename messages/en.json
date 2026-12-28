@@ -302,8 +302,7 @@
     "mfaChallengeExpired": "The code has expired. Request a new one.",
     "mfaVerificationRejected": "Verification was rejected. Contact support.",
     "genericError": "Something went wrong. Please try again.",
-    "offline": "You're offline. Check your connection.",
-    "resendConfirmation": "Resend confirmation email"
+    "offline": "You're offline. Check your connection."
   },
   "UIStates": {
     "loading": {

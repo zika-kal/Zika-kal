@@ -31,6 +31,7 @@ vi.mock("@/modules/identity/identity.server", () => ({
 
 import {
   requestPasswordReset,
+  resendConfirmation,
   signIn,
   signUp,
   signOut as signOutAction,
@@ -115,6 +116,31 @@ describe("authentication actions", () => {
     mocks.createSupabaseServerClient.mockResolvedValue(supabase);
     return { signInWithPassword, rpc };
   }
+
+  it("resends signup confirmation without exposing whether an email is registered", async () => {
+    const resend = vi.fn().mockResolvedValue({ error: null });
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { resend } });
+    await expect(resendConfirmation({ code: "idle" }, formData([
+      ["email", "person@example.com"], ["locale", "en"],
+    ]))).resolves.toEqual({ code: "check_email", email: "person@example.com" });
+    expect(resend).toHaveBeenCalledWith({ type: "signup", email: "person@example.com" });
+  });
+
+  it("returns a neutral confirmation when Supabase reports no matching signup account", async () => {
+    const resend = vi.fn().mockResolvedValue({ error: providerError("user_not_found") });
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { resend } });
+    await expect(resendConfirmation({ code: "idle" }, formData([
+      ["email", "unknown@example.com"],
+    ]))).resolves.toEqual({ code: "check_email", email: "unknown@example.com" });
+  });
+
+  it("preserves the resend rate-limit message", async () => {
+    const resend = vi.fn().mockResolvedValue({ error: providerError("over_email_send_rate_limit", 429) });
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { resend } });
+    await expect(resendConfirmation({ code: "idle" }, formData([
+      ["email", "person@example.com"],
+    ]))).resolves.toEqual({ code: "rate_limited", email: "person@example.com" });
+  });
 
   it("rejects malformed login credentials before contacting Supabase", async () => {
     const result = await signIn(
