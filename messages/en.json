@@ -270,6 +270,7 @@
     "weakPassword": "Your password doesn't meet the requirements. Use at least {minLength} characters with a lowercase letter, an uppercase letter, a number and a special character.",
     "invalidCredentials": "Incorrect email or password.",
     "rateLimited": "Too many attempts. Please try again in a few minutes.",
+    "emailRateLimited": "Too many emails were sent to this address. Please wait a few minutes.",
     "temporaryFailure": "Authentication is temporarily unavailable. Please try again shortly.",
     "accountUnavailable": "This account cannot sign in right now. Contact support if you think this is a mistake.",
     "signupUnavailable": "Account registration is temporarily unavailable. Please try again later.",
