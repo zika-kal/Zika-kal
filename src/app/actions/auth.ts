@@ -15,6 +15,7 @@ import { isLocale } from "@/i18n/locales";
 import { passwordInputSchema } from "@/modules/identity/password-policy";
 import {
   mapSupabaseAuthError,
+  logAuthFailure,
   type AuthActionCode,
   type AuthErrorCode,
   type AuthField,
@@ -84,6 +85,7 @@ function loginFailureState(
   error: unknown,
   formData: FormData,
 ): AuthActionState {
+  logAuthFailure(error, "login", "auth/login");
   const code = mapSupabaseAuthError(error, "login");
   return authActionState(code, formData, providerErrorField(code));
 }
@@ -104,6 +106,7 @@ function mappedAuthActionState(
   operation: AuthOperation,
   formData: FormData,
 ): AuthActionState {
+  logAuthFailure(error, operation, `auth/${operation}`);
   const code = mapSupabaseAuthError(error, operation);
   return authActionState(code, formData, providerErrorField(code));
 }
@@ -129,6 +132,37 @@ async function resolveWorkspaceEntry(
   } catch {
     return { status: "unavailable" } as const;
   }
+}
+
+export async function resendConfirmation(
+  _state: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const email = z.email().safeParse(formData.get("email"));
+  if (!email.success) {
+    return authActionState("invalid_email", formData, "email");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return authActionState("backend_unavailable", formData);
+
+  try {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.data,
+    });
+    if (error) {
+      const code = mapSupabaseAuthError(error, "resend");
+      if (code === "rate_limited") return authActionState(code, formData);
+      logAuthFailure(error, "resend", "auth/resend-confirmation");
+    }
+  } catch (error) {
+    const code = mapSupabaseAuthError(error, "resend");
+    if (code === "rate_limited") return authActionState(code, formData);
+    logAuthFailure(error, "resend", "auth/resend-confirmation");
+  }
+
+  return authActionState("check_email", formData);
 }
 
 export async function signIn(
