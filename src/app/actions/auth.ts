@@ -172,7 +172,7 @@ export async function resendConfirmation(
   } catch (error) {
     const code = mapSupabaseAuthError(error, "resend");
     logAuthFailure(error, "resend", "auth/resend-confirmation");
-    if (code !== "check_email") return authActionState(code, formData);
+    if (code !== "check_email") return authActionState(code, formData, undefined, "auth/resend-confirmation", false);
   }
 
   return authActionState("check_email", formData);

@@ -42,6 +42,7 @@ describe("Supabase authentication error mapping", () => {
     for (const code of ["user_already_exists", "email_exists"]) {
       expect(mapSupabaseAuthError(apiError(code), "signup")).toBe("check_email");
     }
+    expect(mapSupabaseAuthError(apiError("user_not_found"), "resend")).toBe("check_email");
     for (const code of ["signup_disabled", "email_provider_disabled"]) {
       expect(mapSupabaseAuthError(apiError(code), "signup")).toBe("signup_unavailable");
     }
