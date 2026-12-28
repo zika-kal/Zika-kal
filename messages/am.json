@@ -290,7 +290,6 @@
     "signOut": "ውጣ",
     "home": "ወደ ZIKA ተመለስ",
     "emailNotConfirmed": "ኢሜይልዎን ማረጋገጥ ያስፈልጋል። የማረጋገጫ አገናኝ እንደገና ይላክ?",
-    "userBanned": "በዚህ ጊዜ መግባት አልተቻለም። እባክዎ ድጋፍን ያነጋግሩ።",
     "providerEmailNeedsVerification": "ኢሜይልዎን ለማረጋገጥ መልዕክት ልከናል። ሳጥንዎን ይመልከቱ።",
     "captchaFailed": "የደህንነት ማረጋገጫው አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
     "validationFailed": "እባክዎ የገቡትን መረጃ ያረጋግጡ።",

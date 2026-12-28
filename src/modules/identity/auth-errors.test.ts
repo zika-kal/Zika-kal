@@ -18,12 +18,15 @@ describe("Supabase authentication error mapping", () => {
     }
   });
 
-  it("keeps unconfirmed, provider-verification, and banned-account states distinct", () => {
+  it("keeps confirmed-email states distinct but hides banned-account status before password verification", () => {
     expect(mapSupabaseAuthError(apiError("email_not_confirmed"), "login"))
       .toBe("email_not_confirmed");
     expect(mapSupabaseAuthError(apiError("provider_email_needs_verification"), "login"))
       .toBe("provider_email_needs_verification");
-    expect(mapSupabaseAuthError(apiError("user_banned"), "login")).toBe("user_banned");
+    expect(mapSupabaseAuthError(apiError("user_banned"), "login"))
+      .toBe("invalid_credentials");
+    expect(mapSupabaseAuthError(apiError("invalid_login_credentials"), "login"))
+      .toBe("invalid_credentials");
   });
 
   it("maps rate limits, captcha, validation, and assurance requirements", () => {
