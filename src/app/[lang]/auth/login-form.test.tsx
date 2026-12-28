@@ -110,6 +110,15 @@ describe("authentication form structure", () => {
     expect(markup).toContain("emailNotConfirmed");
   });
 
+  it("announces provider email verification as a status, not an error", () => {
+    mocks.actionState.code = "provider_email_needs_verification";
+    const markup = renderToStaticMarkup(<LoginForm locale="en" mode="login" />);
+    expect(markup).toContain("providerEmailNeedsVerification");
+    expect(markup).toContain('role="status"');
+    expect(markup).not.toContain('role="alert"');
+    expect(markup).not.toContain("resendConfirmation");
+  });
+
   it("renders confirmation guidance after successful registration", () => {
     mocks.actionState.code = "check_email";
     mocks.actionState.email = "person@example.com";
