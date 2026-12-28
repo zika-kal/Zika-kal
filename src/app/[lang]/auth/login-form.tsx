@@ -103,7 +103,7 @@ export function LoginForm({
   mode: "login" | "register";
   next?: string;
   callbackError?: "auth_failed" | "backend_unavailable" | "generic_error" |
-    "invalid_link" | "invalid_session" | "rate_limited" |
+    "invalid_link" | "invalid_session" | "provider_email_needs_verification" | "rate_limited"
     "temporary_failure" | "session_expired";
 }) {
   const t = useTranslations("Auth");
@@ -277,7 +277,8 @@ export function LoginForm({
           {t("checkEmail")}
         </p>
       ) : null}
-      {state.code === "provider_email_needs_verification" ? (
+      {state.code === "provider_email_needs_verification" ||
+      callbackError === "provider_email_needs_verification" ? (
         <p role="status" aria-live="polite" className="text-sm text-success">
           {t("providerEmailNeedsVerification")}
         </p>

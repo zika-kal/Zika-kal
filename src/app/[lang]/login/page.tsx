@@ -31,6 +31,7 @@ export default async function LoginPage({
       query.error === "generic_error" ||
       query.error === "invalid_link" ||
       query.error === "invalid_session" ||
+      query.error === "provider_email_needs_verification" ||
       query.error === "rate_limited" ||
       query.error === "temporary_failure" ||
       query.error === "session_expired"

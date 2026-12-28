@@ -101,6 +101,7 @@ export function mapSupabaseAuthError(
 
   if (code === "offline") return "offline";
   if (code === "captcha_failed") return "captcha_failed";
+  if (code === "provider_email_needs_verification") return "provider_email_needs_verification";
   if (code === "validation_failed") return "validation_failed";
   if (code === "insufficient_aal") return "insufficient_aal";
   if (code === "mfa_verification_failed") return "mfa_verification_failed";
@@ -139,9 +140,6 @@ export function mapSupabaseAuthError(
     if (code === "email_not_confirmed") return "email_not_confirmed";
     // Supabase emits user_banned only after validating the submitted credentials.
 
-    if (code === "provider_email_needs_verification") {
-      return "provider_email_needs_verification";
-    }
     if (code === "user_banned") return "user_banned";
   }
 
