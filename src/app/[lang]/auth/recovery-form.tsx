@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/form";
 import type { Locale } from "@/i18n/locales";
 import { authErrorMessageKey } from "@/modules/identity/auth-errors";
+import { MIN_PASSWORD_LENGTH } from "@/modules/identity/password-policy";
 
 const initialState: AuthActionState = { code: "idle" };
 
@@ -108,7 +109,9 @@ export function RecoveryForm({
             />
             {passwordErrorKey ? (
               <FieldError id="reset-password-error">
-                {t(passwordErrorKey)}
+                {passwordErrorKey === "weakPassword"
+                ? t("weakPassword", { minLength: MIN_PASSWORD_LENGTH })
+                : t(passwordErrorKey)}
               </FieldError>
             ) : null}
           </Field>

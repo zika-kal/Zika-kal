@@ -4,8 +4,8 @@ import {
   AuthSessionMissingError,
   AuthWeakPasswordError,
 } from "@supabase/supabase-js";
-import { describe, expect, it } from "vitest";
-import { mapSupabaseAuthError } from "./auth-errors";
+import { describe, expect, it, vi } from "vitest";
+import { logAuthFailure, mapSupabaseAuthError } from "./auth-errors";
 
 function apiError(code: string, status = 400) {
   return new AuthApiError("private provider detail", status, code);
@@ -87,6 +87,20 @@ describe("Supabase authentication error mapping", () => {
       .toBe("mfa_challenge_expired");
     expect(mapSupabaseAuthError(apiError("mfa_verification_rejected"), "login"))
       .toBe("mfa_verification_rejected");
+  });
+
+  it("logs only sanitized diagnostic fields", () => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    logAuthFailure(apiError("email_address_not_authorized", 400), "signup", "auth/signup");
+    const payload = warning.mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(payload).toMatchObject({
+      code: "email_address_not_authorized",
+      status: 400,
+      route: "auth/signup",
+    });
+    expect(payload).toHaveProperty("time");
+    expect(JSON.stringify(payload)).not.toContain("private provider detail");
+    warning.mockRestore();
   });
 
   it("uses a generic safe message for unknown codes and network failures", () => {
