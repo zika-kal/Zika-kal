@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
@@ -32,6 +32,8 @@ function PasswordField({
   invalid,
   error,
   onInputChange,
+  value,
+  onValueChange,
 }: {
   id: string;
   name: string;
@@ -42,6 +44,8 @@ function PasswordField({
   invalid?: boolean;
   error?: string;
   onInputChange?: () => void;
+  value: string;
+  onValueChange: (value: string) => void;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -55,6 +59,11 @@ function PasswordField({
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
           required
+          value={value}
+          onChange={(event) => {
+            onValueChange(event.target.value);
+            onInputChange?.();
+          }}
           aria-invalid={invalid || undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           className="pe-12"
@@ -96,6 +105,8 @@ export function LoginForm({
 }) {
   const t = useTranslations("Auth");
   const [passwordMismatch, setPasswordMismatch] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   async function registerAction(
     previousState: AuthActionState,
@@ -124,6 +135,11 @@ export function LoginForm({
   );
   const [email, setEmail] = useState(state.email ?? "");
   const [fullName, setFullName] = useState(state.fullName ?? "");
+
+  useEffect(() => {
+    setPassword("");
+    setConfirmPassword("");
+  }, [state]);
 
   const isRegister = mode === "register";
   const idPrefix = isRegister ? "register" : "login";
@@ -194,6 +210,8 @@ export function LoginForm({
         </Field>
       ) : null}
       <PasswordField
+        value={password}
+        onValueChange={setPassword}
         id={`${idPrefix}-password`}
         name="password"
         label={t("password")}
@@ -206,6 +224,8 @@ export function LoginForm({
       />
       {isRegister ? (
         <PasswordField
+          value={confirmPassword}
+          onValueChange={setConfirmPassword}
           id="register-confirm-password"
           name="confirmPassword"
           label={t("confirmPassword")}

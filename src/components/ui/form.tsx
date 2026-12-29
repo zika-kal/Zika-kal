@@ -60,6 +60,7 @@ export function FieldError({
   return (
     <p
       role="alert"
+      aria-live="polite"
       className={cn("text-sm text-destructive", className)}
       {...props}
     >

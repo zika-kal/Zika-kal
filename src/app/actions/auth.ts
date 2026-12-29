@@ -12,7 +12,10 @@ import {
   supabaseIdentityProvider,
 } from "@/modules/identity/identity.server";
 import { isLocale } from "@/i18n/locales";
-import { passwordInputSchema } from "@/modules/identity/password-policy";
+import {
+  passwordInputSchema,
+  validatePassword,
+} from "@/modules/identity/password-policy";
 import {
   mapSupabaseAuthError,
   type AuthActionCode,
@@ -69,11 +72,16 @@ function validationField(path: PropertyKey | undefined): AuthField | undefined {
 
 function validationCode(
   field: AuthField | undefined,
+  password?: FormDataEntryValue | null,
 ): AuthActionCode {
   if (field === "email") return "invalid_email";
   if (field === "full_name") return "invalid_full_name";
   if (field === "confirmPassword") return "invalid";
-  if (field === "password") return "password_required";
+  if (field === "password") {
+    return typeof password === "string" && password.length > 0
+      ? "weak_password"
+      : "password_required";
+  }
   return "invalid";
 }
 
@@ -138,7 +146,11 @@ export async function signIn(
   });
   if (!parsed.success) {
     const field = validationField(parsed.error.issues[0]?.path[0]);
-    return authActionState(validationCode(field), formData, field);
+    return authActionState(
+      validationCode(field, formData.get("password")),
+      formData,
+      field,
+    );
   }
 
   const supabase = await createSupabaseServerClient();
@@ -210,10 +222,20 @@ export async function signUp(
   });
   if (!parsed.success) {
     const field = validationField(parsed.error.issues[0]?.path[0]);
-    return authActionState(validationCode(field), formData, field);
+    return authActionState(
+      validationCode(field, formData.get("password")),
+      formData,
+      field,
+    );
   }
   if (parsed.data.password !== parsed.data.confirmPassword) {
     return authActionState("password_mismatch", formData, "confirmPassword");
+  }
+  if (!validatePassword(parsed.data.password, {
+    email: parsed.data.email,
+    username: parsed.data.full_name,
+  }).valid) {
+    return authActionState("weak_password", formData, "password");
   }
 
   const supabase = await createSupabaseServerClient();
@@ -323,7 +345,7 @@ export async function updatePassword(
   if (!parsed.success) {
     const field = validationField(parsed.error.issues[0]?.path[0]);
     return authActionState(
-      validationCode(field),
+      validationCode(field, formData.get("password")),
       formData,
       field,
     );
