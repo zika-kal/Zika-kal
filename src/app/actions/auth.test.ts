@@ -1167,6 +1167,34 @@ describe("authentication actions", () => {
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
+  it("rejects a new password containing the authenticated email identifier", async () => {
+    const updateUser = vi.fn();
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: {
+        getClaims: vi.fn().mockResolvedValue({
+          data: { claims: { sub: "authenticated-user", email: "username@example.com" } },
+          error: null,
+        }),
+        updateUser,
+      },
+    });
+    mocks.resolveIdentity.mockResolvedValue({
+      ...SYNTHETIC_CUSTOMER_CONTEXT,
+      userId: "authenticated-user",
+    });
+    await expect(
+      updatePassword(
+        { code: "idle" },
+        formData([
+          ["password", "UserName!2026"],
+          ["confirmPassword", "UserName!2026"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({ code: "weak_password", field: "password" });
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
   it("reports identity backend failures during password update without claiming expiration", async () => {
     const updateUser = vi.fn();
     mocks.createSupabaseServerClient.mockResolvedValue({
