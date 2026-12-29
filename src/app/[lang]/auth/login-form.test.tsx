@@ -8,13 +8,18 @@ const mocks = vi.hoisted(() => ({
     email: undefined as string | undefined,
     field: undefined as string | undefined,
   },
+  resendState: { code: "idle" as string },
+  useActionStateCalls: 0,
 }));
 
 vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react")>();
   return {
     ...actual,
-    useActionState: () => [mocks.actionState, vi.fn(), false],
+    useActionState: () => {
+    const isResend = mocks.useActionStateCalls++ % 2 === 0;
+    return [isResend ? mocks.resendState : mocks.actionState, vi.fn(), false];
+  },
   };
 });
 
@@ -25,6 +30,7 @@ vi.mock("next-intl", () => ({
 vi.mock("@/app/actions/auth", () => ({
   signIn: async () => ({ code: "idle" }),
   signUp: async () => ({ code: "idle" }),
+  resendConfirmation: async () => ({ code: "idle" }),
 }));
 
 vi.mock("@/i18n/navigation", () => ({
@@ -42,6 +48,8 @@ describe("authentication form structure", () => {
     mocks.actionState.code = "idle";
     mocks.actionState.email = undefined;
     mocks.actionState.field = undefined;
+    mocks.resendState.code = "idle";
+    mocks.useActionStateCalls = 0;
   });
 
   it("renders a labeled login form with localized recovery and registration links", () => {
@@ -92,6 +100,23 @@ describe("authentication form structure", () => {
     expect(markup.match(/role="alert"/g)).toHaveLength(1);
     expect(markup).toContain("invalidCredentials");
     expect(markup).not.toContain('value="synthetic-test-password"');
+  });
+
+  it("offers a resend action when the email is not confirmed", () => {
+    mocks.actionState.code = "email_not_confirmed";
+    mocks.actionState.email = "person@example.com";
+    const markup = renderToStaticMarkup(<LoginForm locale="en" mode="login" />);
+    expect(markup).toContain("resendConfirmation");
+    expect(markup).toContain("emailNotConfirmed");
+  });
+
+  it("announces provider email verification as a status, not an error", () => {
+    mocks.actionState.code = "provider_email_needs_verification";
+    const markup = renderToStaticMarkup(<LoginForm locale="en" mode="login" />);
+    expect(markup).toContain("providerEmailNeedsVerification");
+    expect(markup).toContain('role="status"');
+    expect(markup).not.toContain('role="alert"');
+    expect(markup).not.toContain("resendConfirmation");
   });
 
   it("renders confirmation guidance after successful registration", () => {

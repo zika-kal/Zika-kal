@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   signIn,
   signUp,
+  resendConfirmation,
   type AuthActionState,
 } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { getAuthFormFeedback } from "./auth-form-feedback";
 import { prepareRegistrationFormData } from "./registration-form-data";
+import { MIN_PASSWORD_LENGTH } from "@/modules/identity/password-policy";
+import { authErrorMessageKey } from "@/modules/identity/auth-errors";
 
 const initialState: AuthActionState = { code: "idle" };
 
@@ -32,6 +35,8 @@ function PasswordField({
   invalid,
   error,
   onInputChange,
+  value,
+  onValueChange,
 }: {
   id: string;
   name: string;
@@ -42,6 +47,8 @@ function PasswordField({
   invalid?: boolean;
   error?: string;
   onInputChange?: () => void;
+  value: string;
+  onValueChange: (value: string) => void;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -54,11 +61,15 @@ function PasswordField({
           name={name}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
+          value={value}
+          onChange={(event) => {
+            onValueChange(event.target.value);
+            onInputChange?.();
+          }}
           required
           aria-invalid={invalid || undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           className="pe-12"
-          onChange={onInputChange}
         />
         <Button
           type="button"
@@ -91,11 +102,15 @@ export function LoginForm({
   locale: Locale;
   mode: "login" | "register";
   next?: string;
-  callbackError?: "auth_failed" | "backend_unavailable" | "invalid_link" |
+  callbackError?: "auth_failed" | "backend_unavailable" | "generic_error" |
+    "invalid_link" | "invalid_session" | "provider_email_needs_verification" |
     "rate_limited" | "temporary_failure" | "session_expired";
 }) {
   const t = useTranslations("Auth");
   const [passwordMismatch, setPasswordMismatch] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [offline, setOffline] = useState(false);
 
   async function registerAction(
     previousState: AuthActionState,
@@ -118,12 +133,33 @@ export function LoginForm({
     return signUp(previousState, prepared.formData);
   }
 
+  const [resendState, resendAction, resendPending] = useActionState(
+    resendConfirmation,
+    initialState,
+  );
   const [state, action, pending] = useActionState(
     mode === "login" ? signIn : registerAction,
     initialState,
   );
   const [email, setEmail] = useState(state.email ?? "");
   const [fullName, setFullName] = useState(state.fullName ?? "");
+
+  useEffect(() => {
+    const handleOnline = () => setOffline(false);
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, []);
+
+  useEffect(() => {
+    if (state.code === "check_email") {
+      setPassword("");
+      setConfirmPassword("");
+      return;
+    }
+    if (mode === "login" && state.code !== "idle") {
+      setPassword("");
+    }
+  }, [mode, state]);
 
   const isRegister = mode === "register";
   const idPrefix = isRegister ? "register" : "login";
@@ -132,8 +168,14 @@ export function LoginForm({
     feedback.emailErrorKey ? t(feedback.emailErrorKey) : undefined;
   const fullNameError =
     feedback.fullNameErrorKey ? t(feedback.fullNameErrorKey) : undefined;
-  const passwordError =
-    feedback.passwordErrorKey ? t(feedback.passwordErrorKey) : undefined;
+  const passwordError = feedback.passwordErrorKey
+    ? feedback.passwordErrorKey === "weakPassword"
+      ? t("weakPassword", { minLength: MIN_PASSWORD_LENGTH })
+      : t(feedback.passwordErrorKey)
+    : undefined;
+  const resendErrorKey = resendState.code !== "idle" && resendState.code !== "check_email"
+    ? authErrorMessageKey(resendState.code)
+    : null;
   const confirmationError =
     feedback.confirmationErrorKey
       ? t(feedback.confirmationErrorKey)
@@ -146,7 +188,10 @@ export function LoginForm({
       noValidate
       aria-busy={pending || undefined}
       onSubmit={(event) => {
-        if (pending) event.preventDefault();
+        if (pending || (typeof navigator !== "undefined" && !navigator.onLine)) {
+          event.preventDefault();
+          if (typeof navigator !== "undefined" && !navigator.onLine) setOffline(true);
+        }
       }}
     >
       <input type="hidden" name="locale" value={locale} />
@@ -161,6 +206,7 @@ export function LoginForm({
           inputMode="email"
           dir="ltr"
           required
+          maxLength={320}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           aria-invalid={emailError ? true : undefined}
@@ -202,6 +248,8 @@ export function LoginForm({
         hidePasswordLabel={t("hidePassword")}
         invalid={Boolean(passwordError)}
         error={passwordError}
+        value={password}
+        onValueChange={setPassword}
         onInputChange={() => setPasswordMismatch(false)}
       />
       {isRegister ? (
@@ -214,13 +262,41 @@ export function LoginForm({
           hidePasswordLabel={t("hidePassword")}
           invalid={Boolean(confirmationError)}
           error={confirmationError}
+          value={confirmPassword}
+          onValueChange={setConfirmPassword}
           onInputChange={() => setPasswordMismatch(false)}
         />
       ) : null}
-      {feedback.formErrorKey ? (
+      {offline || feedback.formErrorKey ? (
         <FieldError role="alert" aria-live="assertive">
-          {t(feedback.formErrorKey)}
+          {t(offline ? "offline" : feedback.formErrorKey!)}
         </FieldError>
+      ) : null}
+      {resendErrorKey ? (
+        <FieldError role="alert" aria-live="assertive">
+          {t(resendErrorKey)}
+        </FieldError>
+      ) : null}
+      {resendState.code === "check_email" ? (
+        <p role="status" aria-live="polite" className="text-sm text-success">
+          {t("checkEmail")}
+        </p>
+      ) : null}
+      {state.code === "provider_email_needs_verification" ||
+      callbackError === "provider_email_needs_verification" ? (
+        <p role="status" aria-live="polite" className="text-sm text-success">
+          {t("providerEmailNeedsVerification")}
+        </p>
+      ) : null}
+      {state.code === "email_not_confirmed" ? (
+        <Button
+          type="submit"
+          formAction={resendAction}
+          disabled={resendPending || pending}
+          variant="outline"
+        >
+          {t("resendConfirmation")}
+        </Button>
       ) : null}
       {state.code === "check_email" ? (
         <p
