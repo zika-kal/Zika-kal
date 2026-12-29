@@ -19,6 +19,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { getAuthFormFeedback } from "./auth-form-feedback";
 import { prepareRegistrationFormData } from "./registration-form-data";
+import { ResendConfirmationForm } from "./resend-confirmation-form";
 
 const initialState: AuthActionState = { code: "idle" };
 
@@ -271,6 +272,7 @@ export function LoginForm({
           >
             {t("forgotPassword")}
           </Link>
+          <ResendConfirmationForm locale={locale} email={email} />
         ) : null}
         <p className="text-foreground-secondary">
           {t(mode === "login" ? "registerPrompt" : "loginPrompt")}{" "}
