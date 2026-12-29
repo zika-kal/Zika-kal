@@ -67,7 +67,6 @@ function PasswordField({
           aria-invalid={invalid || undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           className="pe-12"
-          onChange={onInputChange}
         />
         <Button
           type="button"
