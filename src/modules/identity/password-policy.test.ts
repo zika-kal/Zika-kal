@@ -11,16 +11,11 @@ describe("password input validation", () => {
     expect(passwordInputSchema.safeParse("Aa1!abcd").success).toBe(true);
   });
 
-<<<<<<< HEAD
-    // Should pass: contains all required character types
-    expect(passwordInputSchema.safeParse("Ab1!").success).toBe(false); // below minimum length
-=======
   it("requires lowercase, uppercase, digit, and a supported special character", () => {
     expect(passwordInputSchema.safeParse("lowercase1!").success).toBe(false);
     expect(passwordInputSchema.safeParse("UPPERCASE1!").success).toBe(false);
     expect(passwordInputSchema.safeParse("Password!!").success).toBe(false);
     expect(passwordInputSchema.safeParse("Password123").success).toBe(false);
->>>>>>> origin/preview
     expect(passwordInputSchema.safeParse("Password1!").success).toBe(true);
   });
 

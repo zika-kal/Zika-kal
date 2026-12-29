@@ -80,23 +80,14 @@ function validationField(path: PropertyKey | undefined): AuthField | undefined {
 
 function validationCode(
   field: AuthField | undefined,
-<<<<<<< HEAD
-  formData: FormData,
-=======
   _issueCode?: string,
   fieldValue?: FormDataEntryValue | null,
->>>>>>> origin/preview
 ): AuthActionCode {
   if (field === "email") return "invalid_email";
   if (field === "full_name") return "invalid_full_name";
   if (field === "confirmPassword") return "invalid";
   if (field === "password") {
-<<<<<<< HEAD
-    return typeof formData.get("password") === "string" &&
-        String(formData.get("password")).length > 0
-=======
     return typeof fieldValue === "string" && fieldValue.length > 0
->>>>>>> origin/preview
       ? "weak_password"
       : "password_required";
   }
@@ -196,15 +187,10 @@ export async function signIn(
     password: formData.get("password"),
   });
   if (!parsed.success) {
-<<<<<<< HEAD
-    const field = validationField(parsed.error.issues[0]?.path[0]);
-    return authActionState(validationCode(field, formData), formData, field);
-=======
     const issue = parsed.error.issues[0];
     const field = validationField(issue?.path[0]);
     const code = validationCode(field, issue?.code, formData.get("password"));
     return authActionState(code, formData, field, "auth/login");
->>>>>>> origin/preview
   }
 
   const supabase = await createSupabaseServerClient();
@@ -275,14 +261,9 @@ export async function signUp(
     confirmPassword: formData.get("confirmPassword"),
   });
   if (!parsed.success) {
-<<<<<<< HEAD
-    const field = validationField(parsed.error.issues[0]?.path[0]);
-    return authActionState(validationCode(field, formData), formData, field);
-=======
     const issue = parsed.error.issues[0];
     const field = validationField(issue?.path[0]);
     return authActionState(validationCode(field, issue?.code, formData.get("password")), formData, field, "auth/signup");
->>>>>>> origin/preview
   }
   if (parsed.data.password !== parsed.data.confirmPassword) {
     return authActionState("password_mismatch", formData, "confirmPassword", "auth/signup");
@@ -397,11 +378,7 @@ export async function updatePassword(
     const field = validationField(issue?.path[0]);
     const code = validationCode(field, issue?.code, formData.get("password"));
     return authActionState(
-<<<<<<< HEAD
-      validationCode(field, formData),
-=======
       code,
->>>>>>> origin/preview
       formData,
       field,
       "auth/password-update",
