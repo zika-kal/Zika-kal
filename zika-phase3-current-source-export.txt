@@ -1,0 +1,37 @@
+ZIKA PHASE 3 CURRENT-BRANCH SOURCE EXPORT (read-only)
+Branch: fix/auth-policy-error-mapping
+HEAD: 1c00a40e744b58dbece06e143d0c1688b48eadf9
+Generated UTC: 2026-12-29T04:08:13Z
+Uncommitted changes (this export shows COMMITTED content only):
+ M .mcp.json
+?? .mcp.json.bak
+?? .vscode/docs/
+?? .vscode/settings.json
+?? zika-phase3-current-source-export.txt
+Recent commits:
+1c00a40 feat(auth): add Amharic confirmation and session labels
+130965f feat(auth): add English confirmation and session labels
+2b511cc feat(auth): expose global sign-out in security settings
+79ab469 feat(auth): expose confirmation resend from login
+f921396 feat(auth): add sign-out-all-devices control
+91b10d9 feat(auth): add safe email confirmation resend UI
+8fe85ae fix(auth): enforce locale-scoped callback redirects
+a22909f fix(auth): secure redirects and complete session actions
+Diff stat versus 4eae6c793c3241b3d12448cb0aadd762ffbcbfa1:
+ messages/am.json                                   |   9 +-
+ messages/en.json                                   |   9 +-
+ src/app/[lang]/account/security/page.tsx           |   5 +
+ .../account/security/sign-out-all-devices-form.tsx |  30 +++++
+ src/app/[lang]/auth/callback/route.ts              |  12 +-
+ src/app/[lang]/auth/login-form.tsx                 |  25 +++-
+ src/app/[lang]/auth/recovery-form.tsx              |  13 ++-
+ src/app/[lang]/auth/resend-confirmation-form.tsx   |  32 +++++
+ src/app/actions/auth.ts                            | 100 +++++++++++++---
+ src/components/ui/form.tsx                         |   1 +
+ src/modules/identity/auth-errors.test.ts           | 130 ++++++++-------------
+ src/modules/identity/auth-errors.ts                | 104 +++++++----------
+ src/modules/identity/password-policy.test.ts       |  42 +++++--
+ src/modules/identity/password-policy.ts            |  96 ++++++++++++---
+ src/modules/identity/post-auth-destination.test.ts |  44 +++++++
+ src/modules/identity/post-auth-destination.ts      |  28 +++++
+ 16 files changed, 480 insertions(+), 200 deletions(-)

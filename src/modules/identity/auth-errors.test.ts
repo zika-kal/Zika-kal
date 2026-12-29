@@ -4,114 +4,125 @@ import {
   AuthSessionMissingError,
   AuthWeakPasswordError,
 } from "@supabase/supabase-js";
-import { describe, expect, it } from "vitest";
-import { mapSupabaseAuthError } from "./auth-errors";
+import { describe, expect, it, vi } from "vitest";
+import { logAuthFailure, mapSupabaseAuthError } from "./auth-errors";
 
 function apiError(code: string, status = 400) {
   return new AuthApiError("private provider detail", status, code);
 }
 
 describe("Supabase authentication error mapping", () => {
-  it("maps invalid credentials without relying on raw provider text", () => {
-    expect(mapSupabaseAuthError(apiError("invalid_credentials"), "login"))
-      .toBe("invalid_credentials");
-    expect(mapSupabaseAuthError(new Error("invalid credentials"), "login"))
-      .toBe("auth_failed");
-  });
-
-  it("collapses credential, confirmation, and banned-account signals to one login result", () => {
-    for (const code of [
-      "invalid_credentials",
-      "email_not_confirmed",
-      "provider_email_needs_verification",
-      "user_banned",
-    ]) {
-      expect(mapSupabaseAuthError(apiError(code), "login"))
-        .toBe("invalid_credentials");
+  it("maps missing users and invalid credentials to the same sign-in message", () => {
+    for (const code of ["invalid_credentials", "invalid_login_credentials", "user_not_found", "user_banned"]) {
+      expect(mapSupabaseAuthError(apiError(code), "login")).toBe("invalid_credentials");
     }
   });
 
-  it("maps rate limits, network failures, and backend failures", () => {
+  it("keeps confirmed-email states distinct but hides banned-account status before password verification", () => {
+    expect(mapSupabaseAuthError(apiError("email_not_confirmed"), "login"))
+      .toBe("email_not_confirmed");
+    expect(mapSupabaseAuthError(apiError("provider_email_needs_verification"), "callback"))
+      .toBe("provider_email_needs_verification");
+    expect(mapSupabaseAuthError(apiError("user_banned"), "login"))
+      .toBe("invalid_credentials");
+    expect(mapSupabaseAuthError(apiError("invalid_login_credentials"), "login"))
+      .toBe("invalid_credentials");
+  });
+
+  it("maps rate limits, captcha, validation, and assurance requirements", () => {
     expect(mapSupabaseAuthError(apiError("over_request_rate_limit", 429), "login"))
       .toBe("rate_limited");
-    expect(mapSupabaseAuthError(
-      new AuthRetryableFetchError("private network detail", 0),
-      "login",
-    ))
-      .toBe("temporary_failure");
-    expect(mapSupabaseAuthError(new TypeError("unexpected code failure"), "login"))
-      .toBe("auth_failed");
-    expect(mapSupabaseAuthError(apiError("unexpected_failure", 503), "login"))
-      .toBe("temporary_failure");
+    expect(mapSupabaseAuthError(apiError("over_email_send_rate_limit", 429), "recovery"))
+      .toBe("email_rate_limited");
+    expect(mapSupabaseAuthError(apiError("over_email_send_rate_limit", 429), "signup"))
+      .toBe("email_rate_limited");
+    expect(mapSupabaseAuthError(apiError("captcha_failed"), "signup")).toBe("captcha_failed");
+    expect(mapSupabaseAuthError(apiError("validation_failed"), "login"))
+      .toBe("validation_failed");
+    expect(mapSupabaseAuthError(apiError("insufficient_aal"), "login"))
+      .toBe("insufficient_aal");
   });
 
-  it("maps stable signup validation and anti-enumeration codes", () => {
-    expect(mapSupabaseAuthError(apiError("user_already_exists"), "signup"))
-      .toBe("check_email");
-    expect(mapSupabaseAuthError(apiError("email_exists"), "signup"))
-      .toBe("check_email");
-    expect(mapSupabaseAuthError(apiError("signup_disabled"), "signup"))
-      .toBe("signup_unavailable");
-    expect(mapSupabaseAuthError(apiError("email_provider_disabled"), "signup"))
-      .toBe("signup_unavailable");
+  it("maps signup anti-enumeration and configuration failures safely", () => {
+    for (const code of ["user_already_exists", "email_exists"]) {
+      expect(mapSupabaseAuthError(apiError(code), "signup")).toBe("check_email");
+    }
+    expect(mapSupabaseAuthError(apiError("user_not_found"), "resend")).toBe("check_email");
+    for (const code of ["signup_disabled", "email_provider_disabled"]) {
+      expect(mapSupabaseAuthError(apiError(code), "signup")).toBe("signup_unavailable");
+    }
     expect(mapSupabaseAuthError(apiError("email_address_not_authorized"), "signup"))
-      .toBe("signup_unavailable");
-    expect(mapSupabaseAuthError(apiError("validation_failed"), "signup"))
-      .toBe("invalid");
+      .toBe("generic_error");
     expect(mapSupabaseAuthError(apiError("email_address_invalid"), "signup"))
       .toBe("invalid_email");
-    expect(mapSupabaseAuthError(apiError("weak_password"), "signup"))
-      .toBe("weak_password");
-    expect(mapSupabaseAuthError(apiError("same_password"), "signup"))
-      .toBe("same_password");
-    for (const reason of ["length", "characters", "pwned"] as const) {
-      expect(
-        mapSupabaseAuthError(
-          new AuthWeakPasswordError("private provider detail", 422, [reason]),
-          "password_update",
-        ),
-      ).toBe("weak_password");
-    }
+    expect(mapSupabaseAuthError(apiError("weak_password"), "signup")).toBe("weak_password");
   });
 
-  it("maps recovery validation, rate limiting, and anti-enumeration codes", () => {
-    expect(mapSupabaseAuthError(apiError("user_not_found"), "recovery"))
-      .toBe("password_reset");
+  it("maps password recovery without revealing whether an account exists", () => {
+    expect(mapSupabaseAuthError(apiError("user_not_found"), "recovery")).toBe("password_reset");
     expect(mapSupabaseAuthError(apiError("email_address_not_authorized"), "recovery"))
-      .toBe("password_reset");
+      .toBe("generic_error");
     expect(mapSupabaseAuthError(apiError("email_address_invalid"), "recovery"))
       .toBe("invalid_email");
-    expect(mapSupabaseAuthError(apiError("over_email_send_rate_limit", 429), "recovery"))
-      .toBe("rate_limited");
   });
 
-  it("keeps recovery enumeration-resistant and maps reset-session errors", () => {
-    expect(
-      mapSupabaseAuthError(new AuthSessionMissingError(), "password_update"),
-    ).toBe("session_expired");
-    expect(mapSupabaseAuthError(apiError("session_expired"), "password_update"))
-      .toBe("session_expired");
-    expect(mapSupabaseAuthError(apiError("reauthentication_needed"), "password_update"))
-      .toBe("reauth_required");
-    expect(mapSupabaseAuthError(apiError("reauthentication_not_valid"), "password_update"))
-      .toBe("reauth_required");
-    expect(mapSupabaseAuthError(apiError("same_password"), "password_update"))
-      .toBe("same_password");
-  });
-
-  it("classifies expired callback links without leaking provider details", () => {
-    for (const code of [
-      "otp_expired",
-      "flow_state_expired",
-      "flow_state_not_found",
-      "bad_code_verifier",
-      "pkce_code_verifier_not_found",
-    ]) {
+  it("maps expired links, expired sessions, invalid sessions, and reauthentication", () => {
+    for (const code of ["otp_expired", "flow_state_expired", "flow_state_not_found"]) {
       expect(mapSupabaseAuthError(apiError(code), "callback")).toBe("invalid_link");
     }
-    expect(mapSupabaseAuthError(apiError("session_expired"), "callback"))
+    for (const code of ["session_expired", "session_not_found", "refresh_token_not_found",
+      "refresh_token_already_used"]) {
+      expect(mapSupabaseAuthError(apiError(code), "callback")).toBe("session_expired");
+    }
+    expect(mapSupabaseAuthError(apiError("bad_jwt"), "callback")).toBe("invalid_session");
+    expect(mapSupabaseAuthError(apiError("no_authorization"), "callback")).toBe("invalid_session");
+    expect(mapSupabaseAuthError(apiError("reauthentication_needed"), "password_update"))
+      .toBe("reauthentication_needed");
+    expect(mapSupabaseAuthError(apiError("reauthentication_not_valid"), "password_update"))
+      .toBe("reauthentication_not_valid");
+    expect(mapSupabaseAuthError(apiError("same_password"), "password_update"))
+      .toBe("same_password");
+    expect(mapSupabaseAuthError(new AuthSessionMissingError(), "password_update"))
       .toBe("session_expired");
-    expect(mapSupabaseAuthError(new Error("SQL detail"), "callback"))
-      .toBe("auth_failed");
+  });
+
+  it("maps MFA outcomes without pretending to enable an MFA flow", () => {
+    expect(mapSupabaseAuthError(apiError("mfa_verification_failed"), "login"))
+      .toBe("mfa_verification_failed");
+    expect(mapSupabaseAuthError(apiError("mfa_challenge_expired"), "login"))
+      .toBe("mfa_challenge_expired");
+    expect(mapSupabaseAuthError(apiError("mfa_verification_rejected"), "login"))
+      .toBe("mfa_verification_rejected");
+  });
+
+  it("logs only sanitized diagnostic fields", () => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    logAuthFailure(apiError("email_address_not_authorized", 400), "signup", "auth/signup");
+    const payload = warning.mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(payload).toMatchObject({
+      code: "email_address_not_authorized",
+      status: 400,
+      route: "auth/signup",
+    });
+    expect(payload).toHaveProperty("time");
+    expect(JSON.stringify(payload)).not.toContain("private provider detail");
+    warning.mockRestore();
+  });
+
+  it("maps explicit offline status to the offline message", () => {
+    expect(mapSupabaseAuthError(apiError("offline"), "login")).toBe("offline");
+  });
+
+  it("uses a generic safe message for unknown codes and network failures", () => {
+    expect(mapSupabaseAuthError(apiError("unexpected_failure"), "login")).toBe("generic_error");
+    expect(mapSupabaseAuthError(apiError("conflict"), "signup")).toBe("generic_error");
+    expect(mapSupabaseAuthError(new TypeError("private network detail"), "login"))
+      .toBe("generic_error");
+    expect(mapSupabaseAuthError(new AuthRetryableFetchError("private network detail", 0), "login"))
+      .toBe("temporary_failure");
+    expect(mapSupabaseAuthError(apiError("unexpected_failure", 503), "login"))
+      .toBe("temporary_failure");
+    expect(mapSupabaseAuthError(new AuthWeakPasswordError("private", 422, ["length"]), "signup"))
+      .toBe("weak_password");
   });
 });
