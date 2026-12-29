@@ -5,11 +5,22 @@ const uppercase = /[A-Z]/;
 const digit = /[0-9]/;
 const specialCharacters = "!@#$%^&*()_+-=[]{};'\\\\:\\\"|<>?,./`~";
 
-function hasSpecialCharacter(value: string): boolean {
+export function hasSpecialCharacter(value: string): boolean {
   return [...specialCharacters].some((character) => value.includes(character));
 }
 
 export const MIN_PASSWORD_LENGTH = 8;
+
+
+export function getPasswordRequirements(value: string) {
+  return {
+    minLength: value.length >= MIN_PASSWORD_LENGTH,
+    lowercase: lowercase.test(value),
+    uppercase: uppercase.test(value),
+    number: digit.test(value),
+    special: hasSpecialCharacter(value),
+  };
+}
 
 export const passwordInputSchema = z
   .string()
