@@ -180,6 +180,7 @@ export function LoginForm({
   const t = useTranslations("Auth");
   const [passwordMismatch, setPasswordMismatch] = useState(false);
   const [password, setPassword] = useState("");
+  const [passwordErrorDismissed, setPasswordErrorDismissed] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [offline, setOffline] = useState(false);
 
@@ -239,7 +240,7 @@ export function LoginForm({
     feedback.emailErrorKey ? t(feedback.emailErrorKey) : undefined;
   const fullNameError =
     feedback.fullNameErrorKey ? t(feedback.fullNameErrorKey) : undefined;
-  const passwordError = feedback.passwordErrorKey
+  const passwordError = !passwordErrorDismissed && feedback.passwordErrorKey
     ? feedback.passwordErrorKey === "weakPassword"
       ? t("weakPassword", { minLength: MIN_PASSWORD_LENGTH })
       : t(feedback.passwordErrorKey)
@@ -259,6 +260,7 @@ export function LoginForm({
       noValidate
       aria-busy={pending || undefined}
       onSubmit={(event) => {
+        setPasswordErrorDismissed(false);
         if (pending || (typeof navigator !== "undefined" && !navigator.onLine)) {
           event.preventDefault();
           if (typeof navigator !== "undefined" && !navigator.onLine) setOffline(true);
@@ -321,7 +323,10 @@ export function LoginForm({
         error={passwordError}
         value={password}
         onValueChange={setPassword}
-        onInputChange={() => setPasswordMismatch(false)}
+        onInputChange={() => {
+          setPasswordMismatch(false);
+          setPasswordErrorDismissed(true);
+        }}
       />
       {isRegister && password.length > 0 ? (
         <PasswordStrengthFeedback
