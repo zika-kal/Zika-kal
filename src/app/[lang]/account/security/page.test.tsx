@@ -1,5 +1,7 @@
+import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import en from "../../../../../messages/en.json";
 
 const mocks = vi.hoisted(() => ({
   resolveIdentity: vi.fn(),
@@ -35,6 +37,11 @@ describe("account security notices", () => {
       searchParams: Promise.resolve({ notice: "password_updated" }),
     });
 
-    expect(renderToStaticMarkup(page)).not.toContain("passwordUpdated");
+    const markup = renderToStaticMarkup(
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        {page}
+      </NextIntlClientProvider>,
+    );
+    expect(markup).not.toContain("passwordUpdated");
   });
 });

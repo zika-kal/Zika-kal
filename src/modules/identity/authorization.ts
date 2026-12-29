@@ -15,7 +15,6 @@ export const ZIKA_ROLES = [
   "support_agent",
   "support_admin",
   "super_admin",
-  "platform_owner",
   "user_admin",
   "vendor_admin",
 ] as const;

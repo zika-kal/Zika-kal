@@ -33,9 +33,9 @@ describe("Supabase authentication error mapping", () => {
     expect(mapSupabaseAuthError(apiError("over_request_rate_limit", 429), "login"))
       .toBe("rate_limited");
     expect(mapSupabaseAuthError(apiError("over_email_send_rate_limit", 429), "recovery"))
-      .toBe("email_rate_limited");
+      .toBe("rate_limited");
     expect(mapSupabaseAuthError(apiError("over_email_send_rate_limit", 429), "signup"))
-      .toBe("email_rate_limited");
+      .toBe("rate_limited");
     expect(mapSupabaseAuthError(apiError("captcha_failed"), "signup")).toBe("captcha_failed");
     expect(mapSupabaseAuthError(apiError("validation_failed"), "login"))
       .toBe("validation_failed");
@@ -124,5 +124,12 @@ describe("Supabase authentication error mapping", () => {
       .toBe("temporary_failure");
     expect(mapSupabaseAuthError(new AuthWeakPasswordError("private", 422, ["length"]), "signup"))
       .toBe("weak_password");
+  });
+
+  it("maps unclassified logout failures to a safe authentication failure", () => {
+    expect(mapSupabaseAuthError(new Error("private provider detail"), "logout"))
+      .toBe("auth_failed");
+    expect(mapSupabaseAuthError(apiError("unexpected_failure"), "logout"))
+      .toBe("auth_failed");
   });
 });
