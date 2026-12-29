@@ -3,7 +3,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { getAuthSiteOrigin } from "@/lib/site-origin";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { isLocale } from "@/i18n/locales";
-import { isSafeInternalRedirect } from "@/modules/identity/authorization";
+import { resolvePostAuthDestination } from "@/modules/identity/post-auth-destination";
 import { mapSupabaseAuthError } from "@/modules/identity/auth-errors";
 
 export async function GET(
@@ -65,10 +65,12 @@ export async function GET(
   if (!data.session || !data.user) return loginRedirect("invalid_link");
 
   const destination =
-    isSafeInternalRedirect(next) ? next : `/${locale}/dashboard`;
-  const redirectResponse = NextResponse.redirect(
-    new URL(destination, origin),
-  );
+    resolvePostAuthDestination(next, locale) ?? `/${locale}/dashboard`;
+  const target = new URL(destination, origin);
+  if (target.origin !== new URL(origin).origin) {
+    return loginRedirect("invalid_link");
+  }
+  const redirectResponse = NextResponse.redirect(target);
   for (const { name, value, options } of pendingCookies) {
     redirectResponse.cookies.set(name, value, options);
   }
