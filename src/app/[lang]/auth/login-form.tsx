@@ -105,6 +105,12 @@ function PasswordStrengthFeedback({
   const passed = Object.values(requirements).filter(Boolean).length;
   const strength = passed <= 1 ? "weak" : passed <= 3 ? "fair" : passed === 4 ? "good" : "strong";
   const strengthLabel = labels[strength];
+  const strengthColor = {
+    weak: "bg-destructive text-destructive",
+    fair: "bg-amber-500 text-amber-600 dark:text-amber-400",
+    good: "bg-orange-500 text-orange-600 dark:text-orange-400",
+    strong: "bg-emerald-600 text-emerald-600 dark:text-emerald-400",
+  }[strength];
   const items = [
     ["minLength", labels.minLength, requirements.minLength],
     ["lowercase", labels.lowercase, requirements.lowercase],
@@ -121,7 +127,7 @@ function PasswordStrengthFeedback({
     >
       <div className="flex items-center justify-between gap-2 text-sm">
         <span className="font-medium text-foreground-secondary">{labels.strength}</span>
-        <span className="font-semibold" data-password-strength={strength}>
+        <span className={`font-semibold ${strengthColor.split(" ").slice(1).join(" ")}`} data-password-strength={strength}>
           {strengthLabel}
         </span>
       </div>
@@ -134,7 +140,7 @@ function PasswordStrengthFeedback({
           <span
             key={segment}
             aria-hidden="true"
-            className={`h-1 rounded-full ${segment <= Math.ceil(passed / 5 * 4) ? "bg-primary" : "bg-muted"}`}
+            className={`h-1 rounded-full ${segment <= Math.ceil(passed / 5 * 4) ? strengthColor.split(" ")[0] : "bg-muted"}`}
           />
         ))}
       </div>
@@ -146,9 +152,9 @@ function PasswordStrengthFeedback({
           <li key={key} className="flex min-w-0 items-center gap-2">
             <Check
               aria-hidden="true"
-              className={`size-4 shrink-0 ${met ? "text-success" : "text-muted-foreground"}`}
+              className={`size-4 shrink-0 ${met ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}
             />
-            <span className={met ? "text-success" : "text-foreground-secondary"}>
+            <span className={met ? "font-medium text-emerald-600 dark:text-emerald-400" : "text-foreground-secondary"}>
               {label}
             </span>
           </li>
