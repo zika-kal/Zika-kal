@@ -304,7 +304,19 @@
     "mfaVerificationRejected": "Verification was rejected. Contact support.",
     "genericError": "Something went wrong. Please try again.",
     "offline": "You're offline. Check your connection.",
-    "resendConfirmation": "Resend confirmation email"
+    "resendConfirmation": "Resend confirmation email",
+    "passwordStrength": "Password strength",
+    "strengthWeak": "Weak",
+    "strengthFair": "Fair",
+    "strengthGood": "Good",
+    "strengthStrong": "Strong",
+    "passwordRequirements": "Password requirements",
+    "requirementMinLength": "At least {minLength} characters",
+    "requirementLowercase": "At least one lowercase letter",
+    "requirementUppercase": "At least one uppercase letter",
+    "requirementNumber": "At least one number",
+    "requirementSpecial": "At least one special character",
+    "passwordsMatch": "Passwords match."
   },
   "UIStates": {
     "loading": {
