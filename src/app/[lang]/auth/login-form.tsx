@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Check, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   signIn,
@@ -20,7 +20,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { getAuthFormFeedback } from "./auth-form-feedback";
 import { prepareRegistrationFormData } from "./registration-form-data";
-import { getPasswordRequirements, MIN_PASSWORD_LENGTH } from "@/modules/identity/password-policy";
+import { MIN_PASSWORD_LENGTH } from "@/modules/identity/password-policy";
 import { authErrorMessageKey } from "@/modules/identity/auth-errors";
 
 const initialState: AuthActionState = { code: "idle" };
@@ -93,77 +93,6 @@ function PasswordField({
   );
 }
 
-
-function PasswordStrengthFeedback({
-  password,
-  labels,
-}: {
-  password: string;
-  labels: Record<string, string>;
-}) {
-  const requirements = getPasswordRequirements(password);
-  const passed = Object.values(requirements).filter(Boolean).length;
-  const strength = passed <= 1 ? "weak" : passed <= 3 ? "fair" : passed === 4 ? "good" : "strong";
-  const strengthLabel = labels[strength];
-  const strengthColor = {
-    weak: "bg-destructive text-destructive",
-    fair: "bg-amber-500 text-amber-600 dark:text-amber-400",
-    good: "bg-orange-500 text-orange-600 dark:text-orange-400",
-    strong: "bg-emerald-600 text-emerald-600 dark:text-emerald-400",
-  }[strength];
-  const items = [
-    ["minLength", labels.minLength, requirements.minLength],
-    ["lowercase", labels.lowercase, requirements.lowercase],
-    ["uppercase", labels.uppercase, requirements.uppercase],
-    ["number", labels.number, requirements.number],
-    ["special", labels.special, requirements.special],
-  ] as const;
-
-  return (
-    <section
-      aria-label={labels.requirements}
-      aria-live="polite"
-      className="grid gap-1.5"
-    >
-      <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="font-medium text-foreground-secondary">{labels.strength}</span>
-        <span className={`font-semibold ${strengthColor.split(" ").slice(1).join(" ")}`} data-password-strength={strength}>
-          {strengthLabel}
-        </span>
-      </div>
-      <div
-        className="grid grid-cols-4 gap-1"
-        role="img"
-        aria-label={`${labels.strength}: ${strengthLabel}`}
-      >
-        {[1, 2, 3, 4].map((segment) => (
-          <span
-            key={segment}
-            aria-hidden="true"
-            className={`h-1 rounded-full ${segment <= Math.ceil(passed / 5 * 4) ? strengthColor.split(" ")[0] : "bg-muted"}`}
-          />
-        ))}
-      </div>
-      <p className="text-xs font-medium text-foreground-secondary">
-        {labels.requirements}
-      </p>
-      <ul className="grid grid-cols-1 gap-y-1 text-sm">
-        {items.map(([key, label, met]) => (
-          <li key={key} className="flex min-w-0 items-center gap-2">
-            <Check
-              aria-hidden="true"
-              className={`size-4 shrink-0 ${met ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}
-            />
-            <span className={met ? "font-medium text-emerald-600 dark:text-emerald-400" : "text-foreground-secondary"}>
-              {label}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 export function LoginForm({
   locale,
   mode,
@@ -180,7 +109,6 @@ export function LoginForm({
   const t = useTranslations("Auth");
   const [passwordMismatch, setPasswordMismatch] = useState(false);
   const [password, setPassword] = useState("");
-  const [passwordErrorDismissed, setPasswordErrorDismissed] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [offline, setOffline] = useState(false);
 
@@ -240,7 +168,7 @@ export function LoginForm({
     feedback.emailErrorKey ? t(feedback.emailErrorKey) : undefined;
   const fullNameError =
     feedback.fullNameErrorKey ? t(feedback.fullNameErrorKey) : undefined;
-  const passwordError = !passwordErrorDismissed && feedback.passwordErrorKey
+  const passwordError = feedback.passwordErrorKey
     ? feedback.passwordErrorKey === "weakPassword"
       ? t("weakPassword", { minLength: MIN_PASSWORD_LENGTH })
       : t(feedback.passwordErrorKey)
@@ -260,7 +188,6 @@ export function LoginForm({
       noValidate
       aria-busy={pending || undefined}
       onSubmit={(event) => {
-        setPasswordErrorDismissed(false);
         if (pending || (typeof navigator !== "undefined" && !navigator.onLine)) {
           event.preventDefault();
           if (typeof navigator !== "undefined" && !navigator.onLine) setOffline(true);
@@ -323,33 +250,11 @@ export function LoginForm({
         error={passwordError}
         value={password}
         onValueChange={setPassword}
-        onInputChange={() => {
-          setPasswordMismatch(false);
-          setPasswordErrorDismissed(true);
-        }}
+        onInputChange={() => setPasswordMismatch(false)}
       />
-      {isRegister && password.length > 0 ? (
-        <PasswordStrengthFeedback
-          password={password}
-          labels={{
-            strength: t("passwordStrength"),
-            weak: t("strengthWeak"),
-            fair: t("strengthFair"),
-            good: t("strengthGood"),
-            strong: t("strengthStrong"),
-            requirements: t("passwordRequirements"),
-            minLength: t("requirementMinLength", { minLength: MIN_PASSWORD_LENGTH }),
-            lowercase: t("requirementLowercase"),
-            uppercase: t("requirementUppercase"),
-            number: t("requirementNumber"),
-            special: t("requirementSpecial"),
-          }}
-        />
-      ) : null}
       {isRegister ? (
-        <>
-          <PasswordField
-            id="register-confirm-password"
+        <PasswordField
+          id="register-confirm-password"
           name="confirmPassword"
           label={t("confirmPassword")}
           autoComplete="new-password"
@@ -359,18 +264,8 @@ export function LoginForm({
           error={confirmationError}
           value={confirmPassword}
           onValueChange={setConfirmPassword}
-            onInputChange={() => setPasswordMismatch(false)}
-          />
-          {confirmPassword.length > 0 && !confirmationError ? (
-            <p
-              className={`text-xs ${password === confirmPassword ? "text-success" : "text-destructive"}`}
-              role={password === confirmPassword ? "status" : "alert"}
-              aria-live="polite"
-            >
-              {password === confirmPassword ? t("passwordsMatch") : t("passwordMismatch")}
-            </p>
-          ) : null}
-        </>
+          onInputChange={() => setPasswordMismatch(false)}
+        />
       ) : null}
       {offline || feedback.formErrorKey ? (
         <FieldError role="alert" aria-live="assertive">
