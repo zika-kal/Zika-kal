@@ -117,19 +117,16 @@ function PasswordStrengthFeedback({
     <section
       aria-label={labels.requirements}
       aria-live="polite"
-      className="grid gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:p-4"
+      className="grid gap-2 px-1 pb-1"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium">{labels.strength}</span>
-        <span
-          className="text-sm font-semibold"
-          data-password-strength={strength}
-        >
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="font-medium text-foreground-secondary">{labels.strength}</span>
+        <span className="font-semibold" data-password-strength={strength}>
           {strengthLabel}
         </span>
       </div>
       <div
-        className="grid grid-cols-4 gap-1.5"
+        className="grid grid-cols-4 gap-1"
         role="img"
         aria-label={`${labels.strength}: ${strengthLabel}`}
       >
@@ -137,24 +134,26 @@ function PasswordStrengthFeedback({
           <span
             key={segment}
             aria-hidden="true"
-            className={`h-1.5 rounded-full ${segment <= Math.ceil(passed / 5 * 4) ? "bg-primary" : "bg-muted"}`}
+            className={`h-1 rounded-full ${segment <= Math.ceil(passed / 5 * 4) ? "bg-primary" : "bg-muted"}`}
           />
         ))}
       </div>
-      <div className="grid gap-2">
-        <p className="text-xs font-medium text-foreground-secondary">{labels.requirements}</p>
-        <ul className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-          {items.map(([key, label, met]) => (
-            <li key={key} className="flex min-w-0 items-start gap-2">
-              <Check
-                aria-hidden="true"
-                className={`mt-0.5 size-3.5 shrink-0 ${met ? "text-success" : "text-muted-foreground"}`}
-              />
-              <span className={met ? "text-success" : "text-foreground-secondary"}>{label}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <p className="pt-1 text-xs font-medium text-foreground-secondary">
+        {labels.requirements}
+      </p>
+      <ul className="grid gap-1.5 text-sm">
+        {items.map(([key, label, met]) => (
+          <li key={key} className="flex min-w-0 items-center gap-2">
+            <Check
+              aria-hidden="true"
+              className={`size-4 shrink-0 ${met ? "text-success" : "text-muted-foreground"}`}
+            />
+            <span className={met ? "text-success" : "text-foreground-secondary"}>
+              {label}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
