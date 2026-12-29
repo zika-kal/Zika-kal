@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { isLocale } from "@/i18n/locales";
 import { supabaseIdentityProvider } from "@/modules/identity/identity.server";
 import { SignOutForm } from "./sign-out-form";
+import { SignOutAllDevicesForm } from "./sign-out-all-devices-form";
 import Link from "next/link";
 
 export default async function AccountSecurityPage({
@@ -43,6 +44,10 @@ export default async function AccountSecurityPage({
             {t("passwordEntry")}
           </Link>
           <SignOutForm locale={lang} />
+          <div className="grid gap-3">
+            <p className="text-sm text-foreground-secondary">{t("signOutAllDevicesHint")}</p>
+            <SignOutAllDevicesForm locale={lang} />
+          </div>
         </div>
       </section>
     </main>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
@@ -33,6 +33,13 @@ export function RecoveryForm({
     initialState,
   );
   const [email, setEmail] = useState(state.email ?? "");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  useEffect(() => {
+    setPassword("");
+    setConfirmPassword("");
+  }, [state]);
   const emailErrorKey =
     !reset && state.field === "email"
       ? authErrorMessageKey(state.code)
@@ -99,6 +106,8 @@ export function RecoveryForm({
               id="reset-password"
               name="password"
               type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
               autoComplete="new-password"
               required
               aria-invalid={passwordErrorKey ? true : undefined}
@@ -120,6 +129,8 @@ export function RecoveryForm({
               id="reset-confirm-password"
               name="confirmPassword"
               type="password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
               autoComplete="new-password"
               required
               aria-invalid={confirmationErrorKey ? true : undefined}

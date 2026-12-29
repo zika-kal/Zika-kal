@@ -31,9 +31,11 @@ vi.mock("@/modules/identity/identity.server", () => ({
 
 import {
   requestPasswordReset,
+  resendConfirmation,
   signIn,
   signUp,
   signOut as signOutAction,
+  signOutAllDevices,
   updatePassword,
 } from "./auth";
 import {
@@ -1043,7 +1045,41 @@ describe("authentication actions", () => {
     await expect(
       signOutAction({ code: "idle" }, formData([["locale", "en"]])),
     ).rejects.toThrow("redirect:/en");
+    expect(signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("signs out all sessions only through the explicit all-devices action", async () => {
+    const signOut = vi.fn().mockResolvedValue({ error: null });
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { signOut } });
+    await expect(
+      signOutAllDevices({ code: "idle" }, formData([["locale", "en"]])),
+    ).rejects.toThrow("redirect:/en");
     expect(signOut).toHaveBeenCalledWith({ scope: "global" });
+  });
+
+  it("resends signup confirmation with the configured localized callback and a neutral result", async () => {
+    const resend = vi.fn().mockResolvedValue({ error: null });
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { resend } });
+    await expect(
+      resendConfirmation(
+        { code: "idle" },
+        formData([["email", "user@example.com"], ["locale", "en"]]),
+      ),
+    ).resolves.toEqual({ code: "check_email", email: "user@example.com" });
+    expect(resend).toHaveBeenCalledWith({
+      type: "signup",
+      email: "user@example.com",
+      options: { emailRedirectTo: "https://zika.test/en/auth/callback" },
+    });
+  });
+
+  it("rejects invalid confirmation-resend email before contacting Supabase", async () => {
+    const resend = vi.fn();
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { resend } });
+    await expect(
+      resendConfirmation({ code: "idle" }, formData([["email", "invalid"]])),
+    ).resolves.toEqual({ code: "invalid_email", email: "invalid", field: "email" });
+    expect(resend).not.toHaveBeenCalled();
   });
 
   it("requires a verified session before accepting a password update", async () => {
@@ -1129,6 +1165,34 @@ describe("authentication actions", () => {
       password: "New-Password-123!",
     });
     expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+
+  it("rejects a new password containing the authenticated email identifier", async () => {
+    const updateUser = vi.fn();
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: {
+        getClaims: vi.fn().mockResolvedValue({
+          data: { claims: { sub: "authenticated-user", email: "username@example.com" } },
+          error: null,
+        }),
+        updateUser,
+      },
+    });
+    mocks.resolveIdentity.mockResolvedValue({
+      ...SYNTHETIC_CUSTOMER_CONTEXT,
+      userId: "authenticated-user",
+    });
+    await expect(
+      updatePassword(
+        { code: "idle" },
+        formData([
+          ["password", "UserName!2026"],
+          ["confirmPassword", "UserName!2026"],
+          ["locale", "en"],
+        ]),
+      ),
+    ).resolves.toEqual({ code: "weak_password", field: "password" });
+    expect(updateUser).not.toHaveBeenCalled();
   });
 
   it("reports identity backend failures during password update without claiming expiration", async () => {
