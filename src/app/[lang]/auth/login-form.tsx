@@ -133,14 +133,30 @@ export function LoginForm({
     return signUp(previousState, prepared.formData);
   }
 
+  async function submitAction(
+    previousState: AuthActionState,
+    submittedData: FormData,
+  ): Promise<AuthActionState> {
+    const nextState =
+      mode === "login"
+        ? await signIn(previousState, submittedData)
+        : await registerAction(previousState, submittedData);
+
+    if (nextState.code === "check_email") {
+      setPassword("");
+      setConfirmPassword("");
+    } else if (mode === "login" && nextState.code !== "idle") {
+      setPassword("");
+    }
+
+    return nextState;
+  }
+
   const [resendState, resendAction, resendPending] = useActionState(
     resendConfirmation,
     initialState,
   );
-  const [state, action, pending] = useActionState(
-    mode === "login" ? signIn : registerAction,
-    initialState,
-  );
+  const [state, action, pending] = useActionState(submitAction, initialState);
   const [email, setEmail] = useState(state.email ?? "");
   const [fullName, setFullName] = useState(state.fullName ?? "");
 
@@ -149,17 +165,6 @@ export function LoginForm({
     window.addEventListener("online", handleOnline);
     return () => window.removeEventListener("online", handleOnline);
   }, []);
-
-  useEffect(() => {
-    if (state.code === "check_email") {
-      setPassword("");
-      setConfirmPassword("");
-      return;
-    }
-    if (mode === "login" && state.code !== "idle") {
-      setPassword("");
-    }
-  }, [mode, state]);
 
   const isRegister = mode === "register";
   const idPrefix = isRegister ? "register" : "login";

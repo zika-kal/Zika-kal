@@ -438,15 +438,15 @@ export async function updatePassword(
   return authActionState("password_updated", formData);
 }
 
-export async function signOut(
-  _state: AuthActionState,
+async function runSignOut(
+  scope: "local" | "global",
   formData: FormData,
 ): Promise<AuthActionState> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return authActionState("backend_unavailable", formData);
 
   try {
-    const { error } = await supabase.auth.signOut({ scope: "global" });
+    const { error } = await supabase.auth.signOut({ scope });
     if (error) {
       return mappedAuthActionState(error, "logout", formData);
     }
@@ -455,4 +455,18 @@ export async function signOut(
   }
 
   redirect(`/${safeLocale(formData)}`);
+}
+
+export async function signOut(
+  _state: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  return runSignOut("local", formData);
+}
+
+export async function signOutAllDevices(
+  _state: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  return runSignOut("global", formData);
 }

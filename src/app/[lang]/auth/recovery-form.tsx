@@ -29,27 +29,34 @@ export function RecoveryForm({
   reset?: boolean;
 }) {
   const t = useTranslations("Auth");
-  const [state, action, pending] = useActionState(
-    reset ? updatePassword : requestPasswordReset,
-    initialState,
-  );
-  const [email, setEmail] = useState(state.email ?? "");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [offline, setOffline] = useState(false);
+
+  async function submitAction(
+    previousState: AuthActionState,
+    submittedData: FormData,
+  ): Promise<AuthActionState> {
+    const nextState = reset
+      ? await updatePassword(previousState, submittedData)
+      : await requestPasswordReset(previousState, submittedData);
+
+    if (reset && nextState.code === "password_updated") {
+      setPassword("");
+      setConfirmPassword("");
+    }
+
+    return nextState;
+  }
+
+  const [state, action, pending] = useActionState(submitAction, initialState);
+  const [email, setEmail] = useState(state.email ?? "");
 
   useEffect(() => {
     const handleOnline = () => setOffline(false);
     window.addEventListener("online", handleOnline);
     return () => window.removeEventListener("online", handleOnline);
   }, []);
-
-  useEffect(() => {
-    if (reset && state.code === "password_updated") {
-      setPassword("");
-      setConfirmPassword("");
-    }
-  }, [reset, state.code]);
 
   const emailErrorKey =
     !reset && state.field === "email"

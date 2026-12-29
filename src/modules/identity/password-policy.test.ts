@@ -19,6 +19,14 @@ describe("password input validation", () => {
     expect(passwordInputSchema.safeParse("Password1!").success).toBe(true);
   });
 
+  it("rejects passwords missing required character types", () => {
+    expect(passwordInputSchema.safeParse("x").success).toBe(false);
+    expect(passwordInputSchema.safeParse("X").success).toBe(false);
+    expect(passwordInputSchema.safeParse("1234").success).toBe(false);
+    expect(passwordInputSchema.safeParse("!@#$").success).toBe(false);
+    expect(passwordInputSchema.safeParse("legacy password").success).toBe(false);
+  });
+
   it("accepts every special character supported by Supabase Auth", () => {
     for (const character of [...supportedSpecialCharacters]) {
       expect(passwordInputSchema.safeParse(`Password1${character}`).success).toBe(true);

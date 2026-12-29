@@ -290,6 +290,7 @@
     "passwordEntry": "Update password",
     "signOut": "Sign out",
     "home": "Back to ZIKA",
+    "signOutAllDevices": "Sign out all devices",
     "emailNotConfirmed": "Please confirm your email first. Resend the confirmation link?",
     "providerEmailNeedsVerification": "We've sent you an email to verify your address. Check your inbox.",
     "captchaFailed": "Security check failed. Please try again.",

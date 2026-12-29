@@ -1156,7 +1156,7 @@ describe("authentication actions", () => {
     await expect(
       signOutAction({ code: "idle" }, formData([["locale", "en"]])),
     ).rejects.toThrow("redirect:/en");
-    expect(signOut).toHaveBeenCalledWith({ scope: "global" });
+    expect(signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
   it("requires a verified session before accepting a password update", async () => {
