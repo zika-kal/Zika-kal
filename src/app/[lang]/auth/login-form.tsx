@@ -266,13 +266,15 @@ export function LoginForm({
       </Button>
       <div className="grid gap-4 border-t border-border pt-5 text-sm">
         {mode === "login" ? (
-          <Link
-            className="min-h-10 justify-self-start rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            href="/forgot-password"
-          >
-            {t("forgotPassword")}
-          </Link>
-          <ResendConfirmationForm locale={locale} email={email} />
+          <>
+            <Link
+              className="min-h-10 justify-self-start rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              href="/forgot-password"
+            >
+              {t("forgotPassword")}
+            </Link>
+            <ResendConfirmationForm locale={locale} email={email} />
+          </>
         ) : null}
         <p className="text-foreground-secondary">
           {t(mode === "login" ? "registerPrompt" : "loginPrompt")}{" "}
