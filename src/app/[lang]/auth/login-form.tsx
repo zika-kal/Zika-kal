@@ -117,16 +117,16 @@ function PasswordStrengthFeedback({
     <section
       aria-label={labels.requirements}
       aria-live="polite"
-      className="grid gap-2 px-1 pb-1"
+      className="grid gap-1"
     >
-      <div className="flex items-center justify-between gap-3 text-sm">
+      <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-medium text-foreground-secondary">{labels.strength}</span>
         <span className="font-semibold" data-password-strength={strength}>
           {strengthLabel}
         </span>
       </div>
       <div
-        className="grid grid-cols-4 gap-1"
+        className="grid grid-cols-4 gap-0.5"
         role="img"
         aria-label={`${labels.strength}: ${strengthLabel}`}
       >
@@ -134,19 +134,19 @@ function PasswordStrengthFeedback({
           <span
             key={segment}
             aria-hidden="true"
-            className={`h-1 rounded-full ${segment <= Math.ceil(passed / 5 * 4) ? "bg-primary" : "bg-muted"}`}
+            className={`h-0.5 rounded-full ${segment <= Math.ceil(passed / 5 * 4) ? "bg-primary" : "bg-muted"}`}
           />
         ))}
       </div>
-      <p className="pt-1 text-xs font-medium text-foreground-secondary">
+      <p className="text-[11px] font-medium text-foreground-secondary">
         {labels.requirements}
       </p>
-      <ul className="grid gap-1.5 text-sm">
+      <ul className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs">
         {items.map(([key, label, met]) => (
-          <li key={key} className="flex min-w-0 items-center gap-2">
+          <li key={key} className="flex min-w-0 items-center gap-1.5">
             <Check
               aria-hidden="true"
-              className={`size-4 shrink-0 ${met ? "text-success" : "text-muted-foreground"}`}
+              className={`size-3 shrink-0 ${met ? "text-success" : "text-muted-foreground"}`}
             />
             <span className={met ? "text-success" : "text-foreground-secondary"}>
               {label}
