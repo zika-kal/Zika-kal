@@ -290,9 +290,7 @@
     "passwordEntry": "የይለፍ ቃል አዘምን",
     "signOut": "ውጣ",
     "home": "ወደ ZIKA ተመለስ",
-<<<<<<< HEAD
-    "signOutAllDevices": "ከሁሉም መሣሪያዎች ውጣ"
-=======
+    "signOutAllDevices": "ከሁሉም መሣሪያዎች ውጣ",
     "emailNotConfirmed": "ኢሜይልዎን ማረጋገጥ ያስፈልጋል። የማረጋገጫ አገናኝ እንደገና ይላክ?",
     "providerEmailNeedsVerification": "ኢሜይልዎን ለማረጋገጥ መልዕክት ልከናል። ሳጥንዎን ይመልከቱ።",
     "captchaFailed": "የደህንነት ማረጋገጫው አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
@@ -307,7 +305,6 @@
     "genericError": "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
     "offline": "ከበይነመረብ ጋር አልተገናኙም። ግንኙነትዎን ያረጋግጡ።",
     "resendConfirmation": "የማረጋገጫ ኢሜይል እንደገና ላክ"
->>>>>>> origin/preview
   },
   "UIStates": {
     "loading": {
