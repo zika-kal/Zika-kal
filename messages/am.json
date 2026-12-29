@@ -304,7 +304,19 @@
     "mfaVerificationRejected": "ማረጋገጫው ተከልክሏል። ድጋፍን ያነጋግሩ።",
     "genericError": "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
     "offline": "ከበይነመረብ ጋር አልተገናኙም። ግንኙነትዎን ያረጋግጡ።",
-    "resendConfirmation": "የማረጋገጫ ኢሜይል እንደገና ላክ"
+    "resendConfirmation": "የማረጋገጫ ኢሜይል እንደገና ላክ",
+    "passwordStrength": "የይለፍ ቃል ጥንካሬ",
+    "strengthWeak": "ደካማ",
+    "strengthFair": "መካከለኛ",
+    "strengthGood": "ጥሩ",
+    "strengthStrong": "ጠንካራ",
+    "passwordRequirements": "የይለፍ ቃል መስፈርቶች",
+    "requirementMinLength": "ቢያንስ {minLength} ቁምፊዎች",
+    "requirementLowercase": "ቢያንስ አንድ ትንሽ ፊደል",
+    "requirementUppercase": "ቢያንስ አንድ ትልቅ ፊደል",
+    "requirementNumber": "ቢያንስ አንድ ቁጥር",
+    "requirementSpecial": "ቢያንስ አንድ ልዩ ምልክት",
+    "passwordsMatch": "የይለፍ ቃሎቹ ተዛምደዋል።"
   },
   "UIStates": {
     "loading": {
