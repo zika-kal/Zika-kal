@@ -178,4 +178,21 @@ describe("authentication form structure", () => {
     expect(markup).toContain('aria-invalid="true"');
     expect(markup).toContain("weakPassword");
   });
+
+  it("renders live password strength and requirements only in registration mode", () => {
+    const registerMarkup = renderToStaticMarkup(
+      <LoginForm locale="en" mode="register" />,
+    );
+    const loginMarkup = renderToStaticMarkup(
+      <LoginForm locale="en" mode="login" />,
+    );
+
+    expect(registerMarkup).toContain("passwordStrength");
+    expect(registerMarkup).toContain("requirementMinLength");
+    expect(registerMarkup).toContain("requirementLowercase");
+    expect(registerMarkup).toContain("requirementUppercase");
+    expect(registerMarkup).toContain("requirementNumber");
+    expect(registerMarkup).toContain("requirementSpecial");
+    expect(loginMarkup).not.toContain("passwordStrength");
+  });
 });
