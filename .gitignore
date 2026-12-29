@@ -41,6 +41,8 @@ yarn-error.log*
 next-env.d.ts
 repomix-output.xml
 .mcp.json
+.mcp.json.bak
+/.vscode/settings.json
 
 # Playwright test artifacts
 /test-results/
