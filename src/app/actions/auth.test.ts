@@ -35,6 +35,7 @@ import {
   signIn,
   signUp,
   signOut as signOutAction,
+  signOutAllDevices,
   updatePassword,
 } from "./auth";
 import {
@@ -139,7 +140,7 @@ describe("authentication actions", () => {
     mocks.createSupabaseServerClient.mockResolvedValue({ auth: { resend } });
     await expect(resendConfirmation({ code: "idle" }, formData([
       ["email", "person@example.com"],
-    ]))).resolves.toEqual({ code: "rate_limited", email: "person@example.com" });
+    ]))).resolves.toEqual({ code: "email_rate_limited", email: "person@example.com" });
   });
 
   it("rejects malformed login credentials before contacting Supabase", async () => {
@@ -1084,7 +1085,7 @@ describe("authentication actions", () => {
       );
 
     await expect(request()).resolves.toEqual({
-      code: "rate_limited",
+      code: "email_rate_limited",
       email: "user@example.com",
     });
     await expect(request()).resolves.toEqual({
@@ -1122,6 +1123,18 @@ describe("authentication actions", () => {
       signOutAction({ code: "idle" }, formData([["locale", "en"]])),
     ).resolves.toEqual({ code: "auth_failed" });
     expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+
+  it("uses global scope when signing out all devices", async () => {
+    const signOut = vi.fn().mockResolvedValue({ error: null });
+    mocks.createSupabaseServerClient.mockResolvedValue({
+      auth: { signOut },
+    });
+
+    await expect(
+      signOutAllDevices({ code: "idle" }, formData([["locale", "en"]])),
+    ).rejects.toThrow("redirect:/en");
+    expect(signOut).toHaveBeenCalledWith({ scope: "global" });
   });
 
   it("maps thrown logout network failures without exposing provider details", async () => {

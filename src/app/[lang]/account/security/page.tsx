@@ -42,7 +42,8 @@ export default async function AccountSecurityPage({
           >
             {t("passwordEntry")}
           </Link>
-          <SignOutForm locale={lang} />
+          <SignOutForm locale={lang} scope="local" />
+          <SignOutForm locale={lang} scope="global" />
         </div>
       </section>
     </main>

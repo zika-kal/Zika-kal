@@ -20,7 +20,7 @@ export const AUTH_ERROR_MESSAGE_KEYS = {
   captcha_failed: "captchaFailed",
   validation_failed: "validationFailed",
   insufficient_aal: "insufficientAal",
-  temporary_failure: "genericError",
+  temporary_failure: "temporaryFailure",
   account_unavailable: "accountUnavailable",
   signup_unavailable: "signupUnavailable",
   invalid_link: "invalidLink",
@@ -89,7 +89,9 @@ export function mapSupabaseAuthError(
 ): AuthErrorCode {
   if (isAuthRetryableFetchError(error)) return "temporary_failure";
   if (isAuthWeakPasswordError(error)) return "weak_password";
-  if (!isAuthError(error)) return "generic_error";
+  if (!isAuthError(error)) {
+    return operation === "logout" ? "auth_failed" : "generic_error";
+  }
 
   const code = error.code ?? "";
   const status = error.status;
@@ -148,6 +150,7 @@ export function mapSupabaseAuthError(
     if (code === "email_address_not_authorized") return "generic_error";
   }
 
+  if (operation === "logout") return "auth_failed";
   return "generic_error";
 }
 
