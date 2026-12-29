@@ -31,6 +31,7 @@ vi.mock("@/modules/identity/identity.server", () => ({
 
 import {
   requestPasswordReset,
+  resendConfirmation,
   signIn,
   signUp,
   signOut as signOutAction,
@@ -116,6 +117,31 @@ describe("authentication actions", () => {
     return { signInWithPassword, rpc };
   }
 
+  it("resends signup confirmation without exposing whether an email is registered", async () => {
+    const resend = vi.fn().mockResolvedValue({ error: null });
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { resend } });
+    await expect(resendConfirmation({ code: "idle" }, formData([
+      ["email", "person@example.com"], ["locale", "en"],
+    ]))).resolves.toEqual({ code: "check_email", email: "person@example.com" });
+    expect(resend).toHaveBeenCalledWith({ type: "signup", email: "person@example.com" });
+  });
+
+  it("returns a neutral confirmation when Supabase reports no matching signup account", async () => {
+    const resend = vi.fn().mockResolvedValue({ error: providerError("user_not_found") });
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { resend } });
+    await expect(resendConfirmation({ code: "idle" }, formData([
+      ["email", "unknown@example.com"],
+    ]))).resolves.toEqual({ code: "check_email", email: "unknown@example.com" });
+  });
+
+  it("preserves the resend rate-limit message", async () => {
+    const resend = vi.fn().mockResolvedValue({ error: providerError("over_email_send_rate_limit", 429) });
+    mocks.createSupabaseServerClient.mockResolvedValue({ auth: { resend } });
+    await expect(resendConfirmation({ code: "idle" }, formData([
+      ["email", "person@example.com"],
+    ]))).resolves.toEqual({ code: "rate_limited", email: "person@example.com" });
+  });
+
   it("rejects malformed login credentials before contacting Supabase", async () => {
     const result = await signIn(
       { code: "idle" },
@@ -129,6 +155,31 @@ describe("authentication actions", () => {
       code: "invalid_email",
       email: "not-an-email",
       field: "email",
+    });
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
+  it("distinguishes a missing signup password from a non-empty weak password", async () => {
+    const empty = await signUp({ code: "idle" }, formData([
+      ["email", "person@example.com"],
+      ["password", ""],
+      ["confirmPassword", ""],
+    ]));
+    expect(empty).toEqual({
+      code: "password_required",
+      email: "person@example.com",
+      field: "password",
+    });
+
+    const weak = await signUp({ code: "idle" }, formData([
+      ["email", "person@example.com"],
+      ["password", "Aa1!abc"],
+      ["confirmPassword", "Aa1!abc"],
+    ]));
+    expect(weak).toEqual({
+      code: "weak_password",
+      email: "person@example.com",
+      field: "password",
     });
     expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
@@ -148,6 +199,32 @@ describe("authentication actions", () => {
       email: "not-an-email",
       field: "email",
     });
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
+  it("bounds email and full-name values returned in action state", async () => {
+    const oversizedEmail = `${"a".repeat(321)}@example.com`;
+    const login = await signIn(
+      { code: "idle" },
+      formData([
+        ["email", oversizedEmail],
+        ["password", "x"],
+      ]),
+    );
+    expect(login.email).toHaveLength(320);
+    expect(login.field).toBe("email");
+
+    const signup = await signUp(
+      { code: "idle" },
+      formData([
+        ["email", "person@example.com"],
+        ["full_name", "N".repeat(201)],
+        ["password", "Aa1!abcd"],
+        ["confirmPassword", "Aa1!abcd"],
+      ]),
+    );
+    expect(signup.fullName).toHaveLength(200);
+    expect(signup.field).toBe("full_name");
     expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
@@ -350,7 +427,7 @@ describe("authentication actions", () => {
     });
   });
 
-  it("uses the generic login outcome for an unconfirmed email", async () => {
+  it("shows the email confirmation outcome for an unconfirmed email", async () => {
     makeAuthSupabase({
       signInError: providerError("email_not_confirmed"),
     });
@@ -364,7 +441,7 @@ describe("authentication actions", () => {
         ]),
       ),
     ).resolves.toEqual({
-      code: "invalid_credentials",
+      code: "email_not_confirmed",
       email: SYNTHETIC_USER.email,
     });
   });
@@ -458,6 +535,42 @@ describe("authentication actions", () => {
       code: "backend_unavailable",
       email: SYNTHETIC_USER.email,
     });
+  });
+
+  it("reports an empty signup password as required", async () => {
+    const result = await signUp(
+      { code: "idle" },
+      formData([
+        ["email", "user@example.com"],
+        ["password", ""],
+        ["confirmPassword", ""],
+      ]),
+    );
+
+    expect(result).toEqual({
+      code: "password_required",
+      email: "user@example.com",
+      field: "password",
+    });
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
+  it("reports a non-empty password that fails complexity as weak, not missing", async () => {
+    const result = await signUp(
+      { code: "idle" },
+      formData([
+        ["email", "user@example.com"],
+        ["password", "Password123"],
+        ["confirmPassword", "Password123"],
+      ]),
+    );
+
+    expect(result).toEqual({
+      code: "weak_password",
+      email: "user@example.com",
+      field: "password",
+    });
+    expect(mocks.createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
   it("ignores client-supplied role data during registration", async () => {

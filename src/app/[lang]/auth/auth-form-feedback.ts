@@ -3,7 +3,8 @@ import { authErrorMessageKey } from "@/modules/identity/auth-errors";
 
 export function getAuthFormFeedback(
   state: AuthActionState,
-  callbackError?: "auth_failed" | "backend_unavailable" | "invalid_link" |
+  callbackError?: "auth_failed" | "backend_unavailable" | "generic_error" |
+    "invalid_link" | "invalid_session" | "provider_email_needs_verification" |
     "rate_limited" | "temporary_failure" | "session_expired",
   passwordMismatch = false,
 ) {
@@ -32,7 +33,7 @@ export function getAuthFormFeedback(
     passwordErrorKey,
     confirmationErrorKey,
     formErrorKey:
-      hasFieldError || state.code === "check_email"
+      hasFieldError || state.code === "check_email" || errorCode === "provider_email_needs_verification" || state.code === "provider_email_needs_verification"
         ? null
         : authErrorMessageKey(
             passwordMismatch ? "password_mismatch" : errorCode ?? "idle",

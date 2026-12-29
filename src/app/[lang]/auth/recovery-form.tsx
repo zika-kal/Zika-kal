@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/form";
 import type { Locale } from "@/i18n/locales";
 import { authErrorMessageKey } from "@/modules/identity/auth-errors";
+import { MIN_PASSWORD_LENGTH } from "@/modules/identity/password-policy";
 
 const initialState: AuthActionState = { code: "idle" };
 
@@ -33,6 +34,23 @@ export function RecoveryForm({
     initialState,
   );
   const [email, setEmail] = useState(state.email ?? "");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    const handleOnline = () => setOffline(false);
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, []);
+
+  useEffect(() => {
+    if (reset && state.code === "password_updated") {
+      setPassword("");
+      setConfirmPassword("");
+    }
+  }, [reset, state.code]);
+
   const emailErrorKey =
     !reset && state.field === "email"
       ? authErrorMessageKey(state.code)
@@ -63,7 +81,10 @@ export function RecoveryForm({
       noValidate
       aria-busy={pending || undefined}
       onSubmit={(event) => {
-        if (pending) event.preventDefault();
+        if (pending || (typeof navigator !== "undefined" && !navigator.onLine)) {
+          event.preventDefault();
+          if (typeof navigator !== "undefined" && !navigator.onLine) setOffline(true);
+        }
       }}
     >
       <input type="hidden" name="locale" value={locale} />
@@ -78,6 +99,7 @@ export function RecoveryForm({
             inputMode="email"
             dir="ltr"
             required
+            maxLength={320}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             aria-invalid={emailErrorKey ? true : undefined}
@@ -101,6 +123,8 @@ export function RecoveryForm({
               type="password"
               autoComplete="new-password"
               required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
               aria-invalid={passwordErrorKey ? true : undefined}
               aria-describedby={
                 passwordErrorKey ? "reset-password-error" : undefined
@@ -108,7 +132,9 @@ export function RecoveryForm({
             />
             {passwordErrorKey ? (
               <FieldError id="reset-password-error">
-                {t(passwordErrorKey)}
+                {passwordErrorKey === "weakPassword"
+                  ? t("weakPassword", { minLength: MIN_PASSWORD_LENGTH })
+                  : t(passwordErrorKey)}
               </FieldError>
             ) : null}
           </Field>
@@ -122,6 +148,8 @@ export function RecoveryForm({
               type="password"
               autoComplete="new-password"
               required
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
               aria-invalid={confirmationErrorKey ? true : undefined}
               aria-describedby={
                 confirmationErrorKey
@@ -137,9 +165,9 @@ export function RecoveryForm({
           </Field>
         </>
       )}
-      {errorKey ? (
+      {offline || errorKey ? (
         <FieldError role="alert" aria-live="assertive">
-          {t(errorKey)}
+          {t(offline ? "offline" : errorKey!)}
         </FieldError>
       ) : null}
       {state.code === "password_reset" ? (
