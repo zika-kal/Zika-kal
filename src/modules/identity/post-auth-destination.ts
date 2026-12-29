@@ -24,5 +24,5 @@ export function resolvePostAuthDestination(next: unknown, locale: string): strin
   const [, lang, segment] = parsed.pathname.split("/");
   if (lang !== locale) return null;
   if (!segment || !(POST_AUTH_ALLOWED_SEGMENTS as readonly string[]).includes(segment)) return null;
-  return \`\${parsed.pathname}\${parsed.search}\`;
+  return parsed.pathname + parsed.search;
 }
