@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   signIn,
@@ -20,7 +20,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { getAuthFormFeedback } from "./auth-form-feedback";
 import { prepareRegistrationFormData } from "./registration-form-data";
-import { MIN_PASSWORD_LENGTH } from "@/modules/identity/password-policy";
+import { getPasswordRequirements, MIN_PASSWORD_LENGTH } from "@/modules/identity/password-policy";
 import { authErrorMessageKey } from "@/modules/identity/auth-errors";
 
 const initialState: AuthActionState = { code: "idle" };
@@ -90,6 +90,72 @@ function PasswordField({
       </div>
       {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
     </Field>
+  );
+}
+
+
+function PasswordStrengthFeedback({
+  password,
+  labels,
+}: {
+  password: string;
+  labels: Record<string, string>;
+}) {
+  const requirements = getPasswordRequirements(password);
+  const passed = Object.values(requirements).filter(Boolean).length;
+  const strength = passed <= 1 ? "weak" : passed <= 3 ? "fair" : passed === 4 ? "good" : "strong";
+  const strengthLabel = labels[strength];
+  const items = [
+    ["minLength", labels.minLength, requirements.minLength],
+    ["lowercase", labels.lowercase, requirements.lowercase],
+    ["uppercase", labels.uppercase, requirements.uppercase],
+    ["number", labels.number, requirements.number],
+    ["special", labels.special, requirements.special],
+  ] as const;
+
+  return (
+    <section
+      aria-label={labels.requirements}
+      aria-live="polite"
+      className="grid gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:p-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-medium">{labels.strength}</span>
+        <span
+          className="text-sm font-semibold"
+          data-password-strength={strength}
+        >
+          {strengthLabel}
+        </span>
+      </div>
+      <div
+        className="grid grid-cols-4 gap-1.5"
+        role="img"
+        aria-label={`${labels.strength}: ${strengthLabel}`}
+      >
+        {[1, 2, 3, 4].map((segment) => (
+          <span
+            key={segment}
+            aria-hidden="true"
+            className={`h-1.5 rounded-full ${segment <= Math.ceil(passed / 5 * 4) ? "bg-primary" : "bg-muted"}`}
+          />
+        ))}
+      </div>
+      <div className="grid gap-2">
+        <p className="text-xs font-medium text-foreground-secondary">{labels.requirements}</p>
+        <ul className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+          {items.map(([key, label, met]) => (
+            <li key={key} className="flex min-w-0 items-start gap-2">
+              <Check
+                aria-hidden="true"
+                className={`mt-0.5 size-3.5 shrink-0 ${met ? "text-success" : "text-muted-foreground"}`}
+              />
+              <span className={met ? "text-success" : "text-foreground-secondary"}>{label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -252,9 +318,28 @@ export function LoginForm({
         onValueChange={setPassword}
         onInputChange={() => setPasswordMismatch(false)}
       />
+      {isRegister && password.length > 0 ? (
+        <PasswordStrengthFeedback
+          password={password}
+          labels={{
+            strength: t("passwordStrength"),
+            weak: t("strengthWeak"),
+            fair: t("strengthFair"),
+            good: t("strengthGood"),
+            strong: t("strengthStrong"),
+            requirements: t("passwordRequirements"),
+            minLength: t("requirementMinLength", { minLength: MIN_PASSWORD_LENGTH }),
+            lowercase: t("requirementLowercase"),
+            uppercase: t("requirementUppercase"),
+            number: t("requirementNumber"),
+            special: t("requirementSpecial"),
+          }}
+        />
+      ) : null}
       {isRegister ? (
-        <PasswordField
-          id="register-confirm-password"
+        <>
+          <PasswordField
+            id="register-confirm-password"
           name="confirmPassword"
           label={t("confirmPassword")}
           autoComplete="new-password"
@@ -264,8 +349,18 @@ export function LoginForm({
           error={confirmationError}
           value={confirmPassword}
           onValueChange={setConfirmPassword}
-          onInputChange={() => setPasswordMismatch(false)}
-        />
+            onInputChange={() => setPasswordMismatch(false)}
+          />
+          {confirmPassword.length > 0 && !confirmationError ? (
+            <p
+              className={`text-xs ${password === confirmPassword ? "text-success" : "text-destructive"}`}
+              role={password === confirmPassword ? "status" : "alert"}
+              aria-live="polite"
+            >
+              {password === confirmPassword ? t("passwordsMatch") : t("passwordMismatch")}
+            </p>
+          ) : null}
+        </>
       ) : null}
       {offline || feedback.formErrorKey ? (
         <FieldError role="alert" aria-live="assertive">
