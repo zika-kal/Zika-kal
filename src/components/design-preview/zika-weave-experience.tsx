@@ -409,7 +409,7 @@ export function ZikaWeaveExperience({ lang }: { lang: "am" | "en" }) {
   const active = selected >= 0 ? modules[selected] : null;
 
   return (
-    <main className={styles.experience} lang={lang}>
+    <main className={styles.experience} lang={lang} data-selected={selected >= 0} style={{ "--active-glow": active?.color ?? "#FE5101" } as React.CSSProperties}>
       <div className={styles.canvas} aria-hidden="true">
         <Canvas
           camera={{ position: [0, 0, 12], fov: 43 }}
