@@ -358,6 +358,7 @@ function WeaveScene({
   return (
     <group rotation={[-0.12, 0, 0]}>
       {strands}
+      <PageMockup selected={selected} reducedMotion={reducedMotion} />
       {modules.map((module, index) => (
         <Strand
           key={`v-${index}`}
