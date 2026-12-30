@@ -11,6 +11,22 @@
   font-family: var(--font-inter), var(--font-noto-sans-ethiopic), Arial, sans-serif;
 }
 
+.experience::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: 0.2;
+  background: radial-gradient(ellipse at 76% 48%, var(--active-glow) 0%, transparent 42%);
+  filter: blur(34px);
+  transition: background 500ms ease, opacity 500ms ease;
+}
+
+.experience[data-selected="true"]::before {
+  opacity: 0.34;
+}
+
 .canvas {
   position: fixed;
   inset: 0;
