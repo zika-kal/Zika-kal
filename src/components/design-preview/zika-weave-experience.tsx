@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import styles from "./zika-weave-experience.module.css";
@@ -135,6 +135,202 @@ function Strand({
         }}
       />
     </mesh>
+  );
+}
+
+function PageMockup({
+  selected,
+  reducedMotion,
+}: {
+  selected: number;
+  reducedMotion: boolean;
+}) {
+  const group = useRef<THREE.Group>(null);
+  const panelMaterial = useMemo(
+    () => new THREE.MeshStandardMaterial({
+      color: "#111318",
+      roughness: 0.3,
+      metalness: 0.18,
+      transparent: true,
+      opacity: 0.96,
+    }),
+    []
+  );
+  const accent = selected >= 0 ? modules[selected].color : "#FE5101";
+
+  useFrame(({ clock }, delta) => {
+    if (!group.current) return;
+    const visible = selected >= 0;
+    const targetY = visible ? 0.25 : -5.2;
+    const targetScale = visible ? 1 : 0.001;
+    group.current.position.y = THREE.MathUtils.damp(
+      group.current.position.y,
+      targetY,
+      reducedMotion ? 18 : 4.5,
+      delta
+    );
+    const nextScale = THREE.MathUtils.damp(
+      group.current.scale.x,
+      targetScale,
+      reducedMotion ? 18 : 5,
+      delta
+    );
+    group.current.scale.setScalar(nextScale);
+    group.current.rotation.y = THREE.MathUtils.damp(
+      group.current.rotation.y,
+      visible ? -0.2 : 0.35,
+      4,
+      delta
+    );
+    group.current.rotation.x = THREE.MathUtils.damp(
+      group.current.rotation.x,
+      visible ? -0.08 + (reducedMotion ? 0 : Math.sin(clock.elapsedTime * 0.7) * 0.025) : 0.5,
+      3,
+      delta
+    );
+  });
+
+  const bar = (width: number, x: number, y: number, color = "#555B66", height = 0.075) => (
+    <mesh position={[x, y, 0.105]}>
+      <boxGeometry args={[width, height, 0.025]} />
+      <meshBasicMaterial color={color} />
+    </mesh>
+  );
+
+  return (
+    <group ref={group} position={[2.65, -5.2, 1.5]} scale={0.001}>
+      <mesh position={[0, 0, -0.08]} castShadow>
+        <boxGeometry args={[3.45, 4.65, 0.16]} />
+        <primitive object={panelMaterial} attach="material" />
+      </mesh>
+      <mesh position={[0, 0, 0.015]}>
+        <planeGeometry args={[3.3, 4.5]} />
+        <meshBasicMaterial color="#171A21" />
+      </mesh>
+      <mesh position={[-1.43, 2.05, 0.08]}>
+        <boxGeometry args={[0.16, 0.16, 0.04]} />
+        <meshBasicMaterial color={accent} />
+      </mesh>
+      {[-1.13, -0.88, -0.63].map((x) => (
+        <mesh key={x} position={[x, 2.05, 0.08]}>
+          <sphereGeometry args={[0.045, 8, 8]} />
+          <meshBasicMaterial color="#6C717C" />
+        </mesh>
+      ))}
+      {bar(1.05, -0.88, 1.55, accent, 0.12)}
+      {bar(1.7, -0.55, 1.28, "#AEB4BF", 0.07)}
+      {bar(1.15, -0.83, 1.04, "#676E7A", 0.055)}
+
+      {selected === 0 && (
+        <>
+          {[0, 1, 2].map((i) => (
+            <group key={i} position={[-0.98 + (i % 2) * 1.25, 0.12 - Math.floor(i / 2) * 1.22, 0.16]}>
+              <mesh>
+                <boxGeometry args={[1.08, 0.92, 0.09]} />
+                <meshBasicMaterial color={i === 0 ? "#553020" : i === 1 ? "#273D45" : "#3A344A"} />
+              </mesh>
+              <mesh position={[0, -0.62, 0.02]}>
+                <boxGeometry args={[0.78, 0.055, 0.02]} />
+                <meshBasicMaterial color="#C6C8CD" />
+              </mesh>
+            </group>
+          ))}
+        </>
+      )}
+      {selected === 1 && (
+        <>
+          {[0, 1, 2].map((i) => (
+            <group key={i} position={[-0.78 + i * 0.78, 0.05, 0.18]}>
+              <mesh rotation={[0, 0, -0.08]}>
+                <boxGeometry args={[0.58, 1.35, 0.08]} />
+                <meshBasicMaterial color={i === 1 ? "#3D2B25" : "#2B303B"} />
+              </mesh>
+              <mesh position={[0, 0.38, 0.06]}>
+                <boxGeometry args={[0.34, 0.055, 0.02]} />
+                <meshBasicMaterial color={accent} />
+              </mesh>
+            </group>
+          ))}
+          {bar(2.35, 0, -1.05, "#858B96", 0.07)}
+          {bar(1.65, -0.35, -1.3, accent, 0.06)}
+        </>
+      )}
+      {selected === 2 && (
+        <>
+          {[0, 1, 2].map((i) => (
+            <group key={i} position={[-0.95, 0.28 - i * 0.72, 0.18]}>
+              <mesh>
+                <boxGeometry args={[0.38, 0.38, 0.08]} />
+                <meshBasicMaterial color={accent} />
+              </mesh>
+              {bar(1.55, 1.02, 0, "#AEB4BF", 0.06)}
+            </group>
+          ))}
+        </>
+      )}
+      {selected === 3 && (
+        <>
+          <mesh position={[0, 0.05, 0.2]}>
+            <boxGeometry args={[2.45, 1.15, 0.08]} />
+            <meshBasicMaterial color="#263B49" />
+          </mesh>
+          <mesh position={[-0.58, 0.05, 0.27]}>
+            <circleGeometry args={[0.28, 28]} />
+            <meshBasicMaterial color={accent} />
+          </mesh>
+          {[0, 1, 2].map((i) => bar(1.1, 0.58, -0.55 - i * 0.3, "#8C929D", 0.055))}
+        </>
+      )}
+      {selected === 4 && (
+        <>
+          <mesh position={[0, 0.15, 0.2]}>
+            <icosahedronGeometry args={[0.62, 1]} />
+            <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={0.65} metalness={0.5} roughness={0.2} />
+          </mesh>
+          <mesh position={[0, 0.15, 0.22]} rotation={[0.8, 0.4, 0]}>
+            <torusGeometry args={[0.9, 0.025, 8, 48]} />
+            <meshBasicMaterial color="#F5B59A" />
+          </mesh>
+          {bar(1.8, 0, -1.0, "#777F8B", 0.06)}
+          {bar(1.2, -0.3, -1.25, accent, 0.06)}
+        </>
+      )}
+      {selected === 5 && (
+        <>
+          {[0, 1, 2, 3].map((i) => (
+            <mesh key={i} position={[-0.85 + i * 0.55, -0.05 + i * 0.18, 0.2]}>
+              <boxGeometry args={[0.34, 0.38 + i * 0.22, 0.07]} />
+              <meshBasicMaterial color={i === 3 ? accent : "#68717D"} />
+            </mesh>
+          ))}
+          {bar(2.1, 0, -1.15, "#AEB4BF", 0.06)}
+        </>
+      )}
+      {selected === 6 && (
+        <>
+          {[0, 1, 2].map((i) => (
+            <group key={i} position={[-0.78 + (i % 2) * 1.25, 0.05 - Math.floor(i / 2) * 0.9, 0.18]}>
+              <mesh>
+                <boxGeometry args={[0.88, 0.62, 0.07]} />
+                <meshBasicMaterial color="#28323A" />
+              </mesh>
+              <mesh position={[0, -0.42, 0.03]}>
+                <sphereGeometry args={[0.12, 12, 12]} />
+                <meshBasicMaterial color={accent} />
+              </mesh>
+            </group>
+          ))}
+        </>
+      )}
+      <mesh position={[0, -1.96, 0.12]}>
+        <boxGeometry args={[2.8, 0.12, 0.05]} />
+        <meshBasicMaterial color="#343A45" />
+      </mesh>
+      <mesh position={[-0.83, -1.96, 0.16]}>
+        <boxGeometry args={[1.05, 0.09, 0.04]} />
+        <meshBasicMaterial color={accent} />
+      </mesh>
+    </group>
   );
 }
 
