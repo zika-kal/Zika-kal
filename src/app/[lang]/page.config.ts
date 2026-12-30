@@ -56,6 +56,11 @@ export const pageConfig = parsePageConfig({
         overrides: {},
       },
       {
+        id: "home-trust",
+        componentId: "home.trust",
+        overrides: {},
+      },
+      {
         id: "home-final-cta",
         componentId: "home.final-cta",
         overrides: {},
@@ -83,6 +88,12 @@ export const pageConfig = parsePageConfig({
       {
         id: "home.availability",
         component: "home.availability",
+        variant: "default",
+        overrides: {},
+      },
+      {
+        id: "home.trust",
+        component: "home.trust",
         variant: "default",
         overrides: {},
       },

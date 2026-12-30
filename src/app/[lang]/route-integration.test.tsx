@@ -102,6 +102,7 @@ describe("STEP D route integration", () => {
       "home-explore",
       "home-creator-paths",
       "home-availability",
+      "home-trust",
       "home-final-cta",
     ]);
   });

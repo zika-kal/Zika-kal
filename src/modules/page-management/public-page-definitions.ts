@@ -14,6 +14,7 @@ export const PUBLIC_PAGE_COPY_KEYS = [
   "developers",
   "contact",
   "faq",
+  "help",
   "terms",
   "privacy",
   "acceptableUse",
@@ -136,6 +137,14 @@ export const publicPageDefinitions = [
     hiddenFromPrimaryNavigation: true,
   },
   {
+    id: "public.help",
+    slug: ["help"],
+    copyKey: "help",
+    labelKey: "help",
+    lifecycle: "comingSoon",
+    hiddenFromPrimaryNavigation: true,
+  },
+  {
     id: "public.terms",
     slug: ["legal", "terms"],
     copyKey: "terms",
@@ -171,6 +180,26 @@ export const publicPageDefinitions = [
 
 export type PublicPageDefinition = (typeof publicPageDefinitions)[number];
 export type PublicPageId = PublicPageDefinition["id"];
+
+const componentIdByCopyKey: Record<string, string> = {
+  about: "public.page-content",
+  marketplace: "marketplace",
+  products: "products",
+  services: "services",
+  freelancers: "public.page-content",
+  courses: "courses",
+  aiTools: "public.page-content",
+  businesses: "public.page-content",
+  memberships: "public.page-content",
+  developers: "public.page-content",
+  contact: "contact",
+  faq: "faq",
+  help: "help",
+  terms: "legal/terms",
+  privacy: "legal/privacy",
+  acceptableUse: "legal/acceptable-use",
+  refunds: "legal/refunds",
+};
 
 export const publicPageConfigs: readonly PageConfig[] =
   publicPageDefinitions.map((definition) =>
@@ -211,14 +240,14 @@ export const publicPageConfigs: readonly PageConfig[] =
         sections: [
           {
             id: `${definition.copyKey}-content`,
-            componentId: "public.page-content",
+            componentId: componentIdByCopyKey[definition.copyKey] ?? "public.page-content",
             overrides: {},
           },
         ],
         components: [
           {
-            id: "public.page-content",
-            component: "public.page-content",
+            id: componentIdByCopyKey[definition.copyKey] ?? "public.page-content",
+            component: componentIdByCopyKey[definition.copyKey] ?? "public.page-content",
             variant: "default",
             overrides: {},
           },

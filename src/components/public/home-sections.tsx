@@ -175,6 +175,46 @@ export function HomeAvailabilitySection() {
   );
 }
 
+export function HomeTrustSection() {
+  const t = useTranslations("Home");
+  const steps = t.raw("trust.steps");
+  const stepList = Array.isArray(steps) ? (steps as Array<{ title: string; description: string }>) : undefined;
+
+  return (
+    <div className="grid gap-5 rounded-xl border border-border bg-surface-elevated p-6 sm:p-8">
+      <header className="grid gap-2">
+        <h2 className="font-heading text-title font-semibold">
+          {t("trust.title")}
+        </h2>
+        <p className="max-w-3xl text-foreground-secondary">
+          {t("trust.description")}
+        </p>
+      </header>
+      {stepList ? (
+        <ol className="grid gap-4">
+          {stepList.map((step) => (
+            <li
+              key={step.title}
+              className="grid gap-1 rounded-lg border border-border bg-background p-4"
+            >
+              <p className="text-sm font-semibold text-primary">
+                {step.title}
+              </p>
+              <p className="text-sm leading-relaxed text-foreground-secondary">
+                {step.description}
+              </p>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-sm text-foreground-secondary">
+          {t("availability.transparency")}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function HomeFinalCtaSection() {
   const t = useTranslations("Home");
 

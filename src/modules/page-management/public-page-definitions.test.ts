@@ -73,6 +73,7 @@ describe("public page definitions", () => {
       "/about",
       "/contact",
       "/faq",
+      "/help",
       "/legal/terms",
       "/legal/privacy",
       "/legal/acceptable-use",

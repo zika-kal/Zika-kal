@@ -69,6 +69,24 @@
       "title": "Learn what ZIKA is building",
       "description": "Read about the platform's direction and check back as public areas become available.",
       "action": "About ZIKA"
+    },
+    "trust": {
+      "title": "How ZIKA Works",
+      "description": "ZIKA is being organized around public areas. Availability is stated honestly, and content is only presented when verified.",
+      "steps": [
+        {
+          "title": "Discover",
+          "description": "Explore the ecosystem areas to see what is planned and what is available."
+        },
+        {
+          "title": "Availability",
+          "description": "Each area has a clear availability status. No sample listings, ratings, statistics, or business claims are shown."
+        },
+        {
+          "title": "Verified content",
+          "description": "Content appears only when verified records exist. Draft or planned features are marked Coming Soon."
+        }
+      ]
     }
   },
   "Theme": {
@@ -105,6 +123,7 @@
     "developers": "Developer Portal",
     "contact": "Contact",
     "faq": "FAQ",
+    "help": "Help / Support",
     "terms": "Terms",
     "privacy": "Privacy",
     "acceptableUse": "Acceptable Use",
@@ -132,97 +151,103 @@
     "about": {
       "title": "About ZIKA",
       "description": "ZIKA — DREAM • TRADE • GROW.",
-      "body": "ZIKA is being organized around public areas for discovering products, services, learning, tools, and businesses. Each area has a separate destination so its availability can be communicated honestly. Features remain marked as coming soon until their content and workflows are ready.",
+      "body": "ZIKA is being organized around public areas for discovering products, services, learning, tools, and businesses. Each area has a separate destination so its availability can be communicated honestly. Features remain marked as coming soon until their content and workflows are ready. No sample listings, reviews, or business claims are presented as real.",
       "status": "The About page is available; individual feature areas may still be coming soon."
     },
     "marketplace": {
       "title": "Marketplace",
-      "description": "A future destination for discovering offerings across ZIKA.",
-      "body": "",
+      "description": "Unified discovery entry for marketplace offerings across ZIKA.",
+      "body": "The Marketplace is a planned unified discovery entry for products, services, digital content, and freelancer offerings. Category navigation, search, filters, and sorting will be available when verified listings exist.",
       "status": "Marketplace browsing and listings are not available yet."
     },
     "products": {
       "title": "Products",
       "description": "A planned home for physical and digital products.",
-      "body": "",
+      "body": "The Products shop is a planned catalogue for physical and eligible digital products. Category browsing, search, filters, product cards, pricing, availability, and product details will be available when verified product records exist.",
       "status": "Product listings and purchasing are not available yet."
     },
     "services": {
       "title": "Services",
       "description": "A planned destination for finding and offering services.",
-      "body": "",
+      "body": "The Services page is a planned destination for discovering services and freelancers. Service categories, search, filters, provider profiles, genuine pricing, and delivery expectations will be available when verified provider records exist.",
       "status": "Service discovery and booking are not available yet."
     },
     "freelancers": {
       "title": "Freelancers",
       "description": "A planned space for independent professionals.",
-      "body": "",
+      "body": "The Freelancers page is a planned public discovery space for approved freelancer profiles. Portfolios, service summaries, skills, categories, and genuine ratings will be available when verified freelancer records exist.",
       "status": "Freelancer profiles and hiring workflows are not available yet."
     },
     "courses": {
       "title": "Courses",
       "description": "A planned destination for learning and teaching.",
-      "body": "",
+      "body": "The Courses page is a planned catalogue of published courses. Subject filters, instructor information, level, language, duration, price, access type, enrollment eligibility, and course details will be available when verified course records exist.",
       "status": "Courses and learning materials are not available yet."
     },
     "aiTools": {
       "title": "AI Tools",
       "description": "A planned directory for AI tools and related resources.",
-      "body": "",
+      "body": "The AI Tools page is a planned directory of tools with capabilities, limitations, data and privacy notices, and access status. No tool availability or provider claims are presented as real.",
       "status": "The AI tools directory is not available yet."
     },
     "businesses": {
       "title": "Business Directory",
       "description": "A planned directory for businesses and organizations.",
-      "body": "",
+      "body": "The Business Directory is a planned searchable listing of businesses with category, location, verification state, and approved contact methods. The directory is not automatically a checkout marketplace.",
       "status": "Business listings and directory search are not available yet."
     },
     "memberships": {
       "title": "Memberships",
       "description": "A planned destination for membership communities and benefits.",
-      "body": "",
+      "body": "The Memberships page is a planned destination for plan comparison, entitlements, limits, eligibility, and status. Any payment-like behavior is marked DEMO/SAMPLE until launch approval.",
       "status": "Membership plans and enrollment are not available yet."
     },
     "developers": {
       "title": "Developer Portal",
       "description": "A planned place for developer resources and integrations.",
-      "body": "",
+      "body": "The Developer Portal is a planned overview of the developer platform with documentation concepts, eligibility paths, and security policy. Unavailable endpoints are clearly labeled and no secrets or nonfunctional metrics are exposed.",
       "status": "Developer documentation and integrations are not available yet."
     },
     "contact": {
       "title": "Contact",
       "description": "Contact information and support options for ZIKA.",
-      "body": "",
+      "body": "The Contact page provides a valid contact workflow only when a verified submission handling contract exists. Until then, submission is unavailable and no message is pretended to have been sent.",
       "status": "A verified contact form or support address is not available yet."
     },
     "faq": {
       "title": "Frequently Asked Questions",
       "description": "Answers and guidance will be published as public workflows become available.",
-      "body": "",
+      "body": "The FAQ page is being prepared with truthful operational guidance. Published answers will appear here as public workflows become available.",
       "status": "The FAQ is being prepared; no published answers are available yet."
+    },
+    "help": {
+      "title": "Help / Support",
+      "description": "Support options for visitors to ZIKA.",
+      "body": "",
+      "status": "A verified support channel is not available yet."
     },
     "terms": {
       "title": "Terms of Service",
       "description": "Terms governing use of the ZIKA platform.",
-      "body": "",
+      "body": "Terms of Service have not been published. Legal review is required before publication. This page does not contain production-approved legal terms.",
       "status": "Terms have not been published. Legal review is required before publication."
     },
     "privacy": {
       "title": "Privacy Policy",
       "description": "Information about privacy and data handling on ZIKA.",
-      "body": "",
+      "body": "The Privacy Policy has not been published. Legal and privacy review is required before publication. This page does not contain production-approved privacy statements.",
       "status": "The privacy policy has not been published. Legal and privacy review is required."
     },
     "acceptableUse": {
       "title": "Acceptable Use",
       "description": "Guidance for acceptable use of ZIKA services.",
-      "body": "",
+      "body": "Acceptable-use guidance has not been published. Review is required before publication. This page does not contain production-approved acceptable-use terms.",
       "status": "Acceptable-use guidance has not been published. Review is required before publication."
     },
     "refunds": {
       "title": "Refund Policy",
       "description": "Information about cancellations, refunds, and related policies.",
-      "body": "",
+      "body": "A refund policy has not been published. Legal review is required before publication. This page does not contain production-approved refund terms.",
       "status": "A refund policy has not been published. Legal review is required before publication."
     }
   },
