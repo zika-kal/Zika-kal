@@ -334,78 +334,91 @@ function PageMockup({
   );
 }
 
+function ArchitecturalScene({ reducedMotion }: { reducedMotion: boolean }) {
+  const structure = useRef<THREE.Group>(null);
+  const orbit = useRef<THREE.Group>(null);
+
+  useFrame(({ clock }, delta) => {
+    if (structure.current) {
+      structure.current.rotation.y += delta * (reducedMotion ? 0.015 : 0.055);
+      structure.current.position.y = Math.sin(clock.elapsedTime * 0.35) * 0.12;
+    }
+    if (orbit.current && !reducedMotion) {
+      orbit.current.rotation.z += delta * 0.035;
+      orbit.current.rotation.x = Math.sin(clock.elapsedTime * 0.2) * 0.08;
+    }
+  });
+
+  return (
+    <>
+      <group ref={structure} position={[-2.25, 0.1, -1.2]}>
+        <mesh position={[-1.05, 0.2, -0.4]} rotation={[0.15, 0.3, 0.12]}>
+          <torusGeometry args={[2.05, 0.035, 10, 100]} />
+          <meshStandardMaterial color="#FE5101" emissive="#FE5101" emissiveIntensity={0.45} metalness={0.7} roughness={0.25} />
+        </mesh>
+        <mesh position={[-1.05, 0.2, -0.48]} rotation={[0.15, -0.3, -0.12]}>
+          <torusGeometry args={[1.55, 0.018, 8, 100]} />
+          <meshStandardMaterial color="#FFFFFF" emissive="#FFFFFF" emissiveIntensity={0.12} metalness={0.8} roughness={0.3} />
+        </mesh>
+        {[-1.8, -0.65, 0.5].map((x, i) => (
+          <mesh key={x} position={[x, -1.15 + i * 0.16, -0.1]} rotation={[0, 0.08 * i, 0]}>
+            <boxGeometry args={[0.42, 2.1 + i * 0.65, 0.42]} />
+            <meshStandardMaterial color={i === 1 ? "#24252A" : "#111318"} metalness={0.72} roughness={0.28} />
+          </mesh>
+        ))}
+        <mesh position={[-1.1, -2.1, 0]}>
+          <boxGeometry args={[3.8, 0.08, 1.6]} />
+          <meshStandardMaterial color="#34363D" metalness={0.8} roughness={0.3} />
+        </mesh>
+        <mesh position={[-2.1, 1.5, -0.2]} rotation={[0.4, 0.4, 0.2]}>
+          <icosahedronGeometry args={[0.48, 1]} />
+          <meshStandardMaterial color="#FE5101" emissive="#FE5101" emissiveIntensity={0.55} metalness={0.55} roughness={0.2} />
+        </mesh>
+      </group>
+      <group ref={orbit} position={[2.15, 0.1, -1.6]}>
+        <mesh rotation={[0.7, 0.3, 0.15]}>
+          <torusGeometry args={[2.3, 0.018, 8, 120]} />
+          <meshBasicMaterial color="#8D8F98" transparent opacity={0.5} />
+        </mesh>
+        <mesh rotation={[1.1, -0.5, 0.2]}>
+          <torusGeometry args={[1.85, 0.025, 8, 100]} />
+          <meshBasicMaterial color="#FE5101" transparent opacity={0.75} />
+        </mesh>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <mesh key={i} position={[Math.cos(i * 1.25) * 1.8, Math.sin(i * 1.25) * 1.4, 0.1]}>
+            <boxGeometry args={[0.34, 0.34, 0.34]} />
+            <meshStandardMaterial color={i === 2 ? "#FE5101" : "#30333B"} metalness={0.8} roughness={0.22} />
+          </mesh>
+        ))}
+        <mesh>
+          <icosahedronGeometry args={[0.72, 2]} />
+          <meshStandardMaterial color="#17191F" metalness={0.82} roughness={0.18} />
+        </mesh>
+      </group>
+      <gridHelper args={[24, 32, "#45464B", "#25262B"]} position={[0, -2.8, 0]} />
+    </>
+  );
+}
+
 function WeaveScene({
-  progress,
   selected,
   reducedMotion,
 }: {
-  progress: number;
   selected: number;
   reducedMotion: boolean;
 }) {
-  const strands = modules.map((module, index) => (
-    <Strand
-      key={`h-${index}`}
-      index={index}
-      vertical={false}
-      color={module.color}
-      progress={progress}
-      selected={selected}
-      reducedMotion={reducedMotion}
-    />
-  ));
-
   return (
-    <group rotation={[-0.12, 0, 0]}>
-      {strands}
+    <group rotation={[-0.08, 0, 0]}>
+      <ArchitecturalScene reducedMotion={reducedMotion} />
       <PageMockup selected={selected} reducedMotion={reducedMotion} />
-      {modules.map((module, index) => (
-        <Strand
-          key={`v-${index}`}
-          index={index}
-          vertical
-          color={module.color}
-          progress={progress}
-          selected={selected}
-          reducedMotion={reducedMotion}
-        />
-      ))}
     </group>
   );
 }
 
 export function ZikaWeaveExperience({ lang }: { lang: "am" | "en" }) {
   const isAm = lang === "am";
-  const [progress, setProgress] = useState(0);
   const [selected, setSelected] = useState(-1);
   const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const updateScroll = () => {
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(
-        maxScroll > 0
-          ? Math.min(1, Math.max(0, window.scrollY / maxScroll))
-          : 0
-      );
-    };
-
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setReducedMotion(media.matches);
-
-    updateScroll();
-    updateMotion();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    window.addEventListener("resize", updateScroll);
-    media.addEventListener("change", updateMotion);
-
-    return () => {
-      window.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("resize", updateScroll);
-      media.removeEventListener("change", updateMotion);
-    };
-  }, []);
 
   const active = selected >= 0 ? modules[selected] : null;
 
@@ -422,7 +435,6 @@ export function ZikaWeaveExperience({ lang }: { lang: "am" | "en" }) {
           <directionalLight position={[4, 5, 7]} intensity={1.25} />
           <pointLight position={[-4, -2, 4]} color="#FE5101" intensity={1.5} />
           <WeaveScene
-            progress={progress}
             selected={selected}
             reducedMotion={reducedMotion}
           />
@@ -456,7 +468,7 @@ export function ZikaWeaveExperience({ lang }: { lang: "am" | "en" }) {
           </a>
         </div>
         <span className={styles.scrollHint}>
-          {isAm ? "ወደ ታች ያሸብልሉ" : "SCROLL TO WEAVE"} <span aria-hidden="true">↓</span>
+          {isAm ? "ወደ ታች ያሸብልሉ" : "SCROLL TO EXPLORE"} <span aria-hidden="true">↓</span>
         </span>
       </section>
 
@@ -464,12 +476,12 @@ export function ZikaWeaveExperience({ lang }: { lang: "am" | "en" }) {
         <div className={styles.content}>
           <span className={styles.eyebrow}>CONNECTED BY OPPORTUNITY</span>
           <h2>
-            {isAm ? <>እያንዳንዱ ክር<br /><span>አንድ ዕድል ነው።</span></> : <>Every thread<br /><span>creates opportunity.</span></>}
+            {isAm ? <>ሀሳቦች<br /><span>ወደ ዕድል ይቀየራሉ።</span></> : <>Ideas become<br /><span>real possibilities.</span></>}
           </h2>
           <p>
             {isAm
-              ? "ገዢዎች፣ ሻጮች፣ ፈጣሪዎች፣ ፍሪላንሰሮችና አስተማሪዎች በአንድ ሥነ-ምህዳር ውስጥ ይገናኛሉ።"
-              : "Customers, vendors, creators, freelancers and instructors connect in one shared ecosystem."}
+              ? "ገዢዎች፣ ሻጮች፣ ፈጣሪዎች፣ ፍሪላንሰሮችና አስተማሪዎች በዘመናዊ ዲጂታል መድረክ ላይ ይገናኛሉ።"
+              : "A modern digital space where customers, vendors, creators, freelancers and instructors move forward together."}
           </p>
         </div>
       </section>
@@ -505,7 +517,7 @@ export function ZikaWeaveExperience({ lang }: { lang: "am" | "en" }) {
                 <p>{isAm ? active.copyAm : active.copyEn}</p>
               </>
             ) : (
-              <p>{isAm ? "ሞጁሉን ይምረጡ፤ ተዛማጅ የ3D ክር ይበራል።" : "Select a module to highlight its thread in the 3D weave."}</p>
+              <p>{isAm ? "ሞጁሉን ይምረጡ፤ ተዛማጅ የ3D ገጽ ቅድመ-እይታ ይነሳል።" : "Select a module to reveal its 3D page preview."}</p>
             )}
           </div>
           <p className={styles.previewNote}>
