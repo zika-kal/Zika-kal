@@ -129,6 +129,21 @@
     "acceptableUse": "Acceptable Use",
     "refunds": "Refunds",
     "dashboard": "Dashboard",
+    "workspaceOverview": "Overview",
+    "workspaceOrders": "Orders",
+    "workspaceWishlist": "Wishlist",
+    "workspaceAddresses": "Addresses",
+    "workspaceDownloads": "Downloads",
+    "workspaceLearning": "My Learning",
+    "workspaceServices": "My Services & Projects",
+    "workspaceMemberships": "Memberships",
+    "workspaceProfile": "Profile",
+    "workspaceRequests": "Requests",
+    "workspaceSupport": "Support",
+    "workspaceNotifications": "Notifications",
+    "workspaceSettings": "Settings",
+    "workspaceLanguage": "Language",
+    "workspaceSecurity": "Security",
     "admin": "Admin",
     "currentDate": "Current date",
     "footerCopyright": "ZIKA · {year}",
@@ -261,6 +276,190 @@
   },
   "Dashboard": {
     "title": "Dashboard"
+  },
+  "CustomerWorkspace": {
+    "workspaceLabel": "Customer workspace",
+    "openPage": "Open page",
+    "backendBlocked": "This action is blocked until a verified owner-scoped backend contract is available.",
+    "overview": {
+      "title": "Overview",
+      "description": "A concise view of the account areas and workspace activity available to you.",
+      "welcomeTitle": "Welcome to your ZIKA account",
+      "welcomeDescription": "Account identity, activity and totals are shown only after the relevant live data is verified.",
+      "openProfile": "Review profile",
+      "accountStatusTitle": "Account summary",
+      "accountStatusDescription": "Recent orders, learning activity, downloads and membership status remain unavailable until verified.",
+      "summaryUnavailableTitle": "Account summary unavailable",
+      "summaryUnavailableDescription": "ZIKA cannot safely report account totals or recent activity without verified customer data."
+    },
+    "orders": {
+      "title": "Orders",
+      "description": "Review order history, status and owner-verified order details.",
+      "filtersTitle": "Filter orders",
+      "filtersDescription": "Search and filters become active only when an authorized order query is connected.",
+      "search": "Order reference",
+      "status": "Status",
+      "date": "Date",
+      "allStatuses": "All statuses",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "completed": "Completed",
+      "unavailableTitle": "Order history unavailable",
+      "unavailableDescription": "No order records are displayed until an owner-authorized order contract is available."
+    },
+    "wishlist": {
+      "title": "Wishlist",
+      "description": "Saved products and services are shown only from verified account data.",
+      "unavailableTitle": "Wishlist unavailable",
+      "unavailableDescription": "No saved items are displayed until the verified wishlist contract is available."
+    },
+    "addresses": {
+      "title": "Addresses",
+      "description": "Manage saved shipping and billing addresses.",
+      "formTitle": "Address details",
+      "formDescription": "The complete address form is ready; changes require a verified owner-scoped backend operation.",
+      "label": "Address type",
+      "shipping": "Shipping",
+      "billing": "Billing",
+      "name": "Full name",
+      "phone": "Phone",
+      "country": "Country",
+      "addressLineOne": "Address line 1",
+      "addressLineTwo": "Address line 2",
+      "city": "City",
+      "region": "State or region",
+      "postalCode": "Postal code",
+      "save": "Save address",
+      "setDefault": "Set as default",
+      "delete": "Delete address"
+    },
+    "downloads": {
+      "title": "Downloads",
+      "description": "Access digital purchases only through verified entitlements.",
+      "unavailableTitle": "Downloads unavailable",
+      "unavailableDescription": "Entitlements, download history and secure file access have no verified contract yet."
+    },
+    "learning": {
+      "title": "My Learning",
+      "description": "Track verified course enrollments, lesson progress and certificates.",
+      "unavailableTitle": "Learning activity unavailable",
+      "unavailableDescription": "Courses, progress and certificates are not displayed until verified enrollment data is available."
+    },
+    "services": {
+      "title": "My Services & Projects",
+      "description": "Review purchases, project milestones, deliveries and revisions.",
+      "unavailableTitle": "Services and projects unavailable",
+      "unavailableDescription": "No project or delivery records are displayed until an owner-authorized contract is available."
+    },
+    "memberships": {
+      "title": "Memberships",
+      "description": "View current plan, entitlements and subscription state.",
+      "blockedTitle": "Membership data unavailable",
+      "blockedDescription": "No verified membership or subscription contract is currently integrated."
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "Review the canonical account profile and permitted contact details.",
+      "formTitle": "Profile details",
+      "formDescription": "The profile form is ready; updates require a verified canonical profile contract.",
+      "name": "Full name",
+      "username": "Username",
+      "email": "Email",
+      "phone": "Phone",
+      "save": "Save changes",
+      "cancel": "Cancel"
+    },
+    "requests": {
+      "title": "Requests",
+      "description": "Track account, marketplace and support requests.",
+      "createTitle": "Create a request",
+      "createDescription": "Request creation will remain disabled until the approved contract is verified.",
+      "create": "Create request",
+      "unavailableTitle": "Requests unavailable",
+      "unavailableDescription": "No request records are displayed until the verified owner-scoped request contract is available."
+    },
+    "support": {
+      "title": "Support",
+      "description": "Create a support request and review authenticated account help.",
+      "formTitle": "Create a support request",
+      "formDescription": "Local validation is active; submission remains blocked until support RPCs are verified.",
+      "category": "Category",
+      "selectCategory": "Select a category",
+      "categoryAccount": "Account",
+      "categoryOrders": "Orders",
+      "categoryTechnical": "Technical",
+      "categoryOther": "Other",
+      "subject": "Subject",
+      "message": "Message",
+      "submit": "Submit request",
+      "categoryRequired": "Select a category.",
+      "subjectRequired": "Enter a subject.",
+      "messageRequired": "Enter a message.",
+      "blockedSubmit": "The form passed local validation, but submission is blocked until support_open_ticket is verified."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Review account and workspace notices.",
+      "filtersTitle": "Notification filters",
+      "all": "All",
+      "unread": "Unread",
+      "read": "Read",
+      "markAllRead": "Mark all as read",
+      "unavailableTitle": "Notifications unavailable",
+      "unavailableDescription": "No notifications or read-state actions are shown until the verified notification contract is available."
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Configure general account preferences.",
+      "formTitle": "Account preferences",
+      "formDescription": "The theme preference is stored locally; notification and privacy preferences require a verified contract.",
+      "themeTitle": "Appearance",
+      "notificationTitle": "Notifications",
+      "marketing": "Marketing updates",
+      "orderUpdates": "Order updates",
+      "securityAlerts": "Security alerts",
+      "save": "Save preferences",
+      "reset": "Reset",
+      "persistenceNotice": "Notification preferences are not saved until the owner-scoped preference contract is available."
+    },
+    "language": {
+      "title": "Language",
+      "description": "Choose the language used for ZIKA pages.",
+      "formTitle": "Display language",
+      "formDescription": "Changing language updates the current route while preserving the workspace destination.",
+      "english": "English",
+      "amharic": "አማርኛ",
+      "persistenceNotice": "Route locale switching is available; saving it as an account preference requires a verified contract."
+    },
+    "security": {
+      "title": "Security",
+      "description": "Manage password and authenticated session controls.",
+      "formTitle": "Account security",
+      "formDescription": "Use the existing verified authentication tools for password and session actions.",
+      "openSecurity": "Open account security",
+      "signOutAll": "Sign out all devices",
+      "blockedTitle": "Security session status unavailable",
+      "blockedDescription": "Live session records and sign-out-all are unavailable until the approved secure operations are verified."
+    },
+    "orderDetail": {
+      "title": "Order detail",
+      "reference": "Order",
+      "description": "Owner-scoped order details and eligible actions.",
+      "blockedTitle": "Order details unavailable",
+      "blockedDescription": "No order is displayed until an owner-authorized order-detail contract is available.",
+      "back": "Back to orders"
+    },
+    "shortcuts": {
+      "orders": { "title": "Orders", "description": "View purchase history and order status." },
+      "wishlist": { "title": "Wishlist", "description": "Review saved products and services." },
+      "downloads": { "title": "Downloads", "description": "Open verified digital entitlements." },
+      "learning": { "title": "My Learning", "description": "Continue real course enrollments." },
+      "services": { "title": "Services & Projects", "description": "Check project milestones and deliveries." },
+      "memberships": { "title": "Memberships", "description": "Review plan entitlements and status." },
+      "profile": { "title": "Profile", "description": "Review canonical account profile details." },
+      "support": { "title": "Support", "description": "Create or review authorized support requests." },
+      "notifications": { "title": "Notifications", "description": "Review account and workspace notices." }
+    }
   },
   "Admin": {
     "title": "Admin"

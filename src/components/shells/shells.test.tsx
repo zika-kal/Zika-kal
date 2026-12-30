@@ -18,6 +18,7 @@ vi.mock("@/components/shells/shell-footer", () => ({
 }));
 
 vi.mock("@/i18n/navigation", () => ({
+  usePathname: () => "/dashboard",
   Link: ({
     href,
     children,
@@ -97,7 +98,9 @@ describe("shell accessibility structure", () => {
     );
 
     expect(customerMarkup).toContain('href="/dashboard"');
-    expect(customerMarkup).toContain('data-lifecycle="blocked"');
+    expect(customerMarkup).toContain('href="/dashboard/orders"');
+    expect(customerMarkup.match(/href="\/dashboard(?:\/[^"]*)?"/g)).toHaveLength(15);
+    expect(customerMarkup).not.toContain('href="/dashboard/overview"');
     expect(customerMarkup).not.toContain('href="/admin"');
     expect(multiRoleMarkup).toContain('href="/dashboard"');
     expect(multiRoleMarkup).toContain('href="/admin"');

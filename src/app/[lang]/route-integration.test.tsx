@@ -29,6 +29,10 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+vi.mock("@/i18n/navigation", () => ({
+  Link: "locale-link",
+}));
+
 vi.mock("@/components/shells/public-shell", () => ({
   PublicShell: "public-shell",
 }));
@@ -156,19 +160,13 @@ describe("STEP D route integration", () => {
     });
   });
 
-  it("renders dashboard route from the registered resolved config", async () => {
+  it("renders the authorized dashboard overview page", async () => {
     const element = (await DashboardPage({
       params: Promise.resolve({ lang: "en" }),
     })) as unknown as RouteElement;
-    const section = getSection(element);
 
     expect(element.type).toBe("dashboard-shell");
-    expect(section.props["data-page-layout"]).toBe("workspace");
-    expect(section.props["data-page-density"]).toBe("compact");
-    expect(section.props["data-section-density"]).toBe("compact");
-    expect(section.props["data-component-variant"]).toBe("blocked");
-    expect(section.props.className).toContain("w-full");
-    expect(section.props.className).toContain("max-sm:p-6");
+    expect(Array.isArray(element.props.children)).toBe(false);
   });
 
   it("renders admin route from the registered resolved config", async () => {
@@ -225,8 +223,8 @@ describe("STEP D route integration", () => {
     );
   });
 
-  it("marks private dashboard and admin metadata as noindex", () => {
-    expect(dashboardMetadata().robots).toEqual({
+  it("marks private dashboard and admin metadata as noindex", async () => {
+    expect((await dashboardMetadata()).robots).toEqual({
       index: false,
       follow: false,
     });

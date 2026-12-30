@@ -180,3 +180,40 @@ Required action:
   targets were found in the inspected public schema. Cross-user IDOR and
   tenant-isolation runtime checks require an owner-approved model and safe
   test identities.
+
+## I-007 — Phase 5 customer data integration unavailable
+
+Status: **UI COMPLETE — BLOCKED**
+
+Evidence:
+
+- The 15 customer workspace routes and order-detail route now have complete
+  page-specific UI in the repository.
+- No verified typed repositories or approved API actions were available for
+  orders, wishlist, addresses, downloads, learning, services/projects,
+  memberships, profile, requests, support, notifications or settings.
+- A live authenticated test identity and runtime RLS evidence remain unavailable
+  for customer owner-scoped operations.
+
+Impact:
+
+- Customer datasets correctly render empty or blocked states.
+- Mutations are disabled or submit locally with a truthful backend-blocked
+  result; they do not claim success.
+- LIVE cross-user ownership and IDOR behavior cannot be claimed.
+
+Required action:
+- Restore owner-approved read-only contract verification for the exact customer
+  tables and RPCs.
+- Add typed repositories/server actions only after exact contracts are verified.
+- Re-run an approved isolated authenticated test identity through UI and RLS
+  integration.
+
+Repository-local UI update — 2026-12-30:
+
+- Distinct customer page layouts now cover all 15 routes and order detail.
+- Backend-dependent controls are disabled or explicitly blocked.
+- Address and support forms include complete accessible field structures and
+  client-side support validation.
+- Localized metadata, EN/AM key parity and existing theme controls are preserved.
+- No backend operation or LIVE data behavior is marked verified.

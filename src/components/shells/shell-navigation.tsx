@@ -1,5 +1,7 @@
+"use client";
+
 import { useTranslations } from "next-intl";
-import { Link as LocaleLink } from "@/i18n/navigation";
+import { Link as LocaleLink, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -29,7 +31,21 @@ const workspaceNavigationItems: Record<
 > = {
   dashboard: [
     { href: "/", label: "home" },
-    { href: "/dashboard", label: "dashboard", lifecycle: "blocked" },
+    { href: "/dashboard", label: "workspaceOverview" },
+    { href: "/dashboard/orders", label: "workspaceOrders" },
+    { href: "/dashboard/wishlist", label: "workspaceWishlist" },
+    { href: "/dashboard/addresses", label: "workspaceAddresses" },
+    { href: "/dashboard/downloads", label: "workspaceDownloads" },
+    { href: "/dashboard/my-learning", label: "workspaceLearning" },
+    { href: "/dashboard/my-services", label: "workspaceServices" },
+    { href: "/dashboard/memberships", label: "workspaceMemberships" },
+    { href: "/dashboard/profile", label: "workspaceProfile" },
+    { href: "/dashboard/requests", label: "workspaceRequests" },
+    { href: "/dashboard/support", label: "workspaceSupport" },
+    { href: "/dashboard/notifications", label: "workspaceNotifications" },
+    { href: "/dashboard/settings", label: "workspaceSettings" },
+    { href: "/dashboard/language", label: "workspaceLanguage" },
+    { href: "/dashboard/security", label: "workspaceSecurity" },
     { href: "/admin", label: "admin", lifecycle: "blocked" },
   ],
   admin: [
@@ -59,6 +75,7 @@ export function ShellNavigation({
   activeWorkspace?: WorkspaceId;
 }) {
   const t = useTranslations("Shell");
+  const pathname = usePathname();
   const authorizedHrefs = new Set(workspaceRoutes.map((workspace) => workspace.href));
   const items: readonly ShellNavigationItem[] =
     variant === "public"
@@ -68,16 +85,26 @@ export function ShellNavigation({
           lifecycle: item.lifecycle,
         }))
       : workspaceNavigationItems[variant].filter(
-          (item) => item.href === "/" || authorizedHrefs.has(item.href),
+          (item) =>
+            item.href === "/" ||
+            (variant === "dashboard"
+              ? item.href === "/dashboard" ||
+                (item.href.startsWith("/dashboard/") &&
+                  authorizedHrefs.has("/dashboard")) ||
+                (item.href === "/admin" && authorizedHrefs.has("/admin"))
+              : item.href === "/admin" ||
+                (item.href.startsWith("/admin/") &&
+                  authorizedHrefs.has("/admin"))),
         );
   const activeHref =
     variant === "public"
       ? undefined
-      : activeWorkspace === "customer"
-        ? "/dashboard"
-        : activeWorkspace === "admin"
-          ? "/admin"
-          : undefined;
+      : pathname ||
+        (activeWorkspace === "customer"
+          ? "/dashboard"
+          : activeWorkspace === "admin"
+            ? "/admin"
+            : undefined);
   const showPublicAccountLinks =
     variant === "public" && orientation === "vertical";
 

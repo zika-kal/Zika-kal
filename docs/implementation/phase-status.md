@@ -136,3 +136,55 @@ Updates (2026-12-26):
 Final checks: `npx tsc --noEmit` PASS; full `npm test` and `npm run build` were blocked by the test runner hang/environment timeout, but authorization and auth tests verified locally.
 
 Remaining blockers unchanged.
+
+## Phase 5 — Customer workspace takeover — 2026-12-30
+
+Status: **UI COMPLETE — BACKEND OPERATIONS BLOCKED**
+
+Repository-local completion:
+
+- All 15 customer workspace routes and the required `/orders/[orderId]` route are implemented.
+- Existing Claude Code placeholder pages were replaced where they contained incorrect server/client usage or placeholders.
+- A shared customer workspace presentation component renders page-specific UI with responsive light/dark-compatible cards and states.
+- Server layout authorization guards all dashboard routes; route pages also guard the dashboard entry.
+- The workspace shell navigation now exposes 15 customer destinations.
+- English and Amharic page copy is implemented.
+- Orders and other unavailable datasets use real empty or blocked states; no fake records are rendered.
+- Support form performs local accessible required-field validation and reports backend integration as blocked.
+- Address, profile and settings controls are disabled until verified owner-scoped operations exist.
+- Language selection uses the existing locale routing.
+
+Verification:
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | PASS |
+| `npm run lint` | PASS |
+| `npm test` | PASS — 33 test files, 222 tests |
+| `npm run build` | PASS |
+| LIVE customer backend data operations | BLOCKED — exact owner-scoped repositories and runtime identities remain unverified |
+| LIVE Supabase mutations | NOT RUN — writes and migrations prohibited |
+| Browser/Radix interaction suite | NOT RUN — no approved browser interaction provider |
+
+See `docs/implementation/phase-5-customer-workspace-matrix.md` for the page-by-page matrix.
+
+## Phase 5 UI completion pass — 2026-12-30
+
+Status: **IMPLEMENTED LOCALLY — UI COMPLETE; BACKEND OPERATIONS BLOCKED**
+
+Repository-local completion in this pass:
+
+- Replaced the generic shared dashboard renderer with page-specific overview,
+  order, wishlist, address, download, learning, service, membership, profile,
+  request, support, notification, settings, language, security and order-detail
+  layouts.
+- Added complete address and support form structures with localized field labels,
+  validation feedback and truthful backend-blocked submission behavior.
+- Disabled data-dependent filters and mutations where no verified contract exists;
+  no fake customer records, totals or success feedback are rendered.
+- Added localized page metadata and preserved exact English/Amharic key parity.
+- Theme selection continues to use the existing local theme preference
+  architecture; server/account preference persistence remains blocked.
+
+No LIVE backend contract, mutation, entitlement, RLS, session or ownership
+operation was changed or claimed verified in this pass.

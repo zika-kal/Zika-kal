@@ -129,6 +129,21 @@
     "acceptableUse": "ተቀባይነት ያለው አጠቃቀም",
     "refunds": "ተመላሽ ክፍያዎች",
     "dashboard": "ስራ ቦታ",
+    "workspaceOverview": "አጠቃላይ",
+    "workspaceOrders": "ትዕዛዞች",
+    "workspaceWishlist": "የተወደዱ",
+    "workspaceAddresses": "አድራሻዎች",
+    "workspaceDownloads": "የወረዱ",
+    "workspaceLearning": "ትምህርትዎ",
+    "workspaceServices": "አገልግሎቶች & ፕሮጀክቶች",
+    "workspaceMemberships": "አባልነቶች",
+    "workspaceProfile": "መገለጫ",
+    "workspaceRequests": "ጥያቄዎች",
+    "workspaceSupport": "ድጋፍ",
+    "workspaceNotifications": "ማሳወቂያዎች",
+    "workspaceSettings": "ቅንብሮች",
+    "workspaceLanguage": "ቋንቋ",
+    "workspaceSecurity": "ደህንነት",
     "admin": "አስተዳደር",
     "currentDate": "የአሁኑ ቀን",
     "footerCopyright": "ZIKA · {year}",
@@ -261,6 +276,190 @@
   },
   "Dashboard": {
     "title": "የስራ ቦታ"
+  },
+  "CustomerWorkspace": {
+    "workspaceLabel": "የደንበኛ የስራ ቦታ",
+    "openPage": "ገጹን ክፈት",
+    "backendBlocked": "የተረጋገጠ ባለቤት-ተኮር backend ኮንትራት እስኪገኝ ድረስ ይህ እርምጃ ታግዷል።",
+    "overview": {
+      "title": "አጠቃላይ",
+      "description": "ለእርስዎ የሚገኙ የመለያ ክፍሎችና የስራ ቦታ እንቅስቃሴ ማጠቃለያ።",
+      "welcomeTitle": "ወደ ZIKA መለያዎ እንኳን ደህና መጡ",
+      "welcomeDescription": "የመለያ ማንነት፣ እንቅስቃሴና ድምሮች ተዛማጅ የlive ውሂብ ከተረጋገጠ በኋላ ብቻ ይታያሉ።",
+      "openProfile": "መገለጫውን ይመልከቱ",
+      "accountStatusTitle": "የመለያ ማጠቃለያ",
+      "accountStatusDescription": "የቅርብ ትዕዛዞች፣ የትምህርት እንቅስቃሴ፣ ውርዶችና የአባልነት ሁኔታ ተረጋግጠው እስካልገኙ አይገኙም።",
+      "summaryUnavailableTitle": "የመለያ ማጠቃለያ አይገኝም",
+      "summaryUnavailableDescription": "ZIKA የተረጋገጠ የደንበኛ ውሂብ ሳይኖር የመለያ ድምሮችን ወይም የቅርብ እንቅስቃሴን በደህንነት ሊያሳይ አይችልም።"
+    },
+    "orders": {
+      "title": "ትዕዛዞች",
+      "description": "የትዕዛዝ ታሪክ፣ ሁኔታና በባለቤትነት የተረጋገጡ ዝርዝሮችን ይመልከቱ።",
+      "filtersTitle": "ትዕዛዞችን ያጣሩ",
+      "filtersDescription": "የተፈቀደ የትዕዛዝ መጠይቅ ሲገናኝ ፍለጋና ማጣሪያዎች ይነቃሉ።",
+      "search": "የትዕዛዝ ማጣቀሻ",
+      "status": "ሁኔታ",
+      "date": "ቀን",
+      "allStatuses": "ሁሉም ሁኔታዎች",
+      "processing": "በሂደት ላይ",
+      "shipped": "ተልኳል",
+      "completed": "ተጠናቋል",
+      "unavailableTitle": "የትዕዛዝ ታሪክ አይገኝም",
+      "unavailableDescription": "የተረጋገጠ የባለቤት የትዕዛዝ ኮንትራት እስኪገኝ ድረስ ትዕዛዝ መዝገቦች አይታዩም።"
+    },
+    "wishlist": {
+      "title": "የተወደዱ",
+      "description": "የተቀመጡ ምርቶችና አገልግሎቶች ከተረጋገጠ መለያ ውሂብ ብቻ ይታያሉ።",
+      "unavailableTitle": "የተወደዱ ዝርዝር አይገኝም",
+      "unavailableDescription": "የተረጋገጠ የwishlist ኮንትራት እስኪገኝ ድረስ የተቀመጡ እቃዎች አይታዩም።"
+    },
+    "addresses": {
+      "title": "አድራሻዎች",
+      "description": "የተቀመጡ የመላኪያና የክፍያ አድራሻዎችን ያስተዳድሩ።",
+      "formTitle": "የአድራሻ ዝርዝሮች",
+      "formDescription": "የአድራሻ ቅጹ ዝግጁ ነው፤ ለውጦች የተረጋገጠ ባለቤት-ተኮር backend ክዋኔ ያስፈልጋሉ።",
+      "label": "የአድራሻ ዓይነት",
+      "shipping": "የመላኪያ",
+      "billing": "የክፍያ",
+      "name": "ሙሉ ስም",
+      "phone": "ስልክ",
+      "country": "ሀገር",
+      "addressLineOne": "አድራሻ መስመር 1",
+      "addressLineTwo": "አድራሻ መስመር 2",
+      "city": "ከተማ",
+      "region": "ክልል ወይም ክፍለ-ሀገር",
+      "postalCode": "የፖስታ ኮድ",
+      "save": "አድራሻውን አስቀምጥ",
+      "setDefault": "እንደ ነባሪ አዘጋጅ",
+      "delete": "አድራሻውን ሰርዝ"
+    },
+    "downloads": {
+      "title": "የወረዱ",
+      "description": "ዲጂታል ግዥዎችን በተረጋገጡ ፈቃዶች ብቻ ይጠቀሙ።",
+      "unavailableTitle": "ውርዶች አይገኙም",
+      "unavailableDescription": "ፈቃዶች፣ የውርድ ታሪክና ደህንነቱ የተጠበቀ የፋይል መዳረሻ ገና የተረጋገጠ ኮንትራት አላቸውም።"
+    },
+    "learning": {
+      "title": "ትምህርትዎ",
+      "description": "የተረጋገጡ የኮርስ ምዝገባዎች፣ የትምህርት ሂደትና የምስክር ወረቀቶች።",
+      "unavailableTitle": "የትምህርት እንቅስቃሴ አይገኝም",
+      "unavailableDescription": "ኮርሶች፣ ሂደትና የምስክር ወረቀቶች የተረጋገጡ የምዝገባ ውሂብ እስኪገኝ አይታዩም።"
+    },
+    "services": {
+      "title": "አገልግሎቶች & ፕሮጀክቶች",
+      "description": "የግዥዎችን፣ የፕሮጀክት ደረጃዎችን፣ አቅርቦቶችንና እንደገና ማስተካከያዎችን ይመልከቱ።",
+      "unavailableTitle": "አገልግሎቶችና ፕሮጀክቶች አይገኙም",
+      "unavailableDescription": "ባለቤት የተፈቀደ ኮንትራት እስኪገኝ የፕሮጀክት ወይም አቅርቦት መዝገቦች አይታዩም።"
+    },
+    "memberships": {
+      "title": "አባልነቶች",
+      "description": "የአሁኑን ፕላን፣ ፈቃዶችንና የደንበኝነት ሁኔታ ይመልከቱ።",
+      "blockedTitle": "የአባልነት ውሂብ አይገኝም",
+      "blockedDescription": "ምንም የተረጋገጠ የአባልነት ወይም የደንበኝነት ኮንትራት አልተዋሃደም።"
+    },
+    "profile": {
+      "title": "መገለጫ",
+      "description": "ዋናውን የመለያ መገለጫና የተፈቀዱ የግንኙነት ዝርዝሮችን ይመልከቱ።",
+      "formTitle": "የመገለጫ ዝርዝሮች",
+      "formDescription": "የመገለጫ ቅጹ ዝግጁ ነው፤ ማዘመን የተረጋገጠ ዋና የprofiles ኮንትራት ያስፈልገዋል።",
+      "name": "ሙሉ ስም",
+      "username": "የተጠቃሚ ስም",
+      "email": "ኢሜይል",
+      "phone": "ስልክ",
+      "save": "ለውጦችን አስቀምጥ",
+      "cancel": "ሰርዝ"
+    },
+    "requests": {
+      "title": "ጥያቄዎች",
+      "description": "የመለያ፣ የገበያ ቦታና የድጋፍ ጥያቄዎችን ይከታተሉ።",
+      "createTitle": "ጥያቄ ይፍጠሩ",
+      "createDescription": "የተፈቀደ ኮንትራቱ እስኪረጋገጥ የጥያቄ ፍጠራ ይታገዳል።",
+      "create": "ጥያቄ ፍጠር",
+      "unavailableTitle": "ጥያቄዎች አይገኙም",
+      "unavailableDescription": "የተረጋገጠ ባለቤት-ተኮር የጥያቄ ኮንትራት እስኪገኝ የጥያቄ መዝገቦች አይታዩም።"
+    },
+    "support": {
+      "title": "ድጋፍ",
+      "description": "የድጋፍ ጥያቄ ይፍጠሩ እና የተፈቀደ የመለያ እገዳን ይመልከቱ።",
+      "formTitle": "የድጋፍ ጥያቄ ፍጠር",
+      "formDescription": "የአካባቢ ማረጋገጫ ንቁ ነው፤ መላክ የድጋፍ RPCዎች እስኪረጋገጡ ይታገዳል።",
+      "category": "ምድብ",
+      "selectCategory": "ምድብ ይምረጡ",
+      "categoryAccount": "መለያ",
+      "categoryOrders": "ትዕዛዞች",
+      "categoryTechnical": "ቴክኒካዊ",
+      "categoryOther": "ሌላ",
+      "subject": "ርዕስ",
+      "message": "መልዕክት",
+      "submit": "ጥያቄውን ላክ",
+      "categoryRequired": "ምድብ ይምረጡ።",
+      "subjectRequired": "እባክዎ ርዕስ ያስገቡ።",
+      "messageRequired": "እባክዎ መልዕክት ያስገቡ።",
+      "blockedSubmit": "ቅጹ በአካባቢ ተረጋግጧል፣ ግን support_open_ticket እስኪረጋገጥ መላክ ታግዷል።"
+    },
+    "notifications": {
+      "title": "ማሳወቂያዎች",
+      "description": "የመለያና የስራ ቦታ ማሳወቂያዎችን ይመልከቱ።",
+      "filtersTitle": "የማሳወቂያ ማጣሪያዎች",
+      "all": "ሁሉም",
+      "unread": "ያልተነበበ",
+      "read": "የተነበበ",
+      "markAllRead": "ሁሉንም እንደተነበቡ ምልክት አድርግ",
+      "unavailableTitle": "ማሳወቂያዎች አይገኙም",
+      "unavailableDescription": "የተረጋገጠ የማሳወቂያ ኮንትራት እስኪገኝ ማሳወቂያዎች ወይም የንባብ ሁኔታ እርምጃዎች አይታዩም።"
+    },
+    "settings": {
+      "title": "ቅንብሮች",
+      "description": "አጠቃላይ የመለያ ቅድመ-ምርጫዎችን ያስተካክሉ።",
+      "formTitle": "የመለያ ቅድመ-ምርጫዎች",
+      "formDescription": "የገጽታ ቅድመ-ምርጫ በአካባቢ ይቀመጣል፤ የማሳወቂያና የግላዊነት ቅድመ-ምርጫዎች የተረጋገጠ ኮንትራት ያስፈልጋሉ።",
+      "themeTitle": "መልክ",
+      "notificationTitle": "ማሳወቂያዎች",
+      "marketing": "የግብይት ማሳወቂያዎች",
+      "orderUpdates": "የትዕዛዝ ማዘመኛዎች",
+      "securityAlerts": "የደህንነት ማሳወቂያዎች",
+      "save": "ቅድመ-ምርጫዎችን አስቀምጥ",
+      "reset": "ዳግም አቀና",
+      "persistenceNotice": "የማሳወቂያ ቅድመ-ምርጫዎች ባለቤት-ተኮር የቅድመ-ምርጫ ኮንትራት እስኪገኝ አይቀመጡም።"
+    },
+    "language": {
+      "title": "ቋንቋ",
+      "description": "በZIKA ገጾች ላይ የሚጠቀሙትን ቋንቋ ይምረጡ።",
+      "formTitle": "የማሳያ ቋንቋ",
+      "formDescription": "ቋንቋ መቀየር የስራ ቦታውን መዳረሻ ሳይለውጥ የአሁኑን መንገድ ያዘምናል።",
+      "english": "English",
+      "amharic": "አማርኛ",
+      "persistenceNotice": "የመንገድ locale መቀየር ይገኛል፤ እንደ የመለያ ቅድመ-ምርጫ ማስቀመጥ የተረጋገጠ ኮንትራት ያስፈልገዋል።"
+    },
+    "security": {
+      "title": "ደህንነት",
+      "description": "የይለፍ ቃልና የተረጋገጡ ክፍለ-ጊዜ መቆጣጠሪያዎችን ያስተዳድሩ።",
+      "formTitle": "የመለያ ደህንነት",
+      "formDescription": "ለይለፍ ቃልና ክፍለ-ጊዜ እርምጃዎች አሁን ያለውን የተረጋገጠ ማረጋገጫ መሳሪያ ይጠቀሙ።",
+      "openSecurity": "የመለያ ደህንነት ክፈት",
+      "signOutAll": "ከሁሉም መሣሪያዎች ውጣ",
+      "blockedTitle": "የደህንነት ክፍለ-ጊዜ ሁኔታ አይገኝም",
+      "blockedDescription": "የቀጥታ ክፍለ-ጊዜ መዝገቦችና ሁሉንም የሚያስወጣ እርምጃ የተፈቀዱ ደህንነት ክዋኔዎች እስኪረጋገጡ አይገኙም።"
+    },
+    "orderDetail": {
+      "title": "የትዕዛዝ ዝርዝር",
+      "reference": "ትዕዛዝ",
+      "description": "የባለቤትነት ተኮር የትዕዛዝ ዝርዝሮችና ብቁ እርምጃዎች።",
+      "blockedTitle": "የትዕዛዝ ዝርዝሮች አይገኙም",
+      "blockedDescription": "ባለቤት የተፈቀደ የትዕዛዝ-ዝርዝር ኮንትራት እስኪገኝ ትዕዛዝ አይታይም።",
+      "back": "ወደ ትዕዛዞች ተመለስ"
+    },
+    "shortcuts": {
+      "orders": { "title": "ትዕዛዞች", "description": "የግዢ ታሪክንና የትዕዛዝ ሁኔታን ይመልከቱ።" },
+      "wishlist": { "title": "የተወደዱ", "description": "የተቀመጡ ምርቶችንና አገልግሎቶችን ይመልከቱ።" },
+      "downloads": { "title": "የወረዱ", "description": "የተረጋገጡ ዲጂታል ፈቃዶችን ክፈቱ።" },
+      "learning": { "title": "ትምህርትዎ", "description": "ትክክለኛ የኮርስ ምዝገባዎችን ይቀጥሉ።" },
+      "services": { "title": "አገልግሎቶች & ፕሮጀክቶች", "description": "የፕሮጀክት ደረጃዎችንና አቅርቦቶችን ይመልከቱ።" },
+      "memberships": { "title": "አባልነቶች", "description": "የፕላን ፈቃዶችንና ሁኔታን ይመልከቱ።" },
+      "profile": { "title": "መገለጫ", "description": "ዋናውን የመለያ መገለጫ ዝርዝሮችን ይመልከቱ።" },
+      "support": { "title": "ድጋፍ", "description": "የተፈቀዱ የድጋፍ ጥያቄዎችን ይፍጠሩ ወይም ይመልከቱ።" },
+      "notifications": { "title": "ማሳወቂያዎች", "description": "የመለያና የስራ ቦታ ማሳወቂያዎችን ይመልከቱ።" }
+    }
   },
   "Admin": {
     "title": "አስተዳደር"

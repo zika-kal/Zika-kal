@@ -6,9 +6,9 @@ export const pageConfig = parsePageConfig({
   pageType: "dashboard",
   locale: "all",
   visibility: "private",
-  lifecycle: "blocked",
+  lifecycle: "active",
   navigation: {
-    labelKey: "dashboard",
+    labelKey: "workspaceOverview",
     hidden: false,
   },
   design: {
@@ -40,7 +40,7 @@ export const pageConfig = parsePageConfig({
       {
         id: "dashboard-content",
         component: "dashboard-content",
-        variant: "blocked",
+        variant: "default",
         overrides: {},
       },
     ],
