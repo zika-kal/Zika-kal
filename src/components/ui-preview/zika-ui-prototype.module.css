@@ -855,3 +855,44 @@
  .chatAttachButton,.chatRecordButton,.chatRecording,.chatSendButton{min-height:34px;padding:0 8px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.recordingDot{animation:none}}
+
+
+/* Identity-aware public navigation and role entry. */
+.accountControl{position:relative}
+.topActions .signedInButton{display:flex;align-items:center;gap:7px;min-height:35px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font:700 10px var(--font-inter),sans-serif}
+.signedInButton>span{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:var(--orange);color:#fff;font-size:10px}
+.signedInButton>b{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.accountDropdown{position:absolute;z-index:80;top:calc(100% + 9px);right:0;display:grid;gap:8px;width:210px;padding:13px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);box-shadow:0 15px 40px #0002}
+.accountDropdown>small{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.1em}
+.accountDropdown>b{padding-bottom:7px;border-bottom:1px solid var(--line);font-size:12px}
+.accountDropdown>button{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 8px;border:0;border-radius:4px;background:var(--soft);color:var(--ink);font:700 10px var(--font-inter),sans-serif;text-align:left}
+.accountDropdown>button:hover{color:var(--orange)}
+.roleChoice{max-width:940px;margin:10px auto 35px}
+.roleChoice>header{max-width:720px;margin:0 auto 25px;text-align:center}
+.roleChoice>header h1{margin:12px 0;font:800 clamp(29px,4vw,45px)/1.1 var(--font-syne),sans-serif;letter-spacing:-.045em}
+.roleChoice>header p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.roleChoiceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.roleChoiceGrid>button{display:flex;flex-direction:column;align-items:flex-start;min-height:190px;padding:18px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);text-align:left;transition:border-color .18s,transform .18s}
+.roleChoiceGrid>button:hover{transform:translateY(-2px);border-color:var(--orange)}
+.roleChoiceGrid>button>svg{margin-bottom:17px;color:var(--orange)}
+.roleChoiceGrid>button>b{font:700 17px var(--font-syne),sans-serif}
+.roleChoiceGrid>button>p{flex:1;margin:8px 0 14px;color:var(--muted);font-size:10px;line-height:1.7}
+.roleChoiceGrid>button>span{display:flex;align-items:center;gap:7px;color:var(--orange);font-size:9px;font-weight:800}
+.roleChoiceNote{display:block;margin-top:15px;color:var(--muted);font-size:9px;line-height:1.7;text-align:center}
+@media(max-width:720px){
+ .roleChoice{margin:0 auto 25px}
+ .roleChoice>header{margin-bottom:17px;text-align:left}
+ .roleChoice>header h1{font-size:28px}
+ .roleChoice>header p{font-size:10px}
+ .roleChoiceGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .roleChoiceGrid>button{min-height:165px;padding:12px}
+ .roleChoiceGrid>button>svg{width:19px;height:19px;margin-bottom:12px}
+ .roleChoiceGrid>button>b{font-size:14px}
+ .roleChoiceGrid>button>p{font-size:9px}
+ .topActions .signedInButton{width:28px;min-width:28px;height:28px;min-height:28px;justify-content:center;padding:0}
+ .topActions .signedInButton>b,.topActions .signedInButton>svg{display:none}
+ .topActions .signedInButton>span{width:20px;height:20px}
+ .accountDropdown{right:-4px;width:190px}
+}
+@media(max-width:380px){.roleChoiceGrid>button{padding:10px}.roleChoiceGrid>button>b{font-size:12px}.roleChoiceGrid>button>p{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.roleChoiceGrid>button{transition:none}.roleChoiceGrid>button:hover{transform:none}}
