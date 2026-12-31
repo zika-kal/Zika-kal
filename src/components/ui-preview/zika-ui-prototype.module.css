@@ -947,3 +947,36 @@
 .securityInfo small{color:var(--orange);font-size:9px;font-weight:800;letter-spacing:.08em}
 @media(max-width:760px){.globalAccountHero{grid-template-columns:56px minmax(0,1fr);padding:17px;gap:12px}.globalAvatar{width:52px;height:52px;font-size:18px}.globalAccountHero>.secondary{grid-column:1/-1;justify-content:center}.globalAccountGrid,.globalSettingsGrid{grid-template-columns:1fr;gap:10px}.globalAccountNav{display:flex;overflow:auto;gap:4px;padding:6px}.globalAccountNav button{flex:0 0 auto;white-space:nowrap;padding:10px}.globalProfileForm,.globalSettingsPanel{padding:16px}.globalFormFooter{align-items:stretch;flex-direction:column}.globalFormFooter>.primary{justify-content:center}}
 @media(max-width:480px){.globalFields{grid-template-columns:1fr}.globalFields .fieldWide{grid-column:auto}.profileCompletionCard{padding:16px}.globalFormHeading{align-items:flex-start;flex-direction:column}.globalAccountHero h1,.globalSettingsHero h1{font-size:23px}}
+
+
+/* Workspace shell: keep each role's navigation at the far left and remove public-site chrome. */
+.workspaceLayout{grid-template-columns:minmax(0,1fr)}
+.workspaceContent{width:100%;max-width:none;margin:0;padding:0;min-width:0}
+.workspaceApp .mobileMenu,.workspaceApp .topLabel,.workspaceApp .search{display:none}
+.workspaceApp .main footer,.workspaceApp .crumb{display:none}
+.workspace{grid-template-columns:220px minmax(0,1fr);gap:0;min-height:calc(100vh - 68px)}
+.workspace>aside{border:0;border-right:1px solid var(--line);border-radius:0;padding:22px 14px;min-height:calc(100vh - 68px);display:flex;flex-direction:column}
+.workspace>section{padding:28px 32px;min-width:0}
+.freelancerDesk{grid-template-columns:250px minmax(0,1fr);gap:0;min-height:calc(100vh - 68px)}
+.freelancerNav{border:0;border-right:1px solid var(--line);border-radius:0;padding:22px 14px;min-height:calc(100vh - 68px);display:flex;flex-direction:column}
+.freelancerMain{padding:28px 32px;min-width:0}
+.workspaceBack{display:flex!important;align-items:center;gap:8px;width:100%;margin-top:auto;padding:12px 8px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--muted);font:600 10px var(--font-inter),sans-serif;text-align:left;cursor:pointer}
+.workspaceBack svg{transform:rotate(180deg);color:var(--orange)}
+.workspaceBack:hover{color:var(--orange);background:var(--soft)}
+@media(max-width:760px){
+ .workspace{grid-template-columns:165px minmax(0,1fr)}
+ .workspace>aside{padding:15px 9px}
+ .workspace>section,.freelancerMain{padding:20px 15px}
+ .freelancerDesk{grid-template-columns:185px minmax(0,1fr)}
+ .freelancerNav{padding:15px 9px}
+}
+@media(max-width:560px){
+ .workspace{grid-template-columns:1fr;min-height:auto}
+ .workspace>aside,.freelancerNav{min-height:0;min-width:0;border-right:0;border-bottom:1px solid var(--line);padding:10px;display:flex;flex-direction:row;align-items:center;gap:5px;overflow-x:auto}
+ .workspace>aside>b,.freelancerIdentity,.profileProgress{display:none}
+ .workspace>aside>button,.freelancerNav>button{flex:0 0 auto;width:auto;white-space:nowrap;padding:9px 10px}
+ .workspaceBack{margin:0 0 0 auto;border-top:0;border-left:1px solid var(--line);padding:9px 10px}
+ .workspace>section,.freelancerMain{padding:18px 14px}
+ .freelancerDesk{grid-template-columns:1fr;min-height:auto}
+ .freelancerWelcome{align-items:flex-start;flex-direction:column}
+}
