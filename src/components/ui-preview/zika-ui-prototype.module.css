@@ -896,3 +896,54 @@
 }
 @media(max-width:380px){.roleChoiceGrid>button{padding:10px}.roleChoiceGrid>button>b{font-size:12px}.roleChoiceGrid>button>p{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.roleChoiceGrid>button{transition:none}.roleChoiceGrid>button:hover{transform:none}}
+
+.globalAccount{max-width:1180px;margin:0 auto;display:grid;gap:18px}
+.globalAccountHero{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:18px;padding:26px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.globalAvatar{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);font:800 22px var(--font-syne),sans-serif;border:3px solid var(--orange)}
+.globalAccountHero h1,.globalSettingsHero h1{margin:5px 0;font:700 clamp(24px,3vw,34px) var(--font-syne),sans-serif}
+.globalAccountHero p,.globalSettingsHero p{margin:6px 0;color:var(--muted);font-size:12px;line-height:1.7;max-width:650px}
+.globalAccountHero small{color:var(--muted);font-size:10px}
+.globalAccountHero>.secondary{display:flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--ink);font-size:11px}
+.profileCompletionCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;padding:20px 22px;border:1px solid #f2c9b6;border-radius:10px;background:linear-gradient(110deg,#fff8f4,var(--paper))}
+.dark .profileCompletionCard{background:linear-gradient(110deg,#2a1b14,var(--paper));border-color:#67402f}
+.profileCompletionCard h2{margin:5px 0;font:700 19px var(--font-syne),sans-serif}
+.profileCompletionCard p,.profileCompletionCard>small{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.profileCompletionCard>strong{align-self:center;color:var(--orange);font:800 26px var(--font-syne),sans-serif}
+.profileProgressTrack{grid-column:1/-1;height:7px;border-radius:10px;background:var(--line);overflow:hidden}
+.profileProgressTrack span{display:block;height:100%;border-radius:10px;background:var(--orange);transition:width .2s}
+.profileCompletionCard>small{grid-column:1/-1}
+.globalAccountGrid,.globalSettingsGrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.globalAccountNav{display:grid;gap:5px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.globalAccountNav button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 11px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:600 11px var(--font-inter),sans-serif;text-align:left;cursor:pointer}
+.globalAccountNav button:hover,.globalAccountNav button.globalTabActive{background:var(--soft);color:var(--ink)}
+.globalAccountNav button.globalTabActive{box-shadow:inset 2px 0 var(--orange)}
+.globalProfileForm,.globalSettingsPanel{min-width:0;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.globalFormHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:17px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.globalFormHeading h2,.globalSettingsPanel h2{margin:5px 0;font:700 19px var(--font-syne),sans-serif}
+.globalFormHeading>span{padding:6px 9px;border-radius:20px;background:var(--soft);color:var(--muted);font-size:9px}
+.globalFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.globalFields label{display:grid;gap:7px;color:var(--ink);font-size:11px;font-weight:650}
+.globalFields input,.globalFields textarea,.globalFields select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:6px;outline:0;background:var(--soft);color:var(--ink);font:400 12px var(--font-inter),sans-serif}
+.globalFields input:focus,.globalFields textarea:focus,.globalFields select:focus{border-color:var(--orange);box-shadow:0 0 0 2px #fe51011c}
+.globalFields textarea{resize:vertical;line-height:1.6}
+.globalFields .fieldWide{grid-column:1/-1}
+.globalFormFooter{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.globalFormFooter>small{display:flex;align-items:flex-start;gap:7px;color:var(--muted);font-size:10px;line-height:1.6;max-width:480px}
+.globalFormFooter>small svg,.globalPrivacyNote svg{flex:0 0 auto;color:var(--orange)}
+.globalFormFooter>.primary{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.globalPrivacyNote{display:flex;align-items:center;gap:8px;margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.globalSettingsHero{padding:8px 2px 12px}
+.globalSettingsGrid{margin-top:4px}
+.globalSettingsPanel>.globalFields{margin-top:18px}
+.globalToggle{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 0;border-bottom:1px solid var(--line)}
+.globalToggle span{display:grid;gap:5px}
+.globalToggle b{font-size:12px}
+.globalToggle small{font-size:10px;color:var(--muted)}
+.globalToggle input{width:17px;height:17px;accent-color:var(--orange)}
+.securityInfo{display:flex;gap:14px;margin-top:18px;padding:17px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.securityInfo>svg{flex:0 0 auto;color:var(--orange)}
+.securityInfo b{font-size:12px}
+.securityInfo p{margin:7px 0;color:var(--muted);font-size:11px;line-height:1.7}
+.securityInfo small{color:var(--orange);font-size:9px;font-weight:800;letter-spacing:.08em}
+@media(max-width:760px){.globalAccountHero{grid-template-columns:56px minmax(0,1fr);padding:17px;gap:12px}.globalAvatar{width:52px;height:52px;font-size:18px}.globalAccountHero>.secondary{grid-column:1/-1;justify-content:center}.globalAccountGrid,.globalSettingsGrid{grid-template-columns:1fr;gap:10px}.globalAccountNav{display:flex;overflow:auto;gap:4px;padding:6px}.globalAccountNav button{flex:0 0 auto;white-space:nowrap;padding:10px}.globalProfileForm,.globalSettingsPanel{padding:16px}.globalFormFooter{align-items:stretch;flex-direction:column}.globalFormFooter>.primary{justify-content:center}}
+@media(max-width:480px){.globalFields{grid-template-columns:1fr}.globalFields .fieldWide{grid-column:auto}.profileCompletionCard{padding:16px}.globalFormHeading{align-items:flex-start;flex-direction:column}.globalAccountHero h1,.globalSettingsHero h1{font-size:23px}}
