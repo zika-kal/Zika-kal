@@ -3,20 +3,25 @@
     "title": "ZIKA — Dream, Trade, Grow",
     "description": "Discover ZIKA's public areas and their current availability.",
     "hero": {
-      "kicker": "ZIKA",
-      "title": "Dream. Trade. Grow.",
-      "description": "A home for discovering products, services, learning, tools, and business opportunities as each area becomes available.",
-      "primaryAction": "View marketplace status",
-      "secondaryAction": "About ZIKA",
-      "availability": "Marketplace listings and other feature content are not published yet.",
-      "identityLabel": "Our direction",
-      "identity": "DREAM • TRADE • GROW",
-      "identityDescription": "ZIKA is being organized to help people discover opportunities and build connections across commerce, creativity, and learning."
+      "kicker": "ZIKA / DIGITAL BUSINESS ECOSYSTEM",
+      "eyebrow": "One platform. Many possibilities.",
+      "title": "Dream bigger. Build what’s next.",
+      "description": "ZIKA brings people, products, services, learning and digital business opportunities together in one connected ecosystem.",
+      "primaryAction": "Explore ZIKA",
+      "secondaryAction": "Discover our vision",
+      "availability": "Only verified features and content are presented with their real availability status.",
+      "identityLabel": "One platform, connected opportunities",
+      "identityDescription": "From your first idea to the marketplace, from learning to professional growth — connected through one ZIKA identity.",
+      "identityFootnote": "One account with separately authorized workspaces.",
+      "platformLabel": "THE ZIKA PROMISE",
+      "platformValue": "DREAM • TRADE • GROW"
     },
     "explore": {
-      "title": "Explore ZIKA",
-      "description": "Each area has its own page. Availability is stated clearly; there are no sample listings, reviews, or business claims here.",
-      "viewAvailability": "View availability"
+      "kicker": "DISCOVER ZIKA",
+      "title": "Find your next opportunity.",
+      "description": "Explore ZIKA’s public destinations — from products and services to education and AI tools.",
+      "viewAvailability": "View availability",
+      "allAreas": "Explore the marketplace"
     },
     "areas": {
       "marketplace": {
@@ -57,36 +62,44 @@
       }
     },
     "creatorPaths": {
-      "title": "For creators and builders",
-      "description": "Dedicated destinations are planned for independent professionals, membership communities, and developers."
+      "kicker": "FOR BUILDERS & CREATORS",
+      "title": "Turn your skills into opportunity.",
+      "description": "Discover dedicated paths for professionals, communities and developers. Each destination clearly shows its current availability."
     },
     "availability": {
-      "title": "Clear availability, no invented content",
-      "description": "The public pages show what is planned without presenting fictional products, ratings, statistics, or businesses as real.",
-      "transparency": "Feature pages are marked Coming Soon until verified content and workflows are ready."
+      "title": "Clarity from the beginning",
+      "description": "Demo or sample content is never presented as a real business record. Products, prices, reviews and business information appear only when verified.",
+      "transparency": "Every module has its own availability status and operational scope."
     },
     "finalCta": {
-      "title": "Learn what ZIKA is building",
-      "description": "Read about the platform's direction and check back as public areas become available.",
-      "action": "About ZIKA"
+      "kicker": "YOUR NEXT STEP STARTS HERE",
+      "title": "Make room for what’s next.",
+      "description": "Create your account, explore ZIKA’s public destinations and use each service as it becomes available.",
+      "action": "Create your account"
     },
     "trust": {
-      "title": "How ZIKA Works",
-      "description": "ZIKA is being organized around public areas. Availability is stated honestly, and content is only presented when verified.",
+      "kicker": "HOW ZIKA WORKS",
+      "title": "Simple. Connected. Trustworthy.",
+      "description": "ZIKA connects different digital business needs through clear journeys and dedicated workspaces.",
       "steps": [
         {
           "title": "Discover",
-          "description": "Explore the ecosystem areas to see what is planned and what is available."
+          "description": "Find products, services, courses and business opportunities through their dedicated public destinations."
         },
         {
-          "title": "Availability",
-          "description": "Each area has a clear availability status. No sample listings, ratings, statistics, or business claims are shown."
+          "title": "Connect",
+          "description": "Use one ZIKA identity with the capabilities you are authorized to access — as a customer, creator, vendor or instructor."
         },
         {
-          "title": "Verified content",
-          "description": "Content appears only when verified records exist. Draft or planned features are marked Coming Soon."
+          "title": "Grow",
+          "description": "Manage orders, projects, learning and business operations in focused workspaces."
         }
       ]
+    },
+    "pillars": {
+      "dream": "Dream & create",
+      "trade": "Trade & build",
+      "grow": "Learn & grow"
     }
   },
   "Theme": {
@@ -450,15 +463,42 @@
       "back": "Back to orders"
     },
     "shortcuts": {
-      "orders": { "title": "Orders", "description": "View purchase history and order status." },
-      "wishlist": { "title": "Wishlist", "description": "Review saved products and services." },
-      "downloads": { "title": "Downloads", "description": "Open verified digital entitlements." },
-      "learning": { "title": "My Learning", "description": "Continue real course enrollments." },
-      "services": { "title": "Services & Projects", "description": "Check project milestones and deliveries." },
-      "memberships": { "title": "Memberships", "description": "Review plan entitlements and status." },
-      "profile": { "title": "Profile", "description": "Review canonical account profile details." },
-      "support": { "title": "Support", "description": "Create or review authorized support requests." },
-      "notifications": { "title": "Notifications", "description": "Review account and workspace notices." }
+      "orders": {
+        "title": "Orders",
+        "description": "View purchase history and order status."
+      },
+      "wishlist": {
+        "title": "Wishlist",
+        "description": "Review saved products and services."
+      },
+      "downloads": {
+        "title": "Downloads",
+        "description": "Open verified digital entitlements."
+      },
+      "learning": {
+        "title": "My Learning",
+        "description": "Continue real course enrollments."
+      },
+      "services": {
+        "title": "Services & Projects",
+        "description": "Check project milestones and deliveries."
+      },
+      "memberships": {
+        "title": "Memberships",
+        "description": "Review plan entitlements and status."
+      },
+      "profile": {
+        "title": "Profile",
+        "description": "Review canonical account profile details."
+      },
+      "support": {
+        "title": "Support",
+        "description": "Create or review authorized support requests."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Review account and workspace notices."
+      }
     }
   },
   "Admin": {
