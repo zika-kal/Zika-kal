@@ -3,20 +3,25 @@
     "title": "ZIKA — ሕልም፣ ንግድ፣ እድገት",
     "description": "የZIKA ይፋዊ ክፍሎችን እና የአሁኑን የመገኘት ሁኔታ ይመልከቱ።",
     "hero": {
-      "kicker": "ZIKA",
-      "title": "ሕልም። ንግድ። እድገት።",
-      "description": "ምርቶችን፣ አገልግሎቶችን፣ ትምህርትን፣ መሳሪያዎችን እና የንግድ እድሎችን እያንዳንዱ ክፍል ሲገኝ ለማግኘት የተዘጋጀ ቦታ።",
-      "primaryAction": "የገበያ ቦታ ሁኔታ",
-      "secondaryAction": "ስለ ZIKA",
-      "availability": "የገበያ ዝርዝሮችና የሌሎች ባህሪያት ይዘት ገና አልታተመም።",
-      "identityLabel": "የወደፊት አቅጣጫችን",
-      "identity": "DREAM • TRADE • GROW",
-      "identityDescription": "ZIKA በንግድ፣ በፈጠራ እና በትምህርት ዙሪያ እድሎችን ለማግኘትና ግንኙነቶችን ለመገንባት እየተዘጋጀ ነው።"
+      "kicker": "ZIKA / DIGITAL BUSINESS ECOSYSTEM",
+      "eyebrow": "አንድ መድረክ። ብዙ እድሎች።",
+      "title": "ሕልምህን አሳድግ። ንግድህን ገንባ።",
+      "description": "ZIKA ሰዎችን፣ ምርቶችን፣ አገልግሎቶችን፣ ትምህርትንና የዲጂታል ንግድ እድሎችን በአንድ የተዋሃደ መድረክ ለማገናኘት የተገነባ ነው።",
+      "primaryAction": "የZIKA ዓለምን ያስሱ",
+      "secondaryAction": "ስለ ZIKA ይወቁ",
+      "availability": "የሚገኙ ባህሪያትና ይዘቶች ብቻ በትክክለኛ ሁኔታቸው ይታያሉ።",
+      "identityLabel": "አንድ መድረክ፣ የተገናኙ እድሎች",
+      "identityDescription": "ከመጀመሪያ ሀሳብ እስከ ገበያ፣ ከትምህርት እስከ ሙያዊ እድገት — ሁሉም በአንድ የZIKA ማንነት ስር።",
+      "identityFootnote": "በአንድ መለያ የተለያዩ ፈቃድ ያላቸው የስራ ቦታዎች።",
+      "platformLabel": "የZIKA ተስፋ",
+      "platformValue": "DREAM • TRADE • GROW"
     },
     "explore": {
-      "title": "ZIKAን ይመልከቱ",
-      "description": "እያንዳንዱ ክፍል የራሱ ገጽ አለው። የመገኘት ሁኔታው በግልጽ ተገልጿል፤ እዚህ የናሙና ዝርዝሮች፣ ግምገማዎች ወይም የንግድ አቤቱታዎች የሉም።",
-      "viewAvailability": "የመገኘት ሁኔታን ይመልከቱ"
+      "kicker": "DISCOVER ZIKA",
+      "title": "የሚፈልጉትን ያግኙ። ቀጣዩን እርምጃ ይውሰዱ።",
+      "description": "ከምርትና አገልግሎት እስከ ትምህርትና AI መሳሪያዎች፣ የZIKA ዋና የህዝብ መዳረሻዎችን ያስሱ።",
+      "viewAvailability": "የመገኘት ሁኔታን ይመልከቱ",
+      "allAreas": "ሁሉንም የገበያ ክፍሎች ይመልከቱ"
     },
     "areas": {
       "marketplace": {
@@ -57,36 +62,44 @@
       }
     },
     "creatorPaths": {
-      "title": "ለፈጣሪዎችና ለገንቢዎች",
-      "description": "ለገለልተኛ ባለሙያዎች፣ ለአባልነት ማህበረሰቦች እና ለገንቢዎች የተለዩ ገጾች ታቅደዋል።"
+      "kicker": "FOR BUILDERS & CREATORS",
+      "title": "ችሎታዎን ወደ እድል ይቀይሩ።",
+      "description": "ለሙያተኞች፣ ለማህበረሰቦችና ለገንቢዎች የተለዩ መንገዶችን ያግኙ። የእያንዳንዱ አገልግሎት ሁኔታ በግልጽ ይታያል።"
     },
     "availability": {
-      "title": "ግልጽ የመገኘት ሁኔታ፣ የተፈጠረ ይዘት የለም",
-      "description": "ይፋዊ ገጾች የታቀደውን ያሳያሉ፤ ልብ ወለድ ምርቶች፣ ደረጃዎች፣ ስታቲስቲክስ ወይም ንግዶችን እንደ እውነት አያቀርቡም።",
-      "transparency": "የባህሪያት ገጾች ይዘትና የስራ ሂደቶች እስኪዘጋጁ ድረስ በቅርቡ ተብለው ይገለጻሉ።"
+      "title": "ግልጽነት ከመጀመሪያው",
+      "description": "የሙከራ ወይም የማሳያ ይዘት እንደ እውነተኛ የንግድ መዝገብ አይቀርብም። ምርቶች፣ ዋጋዎች፣ ግምገማዎችና የንግድ መረጃዎች የተረጋገጡ ሲሆኑ ብቻ ይታያሉ።",
+      "transparency": "እያንዳንዱ ሞጁል የራሱ የመገኘት ሁኔታና የስራ ወሰን አለው።"
     },
     "finalCta": {
-      "title": "ZIKA ምን እየገነባ እንደሆነ ይወቁ",
-      "description": "ስለ መድረኩ አቅጣጫ ያንብቡ፤ ይፋዊ ክፍሎች ሲገኙም ይመለሱ።",
-      "action": "ስለ ZIKA"
+      "kicker": "YOUR NEXT STEP STARTS HERE",
+      "title": "የZIKA ማህበረሰብን ይቀላቀሉ።",
+      "description": "መለያ ይፍጠሩ፤ የZIKA የህዝብ መዳረሻዎችን ያስሱ፤ የሚፈልጉት አገልግሎት ሲገኝ ይጠቀሙ።",
+      "action": "መለያ ይፍጠሩ"
     },
     "trust": {
-      "title": "ZIKA እንዴት እንደሚሰራ",
-      "description": "ZIKA በይፋዊ ክፍሎች ዙሪያ እየተደራጀ ነው። የመገኘት ሁኔታ በታማኝነት ይገለጻል፤ ይዘትም ሲረጋገጥ ብቻ ይቀርባል።",
+      "kicker": "HOW ZIKA WORKS",
+      "title": "ቀላል። የተደራጀ። የታመነ።",
+      "description": "ZIKA የተለያዩ የዲጂታል ንግድ ፍላጎቶችን በግልጽ ሂደቶችና በተለዩ የስራ ቦታዎች ያገናኛል።",
       "steps": [
         {
-          "title": "ያግኙ",
-          "description": "ምን እንደሚታቀድና ምን እንደሚገኝ ለማየት የምኅበረሰብ ክፍሎችን ያስሱ።"
+          "title": "ያስሱ",
+          "description": "ምርቶችን፣ አገልግሎቶችን፣ ኮርሶችንና የንግድ እድሎችን ከሚመለከተው የህዝብ ገጽ ያግኙ።"
         },
         {
-          "title": "የመገኘት ሁኔታ",
-          "description": "እያንዳንዱ ክፍል ግልጽ የመገኘት ሁኔታ አለው። ናሙና ዝርዝሮች፣ ደረጃዎች፣ ስታቲስቲክስ ወይም የንግድ አባባሎች አይታዩም።"
+          "title": "ይገናኙ",
+          "description": "በአንድ የZIKA መለያ እንደ ደንበኛ፣ ፈጣሪ፣ ሻጭ ወይም አስተማሪ የተፈቀደልዎትን ሚና ይጠቀሙ።"
         },
         {
-          "title": "የተረጋገጠ ይዘት",
-          "description": "ይዘት የተረጋገጡ መዝገቦች ሲኖሩ ብቻ ይታያል። ረቂቅ ወይም የታቀዱ ባህሪያት በቅርቡ ተብለው ይታያሉ።"
+          "title": "ያድጉ",
+          "description": "በተለየ የስራ ቦታ ውስጥ ትዕዛዞችን፣ ፕሮጀክቶችን፣ ትምህርትንና የንግድ ሂደቶችን ያስተዳድሩ።"
         }
       ]
+    },
+    "pillars": {
+      "dream": "ህልም እና ፈጠራ",
+      "trade": "ገበያ እና ንግድ",
+      "grow": "ትምህርት እና እድገት"
     }
   },
   "Theme": {
@@ -450,15 +463,42 @@
       "back": "ወደ ትዕዛዞች ተመለስ"
     },
     "shortcuts": {
-      "orders": { "title": "ትዕዛዞች", "description": "የግዢ ታሪክንና የትዕዛዝ ሁኔታን ይመልከቱ።" },
-      "wishlist": { "title": "የተወደዱ", "description": "የተቀመጡ ምርቶችንና አገልግሎቶችን ይመልከቱ።" },
-      "downloads": { "title": "የወረዱ", "description": "የተረጋገጡ ዲጂታል ፈቃዶችን ክፈቱ።" },
-      "learning": { "title": "ትምህርትዎ", "description": "ትክክለኛ የኮርስ ምዝገባዎችን ይቀጥሉ።" },
-      "services": { "title": "አገልግሎቶች & ፕሮጀክቶች", "description": "የፕሮጀክት ደረጃዎችንና አቅርቦቶችን ይመልከቱ።" },
-      "memberships": { "title": "አባልነቶች", "description": "የፕላን ፈቃዶችንና ሁኔታን ይመልከቱ።" },
-      "profile": { "title": "መገለጫ", "description": "ዋናውን የመለያ መገለጫ ዝርዝሮችን ይመልከቱ።" },
-      "support": { "title": "ድጋፍ", "description": "የተፈቀዱ የድጋፍ ጥያቄዎችን ይፍጠሩ ወይም ይመልከቱ።" },
-      "notifications": { "title": "ማሳወቂያዎች", "description": "የመለያና የስራ ቦታ ማሳወቂያዎችን ይመልከቱ።" }
+      "orders": {
+        "title": "ትዕዛዞች",
+        "description": "የግዢ ታሪክንና የትዕዛዝ ሁኔታን ይመልከቱ።"
+      },
+      "wishlist": {
+        "title": "የተወደዱ",
+        "description": "የተቀመጡ ምርቶችንና አገልግሎቶችን ይመልከቱ።"
+      },
+      "downloads": {
+        "title": "የወረዱ",
+        "description": "የተረጋገጡ ዲጂታል ፈቃዶችን ክፈቱ።"
+      },
+      "learning": {
+        "title": "ትምህርትዎ",
+        "description": "ትክክለኛ የኮርስ ምዝገባዎችን ይቀጥሉ።"
+      },
+      "services": {
+        "title": "አገልግሎቶች & ፕሮጀክቶች",
+        "description": "የፕሮጀክት ደረጃዎችንና አቅርቦቶችን ይመልከቱ።"
+      },
+      "memberships": {
+        "title": "አባልነቶች",
+        "description": "የፕላን ፈቃዶችንና ሁኔታን ይመልከቱ።"
+      },
+      "profile": {
+        "title": "መገለጫ",
+        "description": "ዋናውን የመለያ መገለጫ ዝርዝሮችን ይመልከቱ።"
+      },
+      "support": {
+        "title": "ድጋፍ",
+        "description": "የተፈቀዱ የድጋፍ ጥያቄዎችን ይፍጠሩ ወይም ይመልከቱ።"
+      },
+      "notifications": {
+        "title": "ማሳወቂያዎች",
+        "description": "የመለያና የስራ ቦታ ማሳወቂያዎችን ይመልከቱ።"
+      }
     }
   },
   "Admin": {
