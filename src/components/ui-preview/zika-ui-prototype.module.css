@@ -761,3 +761,97 @@
 @media(max-width:720px){.servicesHero{grid-template-columns:1fr;gap:18px;padding-top:4px;padding-bottom:23px}.servicesHero h1{font-size:clamp(34px,9vw,47px)}.servicesHero p{font-size:11px}.servicesHeroVisual{min-height:210px}.servicesHeroVisual>div{padding:19px}.servicesTrust{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-bottom:35px;padding:9px 0}.servicesTrust>div{padding:11px 8px;border-right:0}.servicesTrust>div:nth-child(odd){border-right:1px solid var(--line)}.servicesTrust>div:nth-child(-n+2){border-bottom:1px solid var(--line)}.servicesTrust>div:first-child{padding-left:8px}.servicesTrust b{font-size:9px}.servicesTrust small{font-size:7px}.servicesHow{gap:14px;margin-bottom:37px}.servicesHow h2,.servicesCatalogueHead h2{font-size:24px}.servicesSteps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.servicesSteps article{padding:12px}.servicesSteps i{margin-bottom:12px}.servicesCatalogueHead{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:14px}.servicesCatalogueHead p{font-size:9px}.servicesToolbar{gap:7px}.servicesToolbar>label{height:40px;padding:0 9px}.servicesToolbar input{font-size:9px}.servicesToolbar select{height:40px;min-width:112px;max-width:120px;padding:0 6px;font-size:8px}.servicesCategoryRail{margin-inline:-2px}.servicesCategoryRail button{min-height:32px;padding:0 10px;font-size:8px}.servicesResultsLine>small{font-size:7px}.servicesGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.serviceCardImage{height:clamp(105px,31vw,155px)}.serviceCardBody{padding:9px}.serviceCardTitle h3{font-size:12px}.serviceCardTitle svg{width:13px}.serviceCardBody>p{min-height:62px;margin:7px 0 9px;font-size:8px;line-height:1.6}.serviceCardMeta{gap:6px;padding:8px 0}.serviceCardMeta span{font-size:7px}.serviceCardMeta svg{width:11px}.serviceCardFooter{align-items:flex-start;flex-direction:column;gap:6px;padding-top:9px}.serviceCardFooter>b{font-size:12px}.serviceCardFooter>span{font-size:8px}.serviceProvider{font-size:7px}.servicesBottomCta{align-items:flex-start;flex-direction:column;gap:15px;margin-top:35px;padding:18px}.servicesBottomCta h2{font-size:22px}.servicesBottomCta p{font-size:9px}.servicesBottomCta>button{width:100%;justify-content:center}.serviceDetailBackdrop{align-items:end;padding:0}.serviceDetailPanel{grid-template-columns:1fr;gap:13px;width:100%;max-height:93dvh;padding:13px 13px max(17px,env(safe-area-inset-bottom));border-radius:15px 15px 0 0}.serviceDetailImage{min-height:clamp(160px,43vw,260px)}.serviceDetailContent{padding:0 2px}.serviceDetailContent h2{font-size:25px}.serviceDetailFacts{margin:13px 0;padding:11px 0}.serviceDetailFacts b{font-size:9px}.serviceProviderBox{margin:13px 0}.serviceRequestButton{min-height:42px}}
 @media(max-width:380px){.servicesHeroActions{gap:10px}.servicesHeroActions>span{font-size:8px}.servicesToolbar select{min-width:100px;max-width:105px}.serviceCardBody{padding:8px}.serviceCardTitle h3{font-size:11px}.serviceCardBody>p{font-size:7px}.serviceCardMeta{flex-direction:column}.serviceDetailFacts{grid-template-columns:1fr 1fr}.serviceDetailFacts>div:last-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.serviceCard{transition:none}.serviceCard:hover{transform:none}}
+
+
+/* Freelancer profile detail and private collaboration preview. */
+.freelancerCardActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.freelancerCardActions button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:750}
+.freelancerCardActions button:last-child{border-color:var(--orange);background:var(--orange);color:#fff}
+.freelancerOverlay{position:fixed;z-index:140;inset:0;display:grid;place-items:center;padding:18px;background:#090909b8;backdrop-filter:blur(6px)}
+.freelancerProfileModal,.freelancerChatModal{position:relative;width:min(920px,100%);max-height:min(880px,calc(100dvh - 36px));overflow:auto;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);box-shadow:0 28px 90px #0006}
+.freelancerModalClose{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink)}
+.freelancerProfileModal>.freelancerModalClose{position:absolute;z-index:2;top:15px;right:15px}
+.freelancerProfileBanner{display:flex;align-items:center;gap:19px;padding:30px 58px 27px 28px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,var(--soft),var(--paper))}
+.freelancerProfileBanner>img{width:94px;height:94px;flex:none;object-fit:cover;border-radius:7px}
+.freelancerProfileBanner>div{min-width:0;flex:1}
+.freelancerProfileBanner h2{display:flex;align-items:center;gap:8px;margin:7px 0 5px;font:700 clamp(22px,3vw,30px)/1.12 var(--font-syne),sans-serif;letter-spacing:-.035em}
+.freelancerProfileBanner h2 svg{flex:none;color:var(--orange)}
+.freelancerProfileBanner p{margin:0 0 9px;color:var(--muted);font-size:12px}
+.freelancerProfileBanner small{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:9px}
+.freelancerProfileBanner small svg:last-of-type{color:var(--orange)}
+.profileRate{flex:none;padding:10px 12px;border:1px solid var(--line);border-radius:5px;font:700 17px var(--font-syne),sans-serif}
+.profileModalBody{display:grid;gap:27px;padding:27px}
+.profileModalBody>section{min-width:0}
+.profileModalBody h3{margin:8px 0;font:700 21px/1.2 var(--font-syne),sans-serif;letter-spacing:-.025em}
+.profileModalBody p{max-width:720px;margin:0;color:var(--muted);font-size:11px;line-height:1.9}
+.profileSkillTags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.profileSkillTags span{padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--soft);font-size:9px;font-weight:700}
+.profileSectionHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.profileSectionHead h3{margin-bottom:0}
+.profileSectionHead>small{color:var(--muted);font-size:8px}
+.profileWorkGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.profileWorkGrid article{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.profileWorkGrid img{display:block;width:100%;height:130px;object-fit:cover}
+.profileWorkGrid b,.profileWorkGrid small{display:block;margin:9px 10px}
+.profileWorkGrid b{font-size:10px}
+.profileWorkGrid small{margin-top:-4px;color:var(--muted);font-size:8px}
+.profileServiceRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.profileServiceRows>div{display:grid;gap:6px;padding:13px;border:1px solid var(--line);border-radius:5px}
+.profileServiceRows b{font-size:10px}
+.profileServiceRows small{color:var(--muted);font-size:9px;line-height:1.6}
+.profileModalActions{display:flex;flex-wrap:wrap;gap:9px;padding-top:18px;border-top:1px solid var(--line)}
+.profileModalActions button{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 15px}
+.freelancerChatModal{display:flex;flex-direction:column;width:min(650px,100%);height:min(760px,calc(100dvh - 36px));overflow:hidden}
+.freelancerChatModal>header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.chatPerson{display:flex;align-items:center;gap:11px;min-width:0}
+.chatPerson img{width:43px;height:43px;object-fit:cover;border-radius:50%}
+.chatPerson span{display:grid;gap:4px;min-width:0}
+.chatPerson b{font-size:12px}
+.chatPerson small{overflow:hidden;color:var(--muted);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.chatContext{display:flex;align-items:flex-start;gap:8px;padding:11px 16px;border-bottom:1px solid var(--line);background:var(--soft);color:var(--muted);font-size:9px;line-height:1.6}
+.chatContext svg{flex:none;color:var(--orange)}
+.chatMessages{display:flex;flex:1;flex-direction:column;gap:11px;overflow:auto;padding:18px;background:var(--paper)}
+.chatWelcome{display:grid;place-content:center;justify-items:center;gap:8px;flex:1;min-height:180px;text-align:center}
+.chatWelcome>svg{color:var(--orange)}
+.chatWelcome b{font:700 17px var(--font-syne),sans-serif}
+.chatWelcome p{max-width:280px;margin:0;color:var(--muted);font-size:10px;line-height:1.7}
+.chatMessageMine,.chatMessageTheirs{max-width:82%;padding:10px 12px;border-radius:9px}
+.chatMessageMine{align-self:flex-end;background:var(--orange);color:#fff;border-bottom-right-radius:2px}
+.chatMessageTheirs{align-self:flex-start;background:var(--soft);border:1px solid var(--line);border-bottom-left-radius:2px}
+.chatMessageMine p,.chatMessageTheirs p{margin:0;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.chatMessageMine small,.chatMessageTheirs small{display:block;margin-top:5px;font-size:8px;opacity:.7;text-align:right}
+.chatComposer{display:grid;gap:9px;padding:12px;border-top:1px solid var(--line);background:var(--paper)}
+.chatComposer textarea{width:100%;min-height:58px;resize:vertical;padding:10px 11px;border:1px solid var(--line);border-radius:5px;outline:0;background:var(--soft);color:var(--ink);font:inherit;font-size:11px}
+.chatComposer textarea:focus{border-color:var(--orange)}
+.chatComposerActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chatAttachButton,.chatRecordButton,.chatRecording,.chatSendButton{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:750;cursor:pointer}
+.chatAttachButton input{display:none}
+.chatAttachButton{color:var(--muted)}
+.chatRecording{border-color:#d64b3d;color:#d64b3d}
+.recordingDot{width:7px;height:7px;border-radius:50%;background:#d64b3d;box-shadow:0 0 0 4px #d64b3d20;animation:freelancerPulse 1.2s infinite}
+.chatSendButton{margin-left:auto;border-color:var(--orange);background:var(--orange);color:#fff}
+.chatSendButton:disabled{opacity:.45;cursor:not-allowed}
+.chatAttachment{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--soft);font-size:9px;overflow-wrap:anywhere}
+.chatAttachment>button{display:grid;place-items:center;width:23px;height:23px;margin-left:auto;border:0;background:transparent;color:var(--muted)}
+.chatAttachment audio{width:min(260px,65%)}
+@keyframes freelancerPulse{50%{opacity:.35;transform:scale(.82)}}
+@media(max-width:760px){
+ .freelancerOverlay{padding:8px}
+ .freelancerProfileModal,.freelancerChatModal{max-height:calc(100dvh - 16px)}
+ .freelancerProfileBanner{align-items:flex-start;flex-wrap:wrap;padding:22px 52px 18px 16px;gap:12px}
+ .freelancerProfileBanner>img{width:68px;height:68px}
+ .freelancerProfileBanner>div{flex-basis:calc(100% - 85px)}
+ .freelancerProfileBanner h2{font-size:21px}
+ .profileRate{margin-left:80px;font-size:14px}
+ .profileModalBody{gap:21px;padding:17px}
+ .profileWorkGrid{grid-template-columns:1fr 1fr}
+ .profileWorkGrid article:last-child{display:none}
+ .profileWorkGrid img{height:105px}
+ .profileServiceRows{grid-template-columns:1fr}
+ .profileSectionHead{align-items:flex-start;flex-direction:column;gap:3px}
+ .freelancerCardActions{width:100%}
+ .freelancerCardActions button{flex:1}
+ .chatComposerActions{gap:6px}
+ .chatAttachButton,.chatRecordButton,.chatRecording,.chatSendButton{min-height:34px;padding:0 8px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.recordingDot{animation:none}}
