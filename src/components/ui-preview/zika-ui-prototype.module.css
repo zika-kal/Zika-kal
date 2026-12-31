@@ -260,3 +260,58 @@
   .accountActions>button>svg:last-child{margin-left:0;flex:0 0 14px}
   .sidePromo{margin-top:12px}
 }
+
+
+/* Account entry actions live in the top panel, aligned to its right edge */
+.topActions .topAuthButton,
+.topActions .topAuthRegister{
+  min-width:76px;
+  gap:6px;
+  padding-inline:10px;
+  font-size:10px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.topActions .topAuthButton{
+  background:var(--ink);
+  border-color:var(--ink);
+  color:var(--paper);
+}
+.topActions .topAuthRegister{
+  background:var(--orange);
+  border-color:var(--orange);
+  color:#fff;
+}
+.topActions .topAuthButton svg,
+.topActions .topAuthRegister svg{flex:none}
+@media(max-width:720px){
+  .topActions .topAuthButton,
+  .topActions .topAuthRegister{
+    width:25px;
+    min-width:25px;
+    height:25px;
+    padding:0;
+    gap:0;
+    border-radius:5px;
+    font-size:0;
+  }
+  .topActions .topAuthButton svg,
+  .topActions .topAuthRegister svg{
+    width:12px;
+    height:12px;
+  }
+}
+@media(max-width:420px){
+  .topActions{gap:3px}
+  .topActions .topAuthButton,
+  .topActions .topAuthRegister{
+    width:23px;
+    min-width:23px;
+    height:23px;
+  }
+  .topActions .topAuthButton svg,
+  .topActions .topAuthRegister svg{
+    width:11px;
+    height:11px;
+  }
+}
