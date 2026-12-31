@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {ArrowRight,ArrowUpRight,LogIn,UserPlus,BadgeCheck,Bell,BookOpen,BriefcaseBusiness,Building2,CalendarDays,Check,ChevronDown,ChevronRight,CircleDollarSign,Clock3,Code2,Compass,FileCheck2,FileText,Filter,Globe2,GraduationCap,Heart,Eye,EyeOff,LayoutDashboard,LifeBuoy,MapPin,Menu,MessageCircle,MessageSquare,Moon,Package,Palette,Plus,Search,Send,Settings2,ShieldCheck,ShoppingBag,Share2,Mail,SlidersHorizontal,Sparkles,Star,Sun,Upload,Users,Wallet,X,Zap} from "lucide-react";
+import {ArrowRight,ArrowUpRight,LogIn,UserPlus,BadgeCheck,Bell,BookOpen,BriefcaseBusiness,Building2,CalendarDays,Check,ChevronDown,ChevronRight,CircleDollarSign,Clock3,Code2,Compass,FileCheck2,FileText,Filter,Globe2,GraduationCap,Heart,Eye,EyeOff,Info,Truck,LayoutDashboard,LifeBuoy,MapPin,Menu,MessageCircle,MessageSquare,Moon,Package,Palette,Plus,Search,Send,Settings2,ShieldCheck,ShoppingBag,Share2,Mail,SlidersHorizontal,Sparkles,Star,Sun,Upload,Users,Wallet,X,Zap} from "lucide-react";
 import type {LucideIcon} from "lucide-react";
 import s from "./zika-ui-prototype.module.css";
 type Locale="am"|"en";type P="home"|"marketplace"|"product"|"services"|"freelancers"|"courses"|"ai"|"directory"|"memberships"|"developers"|"about"|"contact"|"faq"|"login"|"register"|"cart"|"customer"|"vendor"|"freelancer-workspace"|"instructor"|"affiliate"|"developer-workspace"|"admin";
