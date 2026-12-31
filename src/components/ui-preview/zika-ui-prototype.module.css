@@ -52,3 +52,46 @@
 .authSwitchText{margin:18px 0 0;color:var(--muted);font-size:10px;text-align:center}
 @media(max-width:760px){.authExperience{grid-template-columns:1fr;max-width:540px}.authStory{min-height:310px;padding:22px}.authStoryCopy{padding:40px 0 25px}.authStoryCopy h2{max-width:500px;font-size:34px}.authStoryFoot{font-size:8px}.authCard{padding:22px}}
 @media(max-width:420px){.authBrand small{font-size:7px}.authStory{min-height:285px;padding:18px}.authStoryCopy h2{font-size:30px}.authCard{padding:17px}.authHeading{margin:22px 0 17px}}
+
+
+/* Responsive polish: desktop, tablet and mobile */
+.topActions .signUp{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:800}
+@media(min-width:981px){
+  .authExperience{width:100%;max-width:1080px;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:22px}
+  .authStory{min-height:660px;padding:34px}
+  .authCard{padding:clamp(28px,3vw,42px)}
+}
+@media(max-width:980px) and (min-width:721px){
+  .topbar{gap:12px;padding-inline:16px}
+  .topLabel{display:none}
+  .search{flex:1;min-width:150px;max-width:360px;width:auto;margin:0 8px}
+  .topActions{gap:5px}
+  .topActions>a,.topActions>button{padding-inline:7px}
+  .authExperience{width:100%;max-width:760px;grid-template-columns:minmax(0,1fr);gap:14px}
+  .authStory{min-height:270px;padding:25px}
+  .authStoryCopy{padding:36px 0 24px}
+  .authStoryCopy h2{max-width:600px;font-size:clamp(30px,4vw,42px)}
+}
+@media(max-width:720px){
+  .topbar{height:auto;min-height:58px;flex-wrap:wrap;align-content:center;row-gap:8px;padding:8px 10px 10px}
+  .mobileMenu{order:0}
+  .brand{order:1}
+  .topActions{order:2;margin-left:auto;gap:5px}
+  .topLabel{display:none}
+  .search{display:flex;order:3;flex:0 0 100%;width:100%;max-width:none;height:38px;margin:0}
+  .topActions .signIn,.topActions .signUp{display:flex;width:32px;min-width:32px;height:31px;padding:0;justify-content:center;font-size:0}
+  .topActions .signIn svg,.topActions .signUp svg{width:14px;height:14px}
+  .sidebar{top:95px}
+  .authExperience{width:100%;max-width:560px;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 auto 24px}
+  .authStory{min-height:245px;padding:20px}
+  .authStoryCopy{padding:30px 0 20px}
+  .authStoryCopy h2{font-size:clamp(27px,7.5vw,35px)}
+  .authCard{padding:20px}
+}
+@media(max-width:420px){
+  .topbar{padding-inline:8px}
+  .authStory{min-height:225px;padding:17px}
+  .authStoryCopy{padding:24px 0 17px}
+  .authCard{padding:17px}
+  .authForm{gap:11px}
+}
