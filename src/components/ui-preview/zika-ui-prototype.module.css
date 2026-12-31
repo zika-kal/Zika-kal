@@ -518,3 +518,16 @@
 .marketDetailActions>button{min-width:0}
 @media(max-width:720px){.marketCategoryRail{gap:8px;margin-inline:-2px;padding:3px 2px 11px}.marketCategoryRail>button{flex-basis:76px;gap:6px}.marketCategoryIcon{width:46px;height:46px}.marketCategoryRail>button>b{font-size:8px}.marketDetailActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.marketDetailActions>button{min-height:39px}}
 @media(prefers-reduced-motion:reduce){.marketCategoryIcon{transition:none!important}}
+
+/* Compact side-by-side purchase actions on marketplace product cards */
+.marketCardFoot{align-items:center}
+.marketCardActions{display:flex;align-items:center;gap:5px;min-width:0}
+.marketCardActions>button{display:flex;align-items:center;justify-content:center;min-height:31px;padding:6px 8px;border:1px solid var(--orange);border-radius:4px;font-size:8px;font-weight:800;white-space:nowrap}
+.marketCardActions>.marketBuyNow{background:var(--orange);color:#fff}
+.marketCardActions>.marketAddToCart{background:var(--soft);color:var(--ink);border-color:var(--line)}
+@media(max-width:720px){
+ .marketCardFoot{align-items:flex-start;flex-direction:column;gap:7px}
+ .marketCardActions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px}
+ .marketCardActions>button{min-width:0;padding:5px 3px;font-size:7px}
+}
+@media(max-width:380px){.marketCardActions>button{font-size:6.5px;padding-inline:2px}}
