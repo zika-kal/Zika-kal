@@ -517,27 +517,3 @@
  .marketCardActions>button{min-width:0;padding:5px 3px;font-size:7px}
 }
 @media(max-width:380px){.marketCardActions>button{font-size:6.5px;padding-inline:2px}}
-
-
-/* Marketplace listings: slow, continuous horizontal showcase for every listing type. */
-.marketMarquee{width:100%;overflow:hidden;position:relative;overscroll-behavior-x:contain}
-.marketMarqueeTrack{display:flex;align-items:stretch;width:max-content;gap:13px;animation:marketListingsDrift 58s linear infinite;will-change:transform}
-.marketMarquee:hover .marketMarqueeTrack,.marketMarquee:focus-within .marketMarqueeTrack{animation-play-state:paused}
-.marketMarquee .marketGrid{display:grid;grid-template-columns:repeat(4,minmax(220px,260px));gap:13px;width:max-content;flex:none}
-.marketMarquee .marketCard{width:100%;min-width:0}
-@keyframes marketListingsDrift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(max-width:1023px){.marketMarquee .marketGrid{grid-template-columns:repeat(3,minmax(210px,235px))}}
-@media(max-width:720px){
- .marketMarquee .marketGrid{grid-template-columns:repeat(2,minmax(175px,205px));gap:8px}
- .marketMarqueeTrack{gap:8px;animation-duration:48s}
- .marketMarquee .marketCardImage{height:clamp(115px,34vw,145px)}
- .marketMarquee .marketCardFoot{align-items:flex-start;flex-direction:column;gap:7px}
- .marketMarquee .marketCardActions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px}
- .marketMarquee .marketCardActions>button{min-width:0;padding:5px 3px;font-size:7px}
-}
-@media(max-width:380px){.marketMarquee .marketGrid{grid-template-columns:repeat(2,minmax(165px,185px))}}
-@media(prefers-reduced-motion:reduce){
- .marketMarquee{overflow-x:auto;scrollbar-width:none}
- .marketMarquee::-webkit-scrollbar{display:none}
- .marketMarqueeTrack{animation:none!important;transform:none!important}
-}
