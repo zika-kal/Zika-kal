@@ -505,20 +505,6 @@
 @media(prefers-reduced-motion:reduce){.marketCard[role="button"],.marketDetailBackdrop,.marketDetailPanel{animation:none!important;transition:none!important}}
 
 
-/* Marketplace category rail and product action controls */
-.marketCategoryRail{display:flex;align-items:flex-start;gap:13px;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 2px 13px;scrollbar-width:thin;scrollbar-color:var(--orange) transparent;scroll-snap-type:x proximity}
-.marketCategoryRail::-webkit-scrollbar{height:4px}
-.marketCategoryRail::-webkit-scrollbar-thumb{border-radius:8px;background:var(--orange)}
-.marketCategoryRail>button{display:flex;flex:0 0 86px;align-items:center;flex-direction:column;gap:8px;min-width:0;padding:0 3px 5px;border:0;background:transparent;color:var(--muted);text-align:center;scroll-snap-align:start}
-.marketCategoryIcon{display:grid;place-items:center;width:54px;height:54px;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--orange);transition:transform .2s,border-color .2s,background .2s,color .2s}
-.marketCategoryRail>button:hover .marketCategoryIcon{transform:translateY(-3px);border-color:var(--orange)}
-.marketCategoryRail>button.marketCategoryPillActive .marketCategoryIcon{border-color:var(--orange);background:var(--orange);color:#fff;box-shadow:0 5px 14px #fe510133}
-.marketCategoryRail>button>b{max-width:100%;font-size:9px;line-height:1.35;font-weight:700}
-.marketDetailActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.marketDetailActions>button{min-width:0}
-@media(max-width:720px){.marketCategoryRail{gap:8px;margin-inline:-2px;padding:3px 2px 11px}.marketCategoryRail>button{flex-basis:76px;gap:6px}.marketCategoryIcon{width:46px;height:46px}.marketCategoryRail>button>b{font-size:8px}.marketDetailActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.marketDetailActions>button{min-height:39px}}
-@media(prefers-reduced-motion:reduce){.marketCategoryIcon{transition:none!important}}
-
 /* Compact side-by-side purchase actions on marketplace product cards */
 .marketCardFoot{align-items:center}
 .marketCardActions{display:flex;align-items:center;gap:5px;min-width:0}
@@ -531,3 +517,27 @@
  .marketCardActions>button{min-width:0;padding:5px 3px;font-size:7px}
 }
 @media(max-width:380px){.marketCardActions>button{font-size:6.5px;padding-inline:2px}}
+
+
+/* Marketplace listings: slow, continuous horizontal showcase for every listing type. */
+.marketMarquee{width:100%;overflow:hidden;position:relative;overscroll-behavior-x:contain}
+.marketMarqueeTrack{display:flex;align-items:stretch;width:max-content;gap:13px;animation:marketListingsDrift 58s linear infinite;will-change:transform}
+.marketMarquee:hover .marketMarqueeTrack,.marketMarquee:focus-within .marketMarqueeTrack{animation-play-state:paused}
+.marketMarquee .marketGrid{display:grid;grid-template-columns:repeat(4,minmax(220px,260px));gap:13px;width:max-content;flex:none}
+.marketMarquee .marketCard{width:100%;min-width:0}
+@keyframes marketListingsDrift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:1023px){.marketMarquee .marketGrid{grid-template-columns:repeat(3,minmax(210px,235px))}}
+@media(max-width:720px){
+ .marketMarquee .marketGrid{grid-template-columns:repeat(2,minmax(175px,205px));gap:8px}
+ .marketMarqueeTrack{gap:8px;animation-duration:48s}
+ .marketMarquee .marketCardImage{height:clamp(115px,34vw,145px)}
+ .marketMarquee .marketCardFoot{align-items:flex-start;flex-direction:column;gap:7px}
+ .marketMarquee .marketCardActions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px}
+ .marketMarquee .marketCardActions>button{min-width:0;padding:5px 3px;font-size:7px}
+}
+@media(max-width:380px){.marketMarquee .marketGrid{grid-template-columns:repeat(2,minmax(165px,185px))}}
+@media(prefers-reduced-motion:reduce){
+ .marketMarquee{overflow-x:auto;scrollbar-width:none}
+ .marketMarquee::-webkit-scrollbar{display:none}
+ .marketMarqueeTrack{animation:none!important;transform:none!important}
+}
