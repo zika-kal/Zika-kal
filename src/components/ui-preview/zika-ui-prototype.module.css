@@ -1477,14 +1477,29 @@
 
 
 /* ZIKA Service Workspace — scoped layout, independent from other workspaces */
-.serviceDesk{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:calc(100vh - 68px);background:var(--bg)}
-.serviceNav{display:flex;flex-direction:column;gap:5px;padding:20px 13px;border-right:1px solid var(--line);background:var(--paper);min-width:0}
+.serviceDesk{display:grid;grid-template-columns:258px minmax(0,1fr);min-height:calc(100vh - 68px);background:var(--bg)}
+.serviceNav{position:sticky;top:68px;display:flex;flex-direction:column;align-self:start;gap:4px;height:calc(100vh - 68px);overflow-y:auto;padding:19px 13px 15px;border-right:1px solid var(--line);background:var(--paper);min-width:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .serviceIdentity{display:flex;align-items:center;gap:9px;padding:3px 2px 17px;margin-bottom:9px;border-bottom:1px solid var(--line)}
 .serviceIdentity>div{display:grid;gap:4px;flex:1;min-width:0}
 .serviceIdentity b{font:700 12px var(--font-syne),sans-serif}
 .serviceIdentity small{font-size:8px;color:var(--muted);letter-spacing:.04em}
 .serviceIdentity>svg{color:var(--orange);flex:none}
 .serviceNavLabel{padding:8px 8px 5px;color:var(--muted);font:700 8px var(--font-inter),sans-serif;letter-spacing:.12em}
+.serviceNavDivider{height:1px;flex:none;margin:10px 5px 5px;background:var(--line)}
+.serviceNavGroup{display:grid;gap:3px;margin-bottom:6px}
+.serviceNavGroup .serviceNavLabel{padding-top:9px}
+.serviceNav>button:not(.workspaceBack){position:relative;min-height:38px}
+.serviceNav>button.serviceNavActive{background:var(--soft);border-color:var(--line);color:var(--ink);box-shadow:inset 3px 0 0 var(--orange)}
+.serviceNavDot{width:5px;height:5px;flex:none;border-radius:50%;background:var(--orange)}
+.serviceNavGroup>button:not(.workspaceBack){display:flex;align-items:center;gap:10px;min-height:35px;padding:0 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font:500 9px var(--font-inter),sans-serif;text-align:left;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.serviceNavGroup>button>span{flex:1;min-width:0}
+.serviceNavGroup>button>svg{flex:none}
+.serviceNavGroup>button:hover,.serviceNavGroup>button.serviceNavActive{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.serviceNavGroup>button.serviceNavActive{box-shadow:inset 3px 0 0 var(--orange)}
+.serviceNavGroup>button.serviceNavActive>svg{color:var(--orange)}
+.serviceNav .workspaceBack{display:flex;align-items:center;gap:9px;min-height:39px;margin-top:auto;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--muted);font-size:9px;text-align:left;cursor:pointer}
+.serviceNav .workspaceBack:hover{border-color:#fe510177;color:var(--orange)}
+
 .serviceNav>button:not(.workspaceBack){display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font:600 10px var(--font-inter),sans-serif;text-align:left;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
 .serviceNav>button:not(.workspaceBack)>span{flex:1;min-width:0}
 .serviceNav>button:not(.workspaceBack)>svg{flex:none}
@@ -1538,6 +1553,6 @@
 .serviceMoreLink{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;padding:12px 2px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font-size:10px;text-align:left;cursor:pointer}
 .serviceMoreLink:hover{color:var(--orange)}
 .serviceBottomNav{display:none}
-@media(max-width:1050px){.serviceDesk{grid-template-columns:205px minmax(0,1fr)}.serviceNav{padding:16px 9px}.serviceMain{padding:22px 18px 36px}.serviceGrid{gap:9px}}
+@media(max-width:1050px){.serviceDesk{grid-template-columns:232px minmax(0,1fr)}.serviceNav{padding:16px 9px}.serviceMain{padding:22px 18px 36px}.serviceGrid{gap:9px}}
 @media(max-width:720px){.serviceDesk{display:block;min-height:calc(100vh - 58px)}.serviceNav{display:none}.serviceMain{padding:18px 13px 96px}.serviceHeader{flex-direction:column;gap:10px}.serviceHeader h1{font-size:25px}.serviceStatus{align-self:flex-start}.serviceNotice{align-items:flex-start;flex-direction:column;gap:5px}.serviceNotice small{text-align:left}.serviceMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.serviceMetrics article{padding:11px}.serviceMetrics article>b{font-size:22px}.serviceGrid,.serviceMoreGrid{grid-template-columns:1fr}.servicePanel{padding:13px}.serviceActionBar{align-items:stretch;flex-direction:column}.serviceActionBar .primary{justify-content:center}.servicePackageGrid{gap:7px}.servicePackageGrid article{padding:10px}.serviceBottomNav{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px 7px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);box-shadow:0 -5px 18px rgba(0,0,0,.06)}.serviceBottomNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:48px;padding:4px 2px;border:0;border-radius:5px;background:transparent;color:var(--muted);font:600 8px var(--font-inter),sans-serif}.serviceBottomNav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.serviceBottomNav button.serviceBottomActive{background:var(--soft);color:var(--orange)}.serviceBottomNav button.serviceBottomActive svg{stroke-width:2.5}}
 @media(max-width:380px){.serviceMain{padding-left:10px;padding-right:10px}.serviceHeader h1{font-size:22px}.serviceMetrics article{padding:9px}.servicePackageGrid{grid-template-columns:1fr}.serviceBottomNav button{font-size:7px}}
