@@ -16,12 +16,14 @@ export default async function UiPreviewPage({
  params, searchParams,
 }: {
  params: Promise<{lang:string}>;
- searchParams: Promise<{vendor?:string|string[]}>;
+ searchParams: Promise<{vendor?:string|string[];page?:string|string[]}>;
 }) {
- const [{lang},{vendor}] = await Promise.all([params,searchParams]);
+ const [{lang},{vendor,page}] = await Promise.all([params,searchParams]);
  if(!isLocale(lang)) notFound();
  const requestedVendor = Array.isArray(vendor) ? vendor[0] : vendor;
+ const requestedPage = Array.isArray(page) ? page[0] : page;
+ const validPages = new Set(["home","marketplace","services","freelancers","courses","ai","directory","memberships","developers","about","contact","faq","become-seller","login","register","cart","customer","vendor","freelancer-workspace","instructor","affiliate","developer-workspace","admin","business","account","global-settings"]);
  const initialVendorView = requestedVendor && vendorSections.has(requestedVendor) ? requestedVendor : "overview";
  const showVendor = Boolean(requestedVendor && vendorSections.has(requestedVendor));
- return <ZikaUiPrototype lang={lang} initialPage={showVendor ? "vendor" : "home"} initialVendorView={initialVendorView}/>;
+ return <ZikaUiPrototype lang={lang} initialPage={showVendor ? "vendor" : (requestedPage && validPages.has(requestedPage) ? requestedPage as any : "home")} initialVendorView={initialVendorView}/>;
 }
