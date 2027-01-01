@@ -1100,6 +1100,25 @@ unless the canonical module plan explicitly marks a specific item
 active. Clearly label deferred functionality; do not present inactive
 buttons as operational.
 
+### Owner-approved Service Workspace UI direction — 2027-01-01
+
+The Service Workspace uses one unified freelancer/service-provider workspace; a
+freelancer may publish multiple service listings. The responsive navigation
+has four primary destinations: Overview, My Services, Orders and More.
+The More area exposes Application, Workroom & Messages, Deliveries &
+Revisions, Reviews & Ratings, Earnings & Financial History, Profile &
+Portfolio, Notifications, Settings, Language and Security. Desktop uses
+the workspace sidebar and content shell; mobile uses a four-item bottom
+navigation. Service listing details include scope, package tiers, pricing
+and delivery expectations. Order lifecycle is represented as new order,
+requirements, in progress, delivery, revision and completion.
+
+This UI preview is presentation-only. It must not fabricate service listings,
+orders, reviews, earnings or payout balances. Each operational area remains
+empty or explicitly unavailable until an approved backend contract and
+ownership/authorization checks are verified. Project proposal matching and
+advanced milestone automation remain deferred.
+
 ## 7.4 Affiliate Workspace --- 13 owner-approved pages
 
 1.  Overview.
