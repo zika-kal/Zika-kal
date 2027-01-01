@@ -1361,3 +1361,96 @@
   .sidePromo small{font-size:9px}
   .sidePromo button{font-size:9px;flex-wrap:wrap}
 }
+
+
+/* Desktop/tablet public navigation refinement.
+   Deliberately scoped above 720px so the approved mobile drawer is untouched. */
+@media (min-width:721px){
+  .layout{
+    grid-template-columns:clamp(205px,16vw,238px) minmax(0,1fr);
+  }
+  .sidebar{
+    padding:22px 14px 20px;
+    gap:2px;
+    background:var(--paper);
+  }
+  .sideTitle{
+    align-items:center;
+    padding:2px 10px 17px;
+    font-size:10px;
+    letter-spacing:.13em;
+  }
+  .group{
+    margin-bottom:15px;
+  }
+  .group>small{
+    padding:0 10px 7px;
+    font-size:9px;
+    letter-spacing:.14em;
+  }
+  .group>div:not(.accountActions){
+    display:grid;
+    gap:3px;
+  }
+  .group>div:not(.accountActions)>a{
+    width:100%;
+    min-height:39px;
+    box-sizing:border-box;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    gap:11px;
+    padding:8px 10px;
+    border:1px solid transparent;
+    border-radius:9px;
+    font-size:12px;
+    line-height:1.25;
+    transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+  }
+  .group>div:not(.accountActions)>a>svg{
+    display:block;
+    width:17px;
+    height:17px;
+    flex:0 0 17px;
+    opacity:.82;
+  }
+  .group>div:not(.accountActions)>a>span{
+    flex:1 1 auto;
+    min-width:0;
+    text-align:left;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .group>div:not(.accountActions)>a i{
+    flex:0 0 5px;
+    width:5px;
+    height:5px;
+    margin-left:auto;
+  }
+  .group>div:not(.accountActions)>a:hover{
+    transform:translateX(2px);
+    border-color:var(--line);
+  }
+  .group>div:not(.accountActions)>a.active{
+    border-color:color-mix(in srgb,var(--orange) 18%,var(--line));
+    box-shadow:inset 3px 0 var(--orange);
+    font-weight:700;
+  }
+  .sidePromo{
+    padding:14px;
+    border-radius:11px;
+  }
+}
+@media (min-width:1440px){
+  .layout{grid-template-columns:244px minmax(0,1fr)}
+  .sidebar{padding:25px 16px 22px}
+  .group>div:not(.accountActions)>a{min-height:42px;font-size:12px;padding:9px 11px}
+}
+@media (min-width:721px) and (max-width:1100px){
+  .layout{grid-template-columns:205px minmax(0,1fr)}
+  .sidebar{padding:18px 10px}
+  .group>div:not(.accountActions)>a{gap:8px;padding:7px 8px;font-size:11px;min-height:36px}
+  .group>div:not(.accountActions)>a>svg{width:16px;height:16px;flex-basis:16px}
+}
