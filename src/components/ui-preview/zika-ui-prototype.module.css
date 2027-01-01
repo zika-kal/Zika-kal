@@ -1294,3 +1294,70 @@
     box-sizing:border-box;
   }
 }
+
+
+/* Public navigation: compact 40vw drawer with a consistent icon-label row */
+.group>a{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  min-width:0;
+}
+.group>a>svg{
+  display:block;
+  flex:0 0 16px;
+  width:16px;
+  height:16px;
+}
+.group>a>span{
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  text-align:left;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+@media(max-width:720px){
+  .sidebar{
+    width:40vw;
+    max-width:40vw;
+    min-width:0;
+    padding:12px 9px 16px;
+    overflow-x:hidden;
+  }
+  .sideTitle{font-size:9px;letter-spacing:.06em}
+  .group{margin-bottom:8px}
+  .group>small{font-size:8px;padding:0 2px 5px}
+  .group>div:not(.accountActions)>a{
+    width:100%;
+    min-width:0;
+    min-height:34px;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    gap:7px;
+    padding:7px 5px;
+    box-sizing:border-box;
+    font-size:10px;
+    line-height:1.2;
+  }
+  .group>div:not(.accountActions)>a>svg{
+    width:15px;
+    height:15px;
+    flex:0 0 15px;
+  }
+  .group>div:not(.accountActions)>a>span{
+    flex:1 1 auto;
+    min-width:0;
+    text-align:left;
+    overflow-wrap:anywhere;
+  }
+  .group>a i{flex:0 0 4px;margin-left:0}
+  .sidePromo{padding:8px;gap:6px}
+  .sidePromo b{font-size:13px}
+  .sidePromo small{font-size:9px}
+  .sidePromo button{font-size:9px;flex-wrap:wrap}
+}
