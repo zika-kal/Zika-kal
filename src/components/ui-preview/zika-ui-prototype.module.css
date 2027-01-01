@@ -1171,3 +1171,57 @@
  .vendorMobileDock button{min-height:45px;font-size:8px}
  .vendorMobileMore{left:8px;right:8px}
 }
+
+
+/* ZIKA Vendor dark theme — cohesive surfaces, readable contrast and mobile dock */
+.dark .vendorWorkspace{background:#111318;border-color:#292d35;color:#f4f5f7}
+.dark .vendorSidebar{background:#090b10;border-color:#292d35;color:#f4f5f7}
+.dark .vendorBrand{border-color:#292d35}
+.dark .vendorBrand b{color:#fff}
+.dark .vendorBrand small{color:#9299a6}
+.dark .vendorStoreSwitcher{background:#151922;border-color:#303744;color:#f4f5f7}
+.dark .vendorStoreSwitcher small{color:#a7afbd}
+.dark .vendorSidebar nav section>small{color:#8f98a8}
+.dark .vendorSidebar nav button{color:#b9c1ce}
+.dark .vendorSidebar nav button svg{color:#929cac}
+.dark .vendorSidebar nav button:hover{background:#1a202a;color:#fff}
+.dark .vendorSidebar nav button.vendorNavActive{background:#25202a;color:#fff;box-shadow:inset 3px 0 #fe5101}
+.dark .vendorSidebar nav button.vendorNavActive svg{color:#ff8a58}
+.dark .vendorBack{background:#171b23!important;border-color:#343b47!important;color:#e1e5ec!important}
+.dark .vendorMain,.dark .vendorWorkspace .vendorMain{background:#111318;color:#f4f5f7}
+.dark .vendorTopbar{background:rgba(17,19,24,.94);border-color:#292e38;color:#f4f5f7}
+.dark .vendorContent{color:#f4f5f7}
+.dark .vendorPageHead h1,.dark .vendorPanel h2,.dark .vendorPanel h3,.dark .vendorHeroPanel h1,.dark .vendorHeroPanel h2,.dark .vendorMetric strong{color:#f4f5f7}
+.dark .vendorPageHead p,.dark .vendorPanel p,.dark .vendorMetric small,.dark .vendorMetric em{color:#a6afbd}
+.dark .vendorHeroPanel,.dark .vendorPanel,.dark .vendorMetric,.dark .vendorStoreCard,.dark .vendorDomainCard,.dark .storeEditor,.dark .storeEditorLeft,.dark .storeEditorRight{background:#181c24;border-color:#303744;color:#eef1f5}
+.dark .vendorHeroPanel{background:linear-gradient(135deg,#1c202a,#171a21)}
+.dark .vendorMetric strong{color:#fff}
+.dark .vendorTableWrap{border-color:#303744;background:#171b22}
+.dark .vendorTable th{background:#222833;color:#aeb7c5}
+.dark .vendorTable td{border-color:#303744;color:#e7eaf0}
+.dark .vendorTable tbody tr:hover{background:#202631}
+.dark .vendorForm input,.dark .vendorForm textarea,.dark .vendorForm select,.dark .storeEditor input,.dark .storeEditor textarea,.dark .storeEditor select{background:#10141b;border-color:#3a4351;color:#f1f3f7}
+.dark .vendorForm label,.dark .storeEditor label{color:#d8dee8}
+.dark .vendorFormFooter,.dark .storeEditorToolbar{border-color:#303744}
+.dark .vendorForm button:not(.primary),.dark .vendorPanel button:not(.primary),.dark .storeEditor button{background:#202631;border-color:#3a4351;color:#e8edf5}
+.dark .vendorPanel button:hover,.dark .storeEditor button:hover{border-color:#fe5101}
+.dark .vendorDemoTag,.dark .vendorPill{background:#38251e;border-color:#75442e;color:#ffb18c}
+.dark .vendorFooter{border-color:#303744;color:#9da7b6}
+.dark .vendorMobileDock{background:rgba(19,22,29,.97);border-color:#343b47;box-shadow:0 12px 38px rgba(0,0,0,.48)}
+.dark .vendorMobileDock button{color:#aeb7c5}
+.dark .vendorMobileDock button.vendorDockActive{background:#38251e;color:#ff8a58}
+.dark .vendorMobileMore{background:#171b22;border-color:#343b47;color:#f1f3f7}
+.dark .vendorMobileMore>header button{background:#292f3a;color:#f1f3f7}
+.dark .vendorMobileMore section{border-color:#303744}
+.dark .vendorMobileMore section>small{color:#9da7b6}
+.dark .vendorMobileMore section>div button{background:#202631;border-color:#363f4d;color:#e8edf5}
+.dark .vendorMobileMore section>div button svg{color:#aeb7c5}
+.dark .vendorMobileMore section>div button.vendorMoreActive{background:#38251e;border-color:#8a4a2b;color:#ff9b6c}
+.dark .vendorWorkspace .note,.dark .vendorWorkspace .vendorEmptyState{background:#202631;border-color:#363f4d;color:#c0c8d4}
+@media(max-width:720px){
+ .dark .vendorWorkspace,.dark .vendorMain{background:#111318}
+ .dark .vendorSidebar{background:#090b10;border-color:#292d35}
+ .dark .vendorTopbar{background:rgba(17,19,24,.96)}
+ .dark .vendorMobileDock{background:rgba(19,22,29,.97)}
+ .dark .vendorMobileMore{background:#171b22}
+}
