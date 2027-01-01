@@ -1113,6 +1113,17 @@ navigation. Service listing details include scope, package tiers, pricing
 and delivery expectations. Order lifecycle is represented as new order,
 requirements, in progress, delivery, revision and completion.
 
+### Owner-approved Service page placement — 2027-01-01
+
+The public Services page is the entry point to the Service Workspace. Its
+service-provider call to action opens the dedicated Service Workspace route,
+rather than routing users into the Freelancer discovery/profile experience.
+Freelancer identity, profile and portfolio remain distinct from service
+catalogue and order operations. The Service Workspace continues to own service
+listings, packages, client orders, workroom, delivery/revisions and service
+earnings. The legacy freelancer-workspace route remains compatible during
+preview transition.
+
 This UI preview is presentation-only. It must not fabricate service listings,
 orders, reviews, earnings or payout balances. Each operational area remains
 empty or explicitly unavailable until an approved backend contract and
