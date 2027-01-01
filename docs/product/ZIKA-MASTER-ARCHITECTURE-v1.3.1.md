@@ -1028,6 +1028,52 @@ Dedicated vendor business-management workspace:
 -   Language.
 -   Security.
 
+### 7.2.1 Owner-approved navigation consolidation — 2027-01-01
+
+The Vendor Workspace keeps the capabilities listed above, but its
+navigation should group related workflows to reduce repetition. This
+is a navigation and information-architecture change, not deletion of
+product scope or authorization boundaries.
+
+- **Overview:** operational summary and links to the next useful tasks.
+- **My Store:** Store Profile, Store Customizer, Store Management,
+  Store Preview, and Publishing & History. Store Management contains
+  tabs for Store Pages, Navigation, Store Media, Store SEO, Domain/URL
+  and Store Settings. Publishing & History contains separate tabs for
+  publishing readiness and immutable version history.
+- **Catalog:** Products is the primary page. Add/Edit Product is an
+  in-context action/editor, not a separate top-level navigation item.
+  Digital Products and Inventory remain distinct views. Categories and
+  Product Media are managed in the relevant catalog/editor context
+  unless a later verified workflow requires a dedicated page.
+- **Sales & Operations:** Orders, Fulfillment/Shipping, Customer
+  Messages/Records and Refund Requests. Service Orders/Project Delivery
+  appears only for vendors enabled for services.
+- **Growth:** Promotions/Discounts, Reviews & Ratings and Store
+  Analytics. Featured Products/Collections are grouped into the growth
+  experience where supported.
+- **Finance:** Earnings, Commissions, Expenses, Available Balance,
+  Pending Payouts/Payout History and Financial Reports are tabs within
+  one finance workspace. These remain distinct financial concepts and
+  must not be collapsed into one ambiguous total.
+- **Account:** Vendor Verification, Team/Collaborators, Notifications,
+  Support and Settings. Language and Security are Settings sub-tabs;
+  canonical global identity and account security remain owned by the
+  Core Identity domain.
+
+The responsive desktop sidebar and mobile navigation must expose the
+same authorized destinations. Mobile quick links may include Overview,
+Products, Orders and Finance, with the remaining pages available from
+More. Old deep links may resolve to their corresponding consolidated
+page and selected tab; they must not create duplicate navigation
+entries.
+
+This consolidation does not activate unsupported backend workflows.
+Every action remains subject to verified server-side authorization,
+vendor ownership, RLS, approved lifecycle rules and the relevant
+backend contract. UI-only preview content must remain clearly labelled
+DEMO/SAMPLE and must not be presented as live vendor records.
+
 Vendor isolation is mandatory. Vendor A must not read or mutate Vendor
 B's products, orders, customers, private files, earnings or store
 configuration.
