@@ -1225,3 +1225,37 @@
  .dark .vendorMobileDock{background:rgba(19,22,29,.97)}
  .dark .vendorMobileMore{background:#171b22}
 }
+
+/* ZIKA UI refinement — mobile vendor navigation, scroll containment and spacing */
+@media(min-width:721px){
+ .vendorSidebar{height:calc(100vh - 68px);max-height:calc(100vh - 68px);overflow:hidden}
+ .vendorSidebar nav{flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+}
+.vendorSidebar nav a{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:8px 10px;border:0;border-radius:6px;background:transparent;color:#c7c9ce;text-align:left;text-decoration:none;font-size:11px;transition:background .16s ease,color .16s ease}
+.vendorSidebar nav a svg{color:#a6a8ae;flex:none}
+.vendorSidebar nav a:hover{background:#202228;color:#fff}
+.vendorSidebar nav a:hover svg{color:#fff}
+.vendorSidebar nav a.vendorNavActive{background:#292b31;color:#fff;font-weight:650;box-shadow:inset 3px 0 #fe5101}
+.vendorSidebar nav a.vendorNavActive svg{color:#fe7b42}
+.vendorSidebar nav a i{margin-left:auto;width:5px;height:5px;border-radius:50%;background:#fe5101}
+.vendorQuickGrid+.vendorHint{margin-top:22px}
+.dark .storeEditorLeft button{padding:10px 12px;border:1px solid #303744;border-radius:6px;background:#202631;color:#e8edf5}
+.dark .storeEditorLeft button.editorSelected{border-color:#8a4a2b;background:#38251e;color:#ff9b6c}
+.dark .storeEditorLeft .editorAdd{border-style:dashed}
+@media(max-width:720px){
+ .vendorWorkspace{padding-bottom:78px}
+ .vendorMobileDock{grid-template-columns:minmax(0,1fr);width:min(240px,calc(100vw - 28px));padding:6px 10px;border-radius:18px}
+ .vendorMobileDock button{min-height:42px;flex-direction:row;gap:9px;padding:7px 14px;font-size:11px}
+ .vendorMobileMore{bottom:calc(66px + env(safe-area-inset-bottom))}
+ .vendorMobileMore section>div a{display:flex;align-items:center;gap:8px;min-width:0;min-height:39px;padding:8px;border:1px solid #ededed;border-radius:8px;background:#fff;color:#333;text-align:left;text-decoration:none;font-size:10px}
+ .vendorMobileMore section>div a svg{flex:none;color:#777}
+ .vendorMobileMore section>div a.vendorMoreActive{border-color:#ffc5a9;background:#fff4ee;color:#e94b00;font-weight:700}
+ .vendorTopbar{position:relative;top:auto;z-index:1}
+}
+.dark .vendorSidebar nav a{color:#b9c1ce}
+.dark .vendorSidebar nav a svg{color:#929cac}
+.dark .vendorSidebar nav a:hover{background:#1a202a;color:#fff}
+.dark .vendorSidebar nav a.vendorNavActive{background:#25202a;color:#fff;box-shadow:inset 3px 0 #fe5101}
+.dark .vendorMobileMore section>div a{background:#202631;border-color:#363f4d;color:#e8edf5}
+.dark .vendorMobileMore section>div a svg{color:#aeb7c5}
+.dark .vendorMobileMore section>div a.vendorMoreActive{background:#38251e;border-color:#8a4a2b;color:#ff9b6c}
