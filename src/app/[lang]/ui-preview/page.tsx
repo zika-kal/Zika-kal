@@ -8,7 +8,7 @@ const vendorSections = new Set([
  "store-navigation", "store-media", "store-seo", "domain", "store-preview",
  "publishing", "history", "store-settings", "products", "add-product",
  "digital-products", "inventory", "orders", "fulfillment", "customers",
- "refunds", "promotions", "reviews", "analytics", "earnings", "commissions",
+ "refunds", "promotions", "reviews", "analytics", "categories", "product-media", "earnings", "commissions",
  "expenses", "payouts", "financial-reports", "verification", "team",
  "notifications", "support", "settings",
 ]);
