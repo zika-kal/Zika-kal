@@ -3455,3 +3455,23 @@ conflicting action, explain the exact reason and continue independent
 safe work. Preserve the working tree and all existing data.
 
 **DREAM • TRADE • GROW**
+
+
+### Owner-approved Service Workspace navigation layout — 2027-01-01
+
+- Desktop and tablet use a persistent left-side Service Workspace navigation
+  panel. The panel exposes Overview, My Services, Orders, and grouped
+  destinations for workroom/messages, delivery/revisions, reviews, earnings,
+  profile/portfolio, notifications, settings, language and security.
+- The left navigation is sticky within the workspace viewport, scrollable
+  independently when the destination list exceeds available height, and
+  visually marks the active destination.
+- Phone layouts hide the left panel completely and use only a fixed,
+  four-destination bottom navigation: Overview, My Services, Orders and More.
+  The More destination exposes the remaining workspace tools.
+- Navigation is responsive; tablet and desktop retain the left panel. The
+  phone breakpoint is 720px and below.
+- This is a presentation/navigation change only. It does not create service,
+  order, review, earnings or financial records, and does not enable backend
+  operations. Existing verified backend contracts and authorization remain
+  prerequisites for operational workflows.
