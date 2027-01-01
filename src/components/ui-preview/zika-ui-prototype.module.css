@@ -980,3 +980,7 @@
  .freelancerDesk{grid-template-columns:1fr;min-height:auto}
  .freelancerWelcome{align-items:flex-start;flex-direction:column}
 }
+
+.globalFormActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.globalFormActions>.primary,.globalFormActions>.secondary{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+@media(max-width:760px){.globalFormActions{display:grid;grid-template-columns:1fr 1fr}.globalFormActions>button{justify-content:center}}
