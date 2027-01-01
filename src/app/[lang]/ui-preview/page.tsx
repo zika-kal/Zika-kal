@@ -4,7 +4,7 @@ import { isLocale } from "@/i18n/locales";
 import { ZikaUiPrototype } from "@/components/ui-preview/zika-ui-prototype";
 export const metadata: Metadata = { title: "ZIKA UI Prototype", description: "Interactive, non-production ZIKA page design preview.", robots: { index: false, follow: false } };
 const vendorSections = new Set([
- "overview", "store", "store-profile", "customizer", "store-pages",
+ "overview", "store", "store-profile", "customizer", "store-management", "publishing-history", "finance", "store-pages",
  "store-navigation", "store-media", "store-seo", "domain", "store-preview",
  "publishing", "history", "store-settings", "products", "add-product",
  "digital-products", "inventory", "orders", "fulfillment", "customers",
