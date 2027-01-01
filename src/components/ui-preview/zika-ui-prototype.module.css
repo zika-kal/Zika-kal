@@ -1586,3 +1586,56 @@
  .serviceBottomNav button.serviceBottomActive:before{content:"";position:absolute;top:0;width:22px;height:2px;border-radius:0 0 3px 3px;background:var(--orange)}
  .serviceBottomNav button{position:relative}
 }
+
+
+/* Service Workspace desktop width repair — keep the workspace stretched
+   across the full available content column instead of shrink-to-fit. */
+@media (min-width:721px){
+  .serviceDesk{
+    display:grid!important;
+    grid-template-columns:minmax(224px,264px) minmax(0,1fr)!important;
+    align-self:stretch;
+    justify-self:stretch;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    box-sizing:border-box;
+  }
+  .serviceNav{
+    grid-column:1;
+    width:100%;
+    min-width:0;
+    box-sizing:border-box;
+  }
+  .serviceMain{
+    grid-column:2;
+    justify-self:stretch;
+    align-self:stretch;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:30px clamp(22px,3.2vw,52px) 48px!important;
+    box-sizing:border-box;
+  }
+  .serviceHeader,
+  .serviceNotice,
+  .serviceMetrics,
+  .serviceGrid,
+  .servicePanel,
+  .serviceActionBar,
+  .serviceEmptyLarge,
+  .servicePackageGrid,
+  .serviceMoreGrid{
+    width:100%;
+    min-width:0;
+    box-sizing:border-box;
+  }
+  .serviceMetrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .serviceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:721px) and (max-width:1100px){
+  .serviceDesk{grid-template-columns:220px minmax(0,1fr)!important}
+  .serviceMain{padding:24px 22px 40px!important}
+  .serviceMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
