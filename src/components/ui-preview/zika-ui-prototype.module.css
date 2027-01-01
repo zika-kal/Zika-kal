@@ -1259,3 +1259,9 @@
 .dark .vendorMobileMore section>div a{background:#202631;border-color:#363f4d;color:#e8edf5}
 .dark .vendorMobileMore section>div a svg{color:#aeb7c5}
 .dark .vendorMobileMore section>div a.vendorMoreActive{background:#38251e;border-color:#8a4a2b;color:#ff9b6c}
+
+/* Public preview sidebar uses navigable URLs, not button-only state changes */
+.group>a{width:100%;display:flex;align-items:center;gap:10px;padding:9px;border:0;border-radius:6px;background:none;color:var(--muted);font:600 11px var(--font-inter),sans-serif;text-align:left;text-decoration:none}
+.group>a:hover,.group>a.active{background:var(--soft);color:var(--ink)}
+.group>a.active{box-shadow:inset 2px 0 var(--orange)}
+.group>a i{margin-left:auto;width:5px;height:5px;border-radius:50%;background:var(--orange)}
