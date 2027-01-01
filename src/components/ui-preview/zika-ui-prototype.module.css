@@ -1282,3 +1282,15 @@
  .vendorMobileDock{width:calc(100vw - 16px);padding:5px}
  .vendorMobileDock button{min-height:43px;font-size:7px}
 }
+
+
+/* Public mobile navigation drawer — fixed to the approved 79vw width */
+@media(max-width:720px){
+  .sidebar{
+    width:79vw;
+    max-width:79vw;
+    min-width:0;
+    right:auto;
+    box-sizing:border-box;
+  }
+}
