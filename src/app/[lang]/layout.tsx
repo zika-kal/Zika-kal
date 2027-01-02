@@ -7,6 +7,13 @@ import { routing } from "@/i18n/routing";
 import { isLocale } from "@/i18n/locales";
 import "../globals.css";
 
+// Keep the responsive workspace breakpoints tied to the actual device width.
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 const syne = Syne({
   weight: "variable",
   subsets: ["latin"],
